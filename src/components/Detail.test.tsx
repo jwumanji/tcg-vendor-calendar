@@ -147,7 +147,9 @@ it("shows apply-by with a countdown only when a clear closing milestone has been
   const $ = render({ ...base, vendor_milestones: [closes] });
   expect($(".decision-facts").text()).toContain("Apply by");
   expect($(".decision-countdown").text()).toBe("in 3 days");
-  expect($(".booking-milestones .milestone-export")).toHaveLength(1);
+  expect($(".decision-timing-milestone .milestone-export")).toHaveLength(1);
+  expect($(".booking-milestones .booking-milestone")).toHaveLength(0);
+  expect($('time[datetime="2026-11-25"]')).toHaveLength(1);
 });
 
 it("keeps Card Con FCFS and the closed priority window distinct from a deadline", () => {

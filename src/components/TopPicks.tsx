@@ -12,7 +12,7 @@ import {
 } from "../utils";
 import { holo } from "../holo";
 import { EmptyState } from "./EmptyState";
-import { ClashCue, Logo, NoteTag, Place, ScheduleBadge } from "./EventIdentity";
+import { EventScheduleCues, Logo, NoteTag, Place, ScheduleBadge } from "./EventIdentity";
 import { FindBadges } from "./FindSource";
 import { GoingButton, type SetGoing } from "./GoingButton";
 import { StageBadge } from "./Pipeline";
@@ -70,7 +70,6 @@ export function TopPicks({
             >
               <div className="pick-meta">
                 <Logo e={e} />
-                <ClashCue event={e} score={scores[e.id]} entries={entries} />
                 <PriorityChip result={scores[e.id]} />
                 <span className="pick-rank-label">Rank {ranks.get(e.id)}</span>
                 <GoingButton
@@ -96,6 +95,7 @@ export function TopPicks({
                 <Place e={e} />
                 <span>· {displayDateLabel(e, today)}</span>
               </p>
+              <EventScheduleCues event={e} score={scores[e.id]} entries={entries} />
             </article>
           ))}
         </div>

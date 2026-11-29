@@ -2,7 +2,7 @@ import { CalendarSync } from "./components/CalendarSync";
 import { useCalendarSync } from "./hooks/useCalendarSync";
 import { buildSyncItems } from "./calendarSync";
 import { Availability } from "./components/Availability";
-import type { PrivateDate } from "./plannerRecords";
+import { blockedDatesForEvent, type PrivateDate } from "./plannerRecords";
 import { AttendanceContext, GoingButton } from "./components/GoingButton";
 import { goingWeekends, weekendsToReview } from "./attendance";
 import { occurrenceKey } from "./occurrences";
@@ -10,7 +10,7 @@ import { useEventRoute } from "./hooks/useEventRoute";
 import { usePriority } from "./hooks/usePriority";
 import { DEFAULT_HOME_BASE, HOME_BASE_GROUPS } from "./homeBase";
 import { Modal } from "./components/Modal";
-import { FilterContents, statusLabels } from "./components/FilterContents";
+import { FilterContents, firstHalfSeason, hasFirstHalfSeason, statusLabels } from "./components/FilterContents";
 import { FirstRunTip } from "./components/FirstRunTip";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { EventRows, RowColumns, RowSortControl } from "./components/EventRows";
@@ -184,6 +184,7 @@ export default function App() {
     });
   }, [updateGoing, suggestions, publishedById]);
   const workspaceHeading = useRef<HTMLHeadingElement>(null);
+  const workspaceControls = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const undoButton = useRef<HTMLButtonElement>(null);
   const trackUndoFocus = useCallback((button: HTMLButtonElement | null) => {
@@ -309,6 +310,19 @@ export default function App() {
     }
   }
   const onEventPage = route.page === "event";
+  useLayoutEffect(() => {
+    const controls = workspaceControls.current;
+    if (onEventPage || !controls) return;
+    const style = document.documentElement.style;
+    const measure = () => style.setProperty("--workspace-controls-height", `${controls.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(controls);
+    return () => {
+      observer.disconnect();
+      style.removeProperty("--workspace-controls-height");
+    };
+  }, [onEventPage]);
   const openableEvent = (id: string | null) => allEvents.find((event) => event.id === id &&
     (!event.scanner_archived || Object.hasOwn(priority.overrides, id) ||
       hasLocalPlanning(id, { entries: savedEntries, outreach, milestones, vendorPricing, tripBudget })));
@@ -398,7 +412,22 @@ export default function App() {
   );
   const weekendCount = attending.reduce((count, event) => count + goingWeekends(event, entries[event.id]).length, 0);
   const reviewEvents = useMemo(() => allEvents.filter((event) => weekendsToReview(event, entries[event.id]).length), [allEvents, entries]);
-  const attendance = useMemo(() => ({ events: publishedById, entries, attending, today }), [publishedById, entries, attending, today]);
+  const availability = planner.availability;
+  const blockedGoing = useMemo(() => {
+    if (undo?.kind !== "going" || !undo.going) return;
+    const dates = new Set<string>();
+    const ids: string[] = [];
+    for (const { id } of undo.patch) {
+      const event = publishedById.get(id);
+      if (!event) continue;
+      const matches = blockedDatesForEvent(event, availability, undo.occurrence);
+      if (matches.length) ids.push(id);
+      for (const { start_date, end_date } of matches) dates.add(formatDateRange(start_date, end_date));
+    }
+    if (dates.size) return { ids, occurrence: undo.occurrence, label: `Blocked ${[...dates].join(", ")}` };
+  }, [undo, publishedById, availability]);
+  const attendance = useMemo(() => ({ events: publishedById, entries, attending, today, availability, blockedGoing }),
+    [publishedById, entries, attending, today, availability, blockedGoing]);
   const chips: { id: string; label: string; clear: () => void }[] = [];
   for (const c of filters.countries)
     chips.push({
@@ -426,8 +455,14 @@ export default function App() {
       label: filters.search,
       clear: () => set("search", ""),
     });
+  const seasonActive = hasFirstHalfSeason(filters);
+  if (seasonActive) chips.push({
+    id: "season",
+    label: firstHalfSeason.label,
+    clear: () => setFilters((f) => ({ ...f, from: "", to: "" })),
+  });
   for (const k of ["priority", "size", "from", "to", "status"] as const)
-    if (filters[k] && filters[k] !== "any")
+    if (filters[k] && filters[k] !== "any" && !(seasonActive && (k === "from" || k === "to")))
       chips.push({
         id: k,
         label:
@@ -567,8 +602,8 @@ export default function App() {
             {undo.kind === "stage" ? `Moved ${undo.name} to ${undo.stage}` : undo.going
               ? `Marked ${undo.patch.length} Going${undo.patch.length === 1 && undo.patch[0].syncedStage ? " · Considering" : ""}`
               : `Removed ${undo.patch.length} from Going`}
+            {blockedGoing && <> · {blockedGoing.label}</>}
           </span>
-          <span aria-hidden="true"> · </span>
           <button ref={trackUndoFocus} onClick={undoChange}>Undo</button>
         </>
       )}
@@ -761,30 +796,33 @@ export default function App() {
           <h2 className="sr-only" id="workspace-title" tabIndex={-1} ref={workspaceHeading}>
             {view}
           </h2>
-          <div className="workspace-controls">
-            <nav className="tabs" aria-label="Event views">
-              {Object.entries(viewDescriptions).map(([v, description]) => (
-                <button key={v} title={description} className={view === v ? "active" : ""}
-                  aria-current={view === v ? "page" : undefined} onClick={() => chooseView(v)}>
-                  {v === "List" && <List size={16} />}
-                  {v === "Top picks" && <Gem size={16} />}
-                  {v === "Calendar" && <CalendarDays size={16} />}
-                  {v === "Timeline" && <LayoutList size={16} />}
-                  {v === "Pipeline" && <Bookmark size={16} />}
-                  {v}
-                </button>
-              ))}
-            </nav>
-            <select className="view-picker" aria-label="Event view" value={view} onChange={(e) => chooseView(e.target.value)}>
-              {Object.keys(viewDescriptions).map((v) => <option key={v}>{v}</option>)}
-            </select>
-            <button className="button going-filter" aria-pressed={filters.going} onClick={() => set("going", !filters.going)}>
-              My Going <span className="going-count">{attending.length}</span>
-            </button>
-            <button className="button tools-trigger" aria-haspopup="dialog" aria-label="Tools" aria-description={sync.status === "error" ? "Calendar sync needs attention" : undefined} ref={toolsTrigger} onClick={() => setToolsOpen(true)}>
-              <Settings2 size={16} aria-hidden="true" /> <span>Tools</span>
-              {sync.status === "error" && <b className="sync-error-cue" aria-hidden="true">!</b>}
-            </button>
+          <div className="workspace-sticky" ref={workspaceControls}>
+            <div className="workspace-controls">
+              <nav className="tabs" aria-label="Event views">
+                {Object.entries(viewDescriptions).map(([v, description]) => (
+                  <button key={v} title={description} className={view === v ? "active" : ""}
+                    aria-current={view === v ? "page" : undefined} onClick={() => chooseView(v)}>
+                    {v === "List" && <List size={16} />}
+                    {v === "Top picks" && <Gem size={16} />}
+                    {v === "Calendar" && <CalendarDays size={16} />}
+                    {v === "Timeline" && <LayoutList size={16} />}
+                    {v === "Pipeline" && <Bookmark size={16} />}
+                    {v}
+                  </button>
+                ))}
+              </nav>
+              <select className="view-picker" aria-label="Event view" value={view} onChange={(e) => chooseView(e.target.value)}>
+                {Object.keys(viewDescriptions).map((v) => <option key={v}>{v}</option>)}
+              </select>
+              <button className="button going-filter" aria-pressed={filters.going} onClick={() => set("going", !filters.going)}>
+                My Going <span className="going-count">{attending.length}</span>
+              </button>
+              <button className="button tools-trigger" aria-haspopup="dialog" aria-label="Tools" aria-description={sync.status === "error" ? "Calendar sync needs attention" : undefined} ref={toolsTrigger} onClick={() => setToolsOpen(true)}>
+                <Settings2 size={16} aria-hidden="true" /> <span>Tools</span>
+                {sync.status === "error" && <b className="sync-error-cue" aria-hidden="true">!</b>}
+              </button>
+            </div>
+            {!onEventPage && !toolsOpen && toast}
           </div>
           <div className="compact-workspace-header">
             <div className="toolbar">
@@ -840,7 +878,7 @@ export default function App() {
             </section>
           )}
           {chips.length > 0 && (
-            <div className="chips">
+            <div className="chips" role="group" aria-label="Active filters">
               {chips.map((c) => (
                 <button
                   key={c.id}
@@ -1166,7 +1204,6 @@ export default function App() {
           {toast}
         </Modal>
       )}
-      {!onEventPage && !toolsOpen && toast}
       <Suspense fallback={null}>
         {!onEventPage && settingsOpen && (
           <ScoreSettings

@@ -14,7 +14,10 @@ export const statusLabels: Record<string, string> = {
   postponed: "Postponed",
 };
 
-const season = { from: "2027-01-01", to: "2027-06-30" };
+export const firstHalfSeason = { from: "2027-01-01", to: "2027-06-30", label: "Jan–Jun 2027" };
+export function hasFirstHalfSeason({ from, to }: Pick<Filters, "from" | "to">) {
+  return from === firstHalfSeason.from && to === firstHalfSeason.to;
+}
 const sizes = { "": "All sizes", S: "S", M: "M", L: "L", XL: "XL", large: "Large shows (L + XL)" };
 
 export function FilterContents({ countries, filters, set, setFilters, reset, activeCount,
@@ -33,7 +36,7 @@ export function FilterContents({ countries, filters, set, setFilters, reset, act
 }) {
   const [active, setActive] = useState(0);
   const showResults = useRef<HTMLButtonElement>(null);
-  const seasonActive = filters.from === season.from && filters.to === season.to;
+  const seasonActive = hasFirstHalfSeason(filters);
   function toggle<K extends "countries" | "games" | "stages">(key: K, value: Filters[K][number]) {
     setFilters((current) => {
       const values: readonly string[] = current[key];
@@ -43,12 +46,12 @@ export function FilterContents({ countries, filters, set, setFilters, reset, act
   const categories: { label: string; summary: string; fields: ReactNode }[] = [
     {
       label: "Dates & show size",
-      summary: [seasonActive ? "Jan–Jun 2027" : filters.from || filters.to ? "Date range" : "", sizes[filters.size as keyof typeof sizes]].filter(Boolean).join(" · "),
+      summary: [seasonActive ? firstHalfSeason.label : filters.from || filters.to ? "Date range" : "", sizes[filters.size as keyof typeof sizes]].filter(Boolean).join(" · "),
       fields: <>
         <div className="season-shortcuts">
           <button className="button" aria-pressed={seasonActive} onClick={() => setFilters((f) => ({
-            ...f, ...(seasonActive ? { from: "", to: "" } : season),
-          }))}>Jan–Jun 2027</button>
+            ...f, from: seasonActive ? "" : firstHalfSeason.from, to: seasonActive ? "" : firstHalfSeason.to,
+          }))}>{firstHalfSeason.label}</button>
           <button className="button" aria-pressed={filters.size === "large"}
             onClick={() => set("size", filters.size === "large" ? "" : "large")}>Large shows (L + XL)</button>
         </div>

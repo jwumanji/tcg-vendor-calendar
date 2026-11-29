@@ -42,7 +42,7 @@ import type { DisplayEntry, Stage } from "../storage";
 import type { Outreach, OutreachPatch } from "../model";
 import { PriorityChip } from "./PriorityChip";
 import { OutreachSection } from "./OutreachSection";
-import { BookingMilestones } from "./BookingMilestones";
+import { BookingMilestones, MilestoneActions } from "./BookingMilestones";
 import { Cutoff, VendorEditor, VendorMoney } from "./VendorMoney";
 import { TripBudget } from "./TripBudget";
 import { calculateTripBudget } from "../tripBudget";
@@ -187,6 +187,7 @@ export function Detail({
   toast: React.ReactNode;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
+  const nextStepHeading = useRef<HTMLHeadingElement>(null);
   React.useLayoutEffect(() => title.current?.focus({ preventScroll: true }), [e.id]);
   const [draft, setDraft] = useState(entry.note);
   const draftRef = useRef(draft);
@@ -336,8 +337,17 @@ export function Detail({
       budgetPlacementBeforeSave.current = hasBudget;
       onTripBudget(value);
     })} />;
-  const milestones = <BookingMilestones event={e} sharedMilestones={sharedMilestones} localMilestones={localMilestones}
-    onSave={onMilestone} onRemove={onRemoveMilestone} featuredId={timing.milestone?.id} hideEmptyNotice />;
+  const milestoneManagement = {
+    event: e, sharedMilestones, localMilestones, onSave: onMilestone, onRemove: onRemoveMilestone,
+  };
+  const milestones = <BookingMilestones {...milestoneManagement} featuredId={timing.milestone?.id} hideEmptyNotice />;
+  const featuredActions = timing.milestone && (
+    <details className="featured-milestone-options" key={timing.milestone.id}>
+      <summary>Milestone options</summary>
+      <MilestoneActions {...milestoneManagement} milestone={timing.milestone}
+        focusFallback={() => nextStepHeading.current?.focus()} />
+    </details>
+  );
 
   return (
     <article className="event-layout" data-game={primaryGameKey(e)} data-event-id={e.id}>
@@ -382,7 +392,7 @@ export function Detail({
           </div>
         )}
         <section className="next-step" aria-labelledby="next-step-title">
-          <h2 id="next-step-title">Next step</h2>
+          <h2 id="next-step-title" ref={nextStepHeading} tabIndex={-1}>Next step</h2>
           <p>{action.sentence}</p>
           {!routes.contact && !routes.application && !action.panel && <small>No contact route found</small>}
           <div className="next-step-actions">
@@ -401,8 +411,12 @@ export function Detail({
               tabIndex={priceAmount ? -1 : undefined} ref={priceAmount ? priceFact : undefined}>
               {priceAmount && <span><strong>{priceAmount}</strong>{priceOption && ` · ${priceOption.name}`}{priceUnit && ` · ${priceUnit.toLowerCase()}`}</span>}
               {deadlineBesideApply && <span><strong>Apply by </strong><MilestoneTimes milestone={deadlineBesideApply} /></span>}
+              {deadlineBesideApply && deadlineBesideApply.label.toLowerCase() !== "apply by" &&
+                <small>{deadlineBesideApply.label}</small>}
+              {deadlineBesideApply && timing.notes && <small>{timing.notes}</small>}
             </div>}
           </div>
+          {deadlineBesideApply && featuredActions}
         </section>
         <dl className="decision-facts">
           <div><dt>Vendor access</dt><dd>{access}</dd></div>
@@ -442,6 +456,7 @@ export function Detail({
                 {" "}<MilestoneTimes milestone={timing.milestone} />
                 {timing.countdown && <span className="decision-countdown">{timing.countdown}</span>}
                 {timing.notes && <small>{timing.notes}</small>}
+                {featuredActions}
               </> : timing.notice || "No vendor deadline published"}
             </dd>
           </div>}

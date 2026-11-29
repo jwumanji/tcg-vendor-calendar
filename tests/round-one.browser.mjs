@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import sharp from "sharp";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE_PATH
   ? pathToFileURL(process.env.PLAYWRIGHT_CORE_PATH).href : "playwright-core");
@@ -73,15 +74,15 @@ test("undoes both hidden stages and restores the row in place, with the toast st
 test("offers stage Undo from Grid, Pipeline and the detail route", async t => {
   const page = await open(t);
   await button(page, "Grid").click();
-  const choose = async (target) => {
-    await stage(page, award).selectOption(target);
+  const choose = async (target, picker = stage(page, award)) => {
+    await picker.selectOption(target);
     assert.match(await page.locator(".going-toast").innerText(), new RegExp("Moved " + award + " to " + target));
     await button(page, "Undo").click();
-    assert.equal(await stage(page, award).inputValue(), "Not reviewed");
+    assert.equal(await picker.evaluate(el => el.parentElement.dataset.stage), "Not reviewed");
   };
   await choose("Considering");
   await button(page, "Pipeline").click();
-  await choose("Contacted");
+  await choose("Contacted", page.getByLabel("Move to stage for " + award, { exact: true }));
   await page.goto(origin + "/event/r-awardx");
   await choose("Too expensive");
 });
@@ -399,15 +400,16 @@ test("fits the recurring event detail in 1,700 desktop pixels and preserves the 
 test("keeps Pipeline pages bounded and preserves the empty stage hint at both review sizes", async t => {
   for (const [options, height] of [[iPhone, 844], [desktop, 1000]]) {
     const page = await open(t, options);
-    await button(page, "Pipeline").click();
-    const column = page.locator('.pipeline-column[data-stage="Not reviewed"]');
+    const mobile = options === iPhone;
+    if (mobile) await page.getByLabel("Event view", { exact: true }).selectOption("Pipeline");
+    else await button(page, "Pipeline").click();
+    const column = page.locator('.pipeline-column[data-column="Not reviewed"]');
     const cards = column.locator(".pipeline-card");
     const ids = () => cards.evaluateAll(nodes => nodes.map(node => node.dataset.eventId));
     const first = await ids();
     assert.ok(first.length >= 6 && first.length <= 8);
     assert.ok(await page.locator("html").evaluate(el => el.scrollHeight) < 3 * height);
-    assert.match(await page.locator('.pipeline-column[data-stage="Considering"] .pipeline-empty').textContent(),
-      /Mark an event Going to see it here/);
+    assert.match(await page.locator(".pipeline-explainer").textContent(), /Considering/);
     const more = column.getByRole("button", { name: /^Show [1-8] more$/ });
     await more.click();
     const next = await ids();
@@ -423,6 +425,9 @@ test("keeps Pipeline pages bounded and preserves the empty stage hint at both re
     assert.equal(await more.count(), 0);
     await page.getByLabel("Search events").clear();
     assert.deepEqual(await ids(), first);
+    await page.locator(".pipeline-controls select").selectOption("Considering");
+    assert.match(await page.locator('.pipeline-column[data-column="Considering"] .pipeline-empty').textContent(),
+      /Mark an event Going to see it here/);
   }
 });
 
@@ -949,4 +954,100 @@ test("reviews listing changes after the summaries and expands compact vendor not
   assert.equal(await sourceLink.isVisible(), true);
   assert.ok((await sourceLink.boundingBox()).height >= 44);
   assert.equal(await dialog.evaluate(el => el.scrollWidth), await dialog.evaluate(el => el.clientWidth));
+});
+
+async function readPixels(page) {
+  const { data, info } = await sharp(await page.screenshot({ scale: "css" }))
+    .removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  return (x, y) => {
+    const offset = (Math.floor(y) * info.width + Math.floor(x)) * info.channels;
+    return [...data.subarray(offset, offset + info.channels)];
+  };
+}
+
+test("UX review: paints the desktop workspace buttons and aligns the Rows controls", async t => {
+  const page = await open(t, desktop, new Date("2026-11-29T11:30:00Z"));
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 1100]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const pixel = await readPixels(page);
+    for (const selector of [".going-filter", ".tools-trigger"]) {
+      const control = page.locator(selector);
+      const { x, y, height } = await control.boundingBox();
+      const fill = await control.evaluate(el =>
+        getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number));
+      assert.deepEqual(pixel(x + 8, y + height / 2), fill, selector + " at " + width);
+    }
+  }
+  await page.setViewportSize(desktop.viewport);
+  const clipped = await page.locator(".row-stage select").evaluateAll(selects => {
+    const measure = document.createElement("canvas").getContext("2d");
+    return selects.flatMap(select => {
+      const style = getComputedStyle(select);
+      measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const room = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const label = select.selectedOptions[0].text;
+      return measure.measureText(label).width > room ? [label] : [];
+    });
+  });
+  assert.deepEqual(clipped, []);
+  const header = page.locator(".col-going");
+  const going = page.locator(".row-going .going-button").first();
+  assert.equal(await header.evaluate(el => getComputedStyle(el).textAlign), "right");
+  const { x, width } = await header.boundingBox();
+  const goingBox = await going.boundingBox();
+  const inset = await header.evaluate(el => parseFloat(getComputedStyle(el).paddingRight));
+  assert.ok(Math.abs(x + width - inset - goingBox.x - goingBox.width) < 1);
+});
+
+test("UX review: keeps mobile Going controls reachable and filters on one line", async t => {
+  const page = await open(t, iPhone, new Date("2026-11-29T11:30:00Z"));
+  await page.evaluate(() => document.fonts.ready);
+  const rows = page.locator("tr[data-event-id]");
+  const heights = () => rows.evaluateAll(nodes => nodes.slice(1, 4).map(row => row.offsetHeight));
+  const before = await heights();
+  await button(page, "Going: " + award).tap();
+  assert.deepEqual(await heights(), before);
+  assert.match(await rows.nth(1).locator(".clash-cue").innerText(), /Clashes with AWARD X TCG Tradeshow/);
+  const undo = button(page, "Undo");
+  const undoBox = await undo.boundingBox();
+  assert.ok(undoBox.width >= 44 && undoBox.height >= 44);
+
+  const next = rows.nth(4).locator(".going-button");
+  await next.evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    window.scrollBy({ top: rect.bottom - innerHeight + 6, behavior: "instant" });
+  });
+  const viewportBottom = 844;
+  const box = await next.boundingBox();
+  assert.ok(box.y + box.height <= viewportBottom && box.y + box.height >= viewportBottom - 12);
+  assert.equal(await next.evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+  }), true);
+  await next.tap();
+  const dialog = page.getByRole("dialog", { name: "Choose weekends" });
+  if (await dialog.isVisible()) await button(dialog, "Done").tap();
+  await button(page, "Undo").tap();
+  if (await undo.isVisible()) await undo.waitFor({ state: "hidden" });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+
+  await page.locator(".toolbar button").tap();
+  await button(page, "Jan–Jun 2027").tap();
+  await button(page, "Large shows (L + XL)").tap();
+  await page.locator(".filter-foot .primary").tap();
+  const chips = await page.locator(".chips button").evaluateAll(buttons => buttons.map(button => {
+    const { y, height } = button.getBoundingClientRect();
+    return { label: button.textContent, y, height };
+  }));
+  assert.deepEqual(chips.map(chip => chip.label), ["Jan–Jun 2027", "Large shows (L + XL)", "Clear all"]);
+  assert.ok(chips.every(chip => chip.y === chips[0].y && chip.height >= 44));
+  assert.ok((await page.locator(".month-divider").first().boundingBox()).y <= 330);
+  assert.equal(await page.locator("html").evaluate(el => el.scrollWidth), 390);
+  await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
+  const bar = page.locator(".workspace-sticky");
+  const { y } = await bar.boundingBox();
+  const fill = await bar.evaluate(el => getComputedStyle(el, "::before").backgroundColor.match(/\d+/g).map(Number));
+  const pixel = await readPixels(page);
+  for (const x of [0, 389]) assert.deepEqual(pixel(x, y + 10), fill);
 });

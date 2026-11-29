@@ -14,7 +14,7 @@ import {
   type RowKey,
   type RowSort,
 } from "../rows";
-import { Logo, Place, NoteTag, ClashCue } from "./EventIdentity";
+import { Logo, Place, NoteTag, EventScheduleCues } from "./EventIdentity";
 import { GoingButton, type SetGoing } from "./GoingButton";
 import { StagePicker } from "./Pipeline";
 import { ApplyLink } from "./ApplyLink";
@@ -192,7 +192,6 @@ export function EventRows({
                           {entry.note.trim() && <NoteTag compact />}
                           {selection && marked && <span className="going-marker">Going</span>}
                           {past && <span>Past</span>}
-                          <ClashCue event={e} score={scores[e.id]} entries={entries} />
                           <VendorPriceCue event={e} now={now} />
                         </div>
                       </div>
@@ -206,6 +205,7 @@ export function EventRows({
                   >
                     <div className="row-desktop-date"><EventDates e={e} date={dates} /></div>
                     <div className="row-mobile-date">{[dates, placeLabel(e), status === "tba" ? "" : statusLabels[status]].filter(Boolean).join(" · ")}</div>
+                    <EventScheduleCues event={e} score={scores[e.id]} entries={entries} />
                   </td>
                   <td role="cell" className="row-place">
                     <Place e={e} />

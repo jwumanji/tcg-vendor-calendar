@@ -3,7 +3,8 @@ import { goingConflicts } from "../eventDecision";
 import type { ScoreResult } from "../scoring";
 import type { Entries } from "../storage";
 import { TriangleAlert, StickyNote } from "lucide-react";
-import { flagFile, gameKey, games, placeLabel } from "../utils";
+import { flagFile, formatDateRange, gameKey, games, placeLabel } from "../utils";
+import { blockedDatesForEvent } from "../plannerRecords";
 import type { Event } from "../model";
 import { useContext, useState } from "react";
 import { GeneratedCover } from "./GeneratedCover";
@@ -128,10 +129,31 @@ export function ClashCue({
     .filter((c) => entries[c.id]?.going)
     .map((c) => c.name);
   if (!names.length) return null;
-  const label = "Clashes with " + names.join(", ");
   return (
-    <span className="clash-cue" role="img" aria-label={label} title={label}>
+    <span className="clash-cue" title={"Clashes with " + names.join(", ")}>
       <TriangleAlert size={14} aria-hidden="true" />
+      <span>Clashes with {names[0]}{names.length > 1 && ` +${names.length - 1} more`}</span>
+    </span>
+  );
+}
+
+export function EventScheduleCues({ event, occurrence, score, entries }: {
+  event: Event;
+  occurrence?: string;
+  score: ScoreResult;
+  entries: Entries;
+}) {
+  const context = useContext(AttendanceContext);
+  if (event.date_status !== "confirmed" || event.event_status || event.scanner_archived) return null;
+  const blocks = context ? blockedDatesForEvent(event, context.availability, occurrence) : [];
+  return (
+    <span className="event-schedule-cues">
+      {blocks.length > 0 && <span className="blocked-date-cue">
+        Blocked {blocks.map(({ start_date, end_date }) => formatDateRange(start_date, end_date)).join(", ")}
+      </span>}
+      <span className="schedule-clash">
+        <ClashCue event={event} occurrence={occurrence} score={score} entries={entries} />
+      </span>
     </span>
   );
 }

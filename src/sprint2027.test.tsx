@@ -44,6 +44,10 @@ async function submit(form: HTMLFormElement) {
   await act(async () => { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
 }
 const pause = (ms: number) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+const waitForDetail = () => vi.waitFor(async () => {
+  await act(async () => {});
+  expect(host.querySelector(".event-page .event-layout")).not.toBeNull();
+}, { timeout: 2000 });
 async function render() {
   await act(async () => { root.render(<App />); });
 }
@@ -204,7 +208,7 @@ describe("compact List and Going", () => {
   it("restores the published weekend from a direct link and toggles only that date", async () => {
     history.replaceState(null, "", "/event/r-caps?weekend=2027-03-20%2F2027-03-21");
     await render();
-    await pause(100);
+    await waitForDetail();
     const page = one(".event-page");
     expect(one(".detail-date", page).textContent).toBe("20–21 Mar 2027");
     expect(page.textContent).toContain("Venue TBC");
@@ -227,8 +231,12 @@ it("starts Filters on dates and size with independent shortcuts, removable chips
   expect(button("Jan–Jun 2027").getAttribute("aria-pressed")).toBe("true");
   await click(one(".filter-foot .primary"));
   expect(host.querySelector("dialog[open]")).toBeNull();
-  await click(one("[aria-label='Remove filter Large shows (L + XL)']"));
-  expect(host.querySelector('[aria-label^="Remove filter From"]')).toBeTruthy();
+  expect([...one(".chips").querySelectorAll("button")].map((chip) => chip.textContent))
+    .toEqual(["Jan–Jun 2027", "Large shows (L + XL)", "Clear all"]);
+  await click(one("[aria-label='Remove filter Jan–Jun 2027']"));
+  expect(one(".chips").textContent).toBe("Large shows (L + XL)Clear all");
+  await click(one(".toolbar > button"));
+  expect([...one(".filter-range").querySelectorAll("input")].map((input) => input.value)).toEqual(["", ""]);
 });
 
 it("shows the top-pick count and actual order alongside rank labels", async () => {
@@ -285,21 +293,26 @@ it("finds an unmarked private-date overlap and opens it, with the published Appl
   expect(Object.values(entries().planner.availability)).toEqual([{ start_date: "2027-01-09", end_date: "2027-01-09", reason: "Private inventory note" }]);
   const urban = [...dialog.querySelectorAll<HTMLButtonElement>(".availability-results button")].find((node) => node.textContent?.includes("Urban Card Show"))!;
   await click(urban);
-  await pause(350);
+  await waitForDetail();
   expect(one(".event-page h1").textContent).toBe("Urban Card Show");
   const next = one(".next-step");
   expect(one(".apply-cta", next).textContent).toBe("Apply");
   expect(next.textContent).toContain("HKD 1,488 · Area 2 table · both days");
   expect((next.textContent?.match(/Apply by/g) ?? [])).toHaveLength(1);
   expect(next.textContent).toContain("20 Dec 2026 · Hong Kong date");
+  expect(one(".event-layout").querySelectorAll('time[datetime="2026-12-20"]')).toHaveLength(1);
+  expect(one(".booking-milestones").textContent).not.toMatch(/Apply by|Vendor notice/);
+  expect(one(".booking-milestones").closest(".detail-disclosure")?.textContent).not.toContain("Vendor notice");
+  expect(one(".featured-milestone-options").textContent).toMatch(/Source.*Add to calendar.*Edit/s);
   await click(one(".event-page .going-button"));
   expect(entries().entries.urban.going).toBe(true);
+  expect(one(".going-toast").textContent).toContain("Blocked 9 Jan 2027");
 });
 
 it("places and rotates measured fixtures and reuses them for another booth option", async () => {
   history.replaceState(null, "", "/event/urban");
   await render();
-  await pause(350);
+  await waitForDetail();
   await click(button("Table footprint for Area 2 table"));
   const dialog = one(".footprint-dialog");
   expect(dialog.textContent).toContain("150 × 60 cm");
@@ -333,6 +346,41 @@ function entriesFixture() {
     },
   };
 }
+
+it("shows confirmed clashes and private blocked dates in Rows, Grid and Pipeline", async () => {
+  const fixture = entriesFixture();
+  const weekend = { start_date: "2027-01-17", end_date: "2027-01-17", reason: "" };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    ...fixture, planner: { ...fixture.planner, availability: { ...fixture.planner.availability, weekend } },
+  }));
+  await render();
+  const urban = '[data-event-id="urban"]';
+  const blocked = () => [...host.querySelectorAll(".blocked-date-cue")].map((cue) =>
+    [cue.closest<HTMLElement>("[data-event-id]")?.dataset.eventId, cue.textContent]);
+  const rows = blocked();
+  expect(rows).toContainEqual(["urban", "Blocked 9 Jan 2027"]);
+  expect(rows).toContainEqual(["r-sunday", "Blocked 17 Jan 2027"]);
+  expect(rows.some(([id]) => id === awardId)).toBe(false);
+  await click(one(`${award} .going-button`));
+  expect(one(`${collect} .clash-cue`).textContent).toContain("Clashes with AWARD X TCG Tradeshow");
+  expect(one(".workspace-sticky .going-toast").textContent).toContain("Marked 1 Going");
+  await switchLayout("grid");
+  expect(blocked()).toEqual(rows);
+  expect(one(`${collect} .clash-cue`).textContent).toContain("Clashes with AWARD X TCG Tradeshow");
+  await click(one(`${collect} .weekend-trigger`));
+  const picker = one(".weekend-dialog");
+  await click(button("Going: 3 Jan 2027", picker));
+  expect(one("[role=status]", picker).textContent).not.toContain("Blocked");
+  await click(button("Going: 17 Jan 2027", picker));
+  expect(one("[role=status]", picker).textContent).toContain("Blocked 17 Jan 2027");
+  await click(button("Done", picker));
+  expect(one(".going-toast").textContent).toContain("Blocked 17 Jan 2027");
+  await view("Pipeline");
+  expect(one(`${urban} .blocked-date-cue`).textContent).toBe("Blocked 9 Jan 2027");
+  await click(one(`${urban} .going-button`));
+  expect(one(".going-toast").textContent).toContain("Blocked 9 Jan 2027");
+  expect(one(".going-toast").textContent).not.toContain("Private stock work");
+});
 
 it("exports and previews durable records, merges local conflicts, and leaves older imports compatible", async () => {
   const original = entriesFixture();
@@ -407,6 +455,21 @@ it("leaves a newer calendar snapshot alone until Sync now is requested", async (
   expect(one(".calendar-sync [role='status']").textContent).toContain("OK");
 });
 
+it.each(["HTML on read", "HTML on publish", "offline"])("reports a friendly calendar sync error for %s", async (failure) => {
+  localStorage.setItem(SYNC_SETTINGS_KEY, JSON.stringify({ token: crypto.randomUUID(), lastSync: null }));
+  vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockImplementation(async (_url, request) => {
+    if (failure === "offline") throw new TypeError("Failed to fetch");
+    if (failure === "HTML on publish" && request?.method === "GET") return emptyFeed();
+    return new Response("<!doctype html><title>Unexpected page</title>", { headers: { "Content-Type": "text/html" } });
+  }));
+  await render();
+  await click(one(".tools-trigger"));
+  await pause(300);
+  expect(one(".calendar-sync [role='alert']").textContent)
+    .toContain("Couldn't reach the calendar feed. Check your connection and try again.");
+  expect(one(".calendar-sync [role='alert']").textContent).not.toMatch(/token|JSON|Unexpected/);
+});
+
 it("uses one reminder strip and keeps less frequent commands in List options", async () => {
   await render();
   const strip = one(".reminder-strip");
@@ -428,12 +491,20 @@ it("folds empty desktop Pipeline stages while the jump still includes their coun
   await view("Pipeline");
   const picker = one<HTMLSelectElement>(".pipeline-controls select");
   expect([...picker.options].map((option) => option.value)).toEqual([...stages]);
+  const zeroStages = [...picker.options].filter((option) => option.textContent?.endsWith("(0)")).map((option) => option.value);
+  const summary = one(".pipeline-explainer");
+  for (const name of zeroStages) expect(summary.textContent).toContain(name);
+  const jump = button(`${zeroStages.length} empty stages hidden`, summary);
+  await click(jump);
+  expect(document.activeElement).toBe(picker);
   expect(host.querySelector('.pipeline-column[data-column="Considering"]')).toBeNull();
   await change(picker, "Considering");
   await pause(40);
   const empty = one('.pipeline-column[data-column="Considering"]');
   expect(empty.textContent).toContain("Mark an event Going to see it here.");
   expect(document.activeElement).toBe(one("h3", empty));
+  expect(summary.textContent).not.toContain("Considering");
+  expect(summary.textContent).toContain(`${zeroStages.length - 1} empty stages hidden`);
 });
 
 it("automatically sends changed deadline and payment dates from the booking editor", async () => {
@@ -445,7 +516,9 @@ it("automatically sends changed deadline and payment dates from the booking edit
   await render();
   await pause(350);
   expect(mockFetch).toHaveBeenCalledTimes(2);
-  const milestone = one(".booking-milestones .milestone-actions");
+  const options = one<HTMLDetailsElement>(".featured-milestone-options");
+  await act(async () => { options.open = true; });
+  const milestone = one(".milestone-actions", options);
   await click(one("button[aria-label^='Edit']", milestone));
   const edit = one<HTMLFormElement>(".milestone-form");
   one<HTMLInputElement>("[name=at]", edit).value = "2026-12-21";

@@ -22,7 +22,7 @@ export function waitingDays(outreach: Outreach, today: string) {
 }
 
 export function goingConflicts(event: Event, eligibleEvents: Event[], entries: Entries, today: string, occurrence?: string) {
-  if (event.date_status !== "confirmed" || event.event_status) return [];
+  if (!eligibleEvents.length || event.date_status !== "confirmed" || event.event_status) return [];
   const relevant = isGoing(event, entries[event.id]) ? goingWeekends(event, entries[event.id]) : ranges(event);
   const dates = occurrence ? ranges(event).filter((range) => occurrenceKey(range) === occurrence ||
     dateLabel({ ...event, ...range }) === occurrence) : relevant.filter((range) => range.end_date >= today);
@@ -80,11 +80,15 @@ export function vendorTiming(event: Event, now: number) {
     : fcfs ? "First come, first served" : rolling ? "Rolling applications" : pastNotice ? "Vendor notice"
     : milestone?.type === "booking_opens" ? "Booking opens"
       : applyBy ? (deadlinePassed ? "Application deadline passed" : "Apply by") : opening ? "Booking notice" : "Vendor timing";
+  const noticeDate = notice?.replace(/^(?:apply by|(?:vendor )?applications? (?:close[sd]?|deadline))\s*:?\s*/i, "")
+    .replace(/\s*\(general registration\)$/i, "");
+  const duplicateNotice = milestone?.type === "application_closes" && noticeDate &&
+    /^(?:\d{4}-\d{2}-\d{2}|\d{1,2} [a-z]+ \d{4})$/i.test(noticeDate) && deadlineDate(noticeDate) === milestone.at;
   return {
     label, milestone, passed,
     countdown: milestone && milestoneCountdown(event, milestone, now),
     notice: currentNotice && !milestone ? notice : undefined,
-    referenceNotice: !event.event_status && notice && (!currentNotice || milestone && milestone.type !== "booking_opens") ? notice : undefined,
+    referenceNotice: notice && !duplicateNotice && (!currentNotice || milestone && milestone.type !== "booking_opens") ? notice : undefined,
     notes: milestone?.notes,
     awaitingOpening: milestone?.type === "booking_opens" && !passed && !event.event_status,
     closed: generalClose ? verifiedClosed : (pastNotice && !/artist[ -]alley|art booths?/i.test(generalNotice ?? "")) ||

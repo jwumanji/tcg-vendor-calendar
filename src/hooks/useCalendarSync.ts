@@ -6,6 +6,9 @@ import { stored } from "./useFilters";
 export const SYNC_SETTINGS_KEY = "tcg-calendar-sync-v1";
 
 const snapshotConflict = "The calendar feed has changed. Check your planner, then use Sync now to publish this device’s snapshot.";
+const feedConnectionError = "Couldn't reach the calendar feed. Check your connection and try again.";
+
+class CalendarSyncError extends Error {}
 
 function errorForStatus(status: number) {
   if (status === 401) return "The server rejected the token. Check it and try again.";
@@ -53,7 +56,7 @@ export function useCalendarSync(items: SyncItem[], canSync: boolean) {
             ...options, headers: { ...options.headers, Authorization: authorization },
             redirect: "error", signal: AbortSignal.timeout(20_000),
           });
-          if (!response.ok) throw new Error(errorForStatus(response.status));
+          if (!response.ok) throw new CalendarSyncError(errorForStatus(response.status));
           return response;
         }
         let etag = current.current.etag;
@@ -63,12 +66,12 @@ export function useCalendarSync(items: SyncItem[], canSync: boolean) {
           const remote: SyncSnapshot = await response.json();
           if (next.token !== current.current.token) continue;
           const remoteTag = response.headers.get("etag") ?? undefined;
-          if (remote.updatedAt !== null && (!remoteTag || !Array.isArray(remote.items)))
-            throw new Error("The server did not return a calendar snapshot. Try syncing again.");
+          if (!remote || remote.updatedAt !== null && (!remoteTag || !Array.isArray(remote.items)))
+            throw new CalendarSyncError("The server did not return a calendar snapshot. Try syncing again.");
           if (remote.updatedAt && JSON.stringify(remote.items) === JSON.stringify(JSON.parse(next.body).items))
             updatedAt = remote.updatedAt;
           else if (!next.manual && remoteTag !== etag && remoteTag)
-            throw new Error(snapshotConflict);
+            throw new CalendarSyncError(snapshotConflict);
           etag = remoteTag;
         }
         if (!updatedAt) {
@@ -84,7 +87,7 @@ export function useCalendarSync(items: SyncItem[], canSync: boolean) {
           etag = response.headers.get("etag") ?? undefined;
         }
         if (!etag || typeof updatedAt !== "string" || !Number.isFinite(Date.parse(updatedAt)))
-          throw new Error("The server did not return a sync time. Try syncing again.");
+          throw new CalendarSyncError("The server did not return a sync time. Try syncing again.");
         if (next.token !== current.current.token) continue;
         const saved = { token: next.token, lastSync: updatedAt, etag };
         current.current = saved;
@@ -96,9 +99,7 @@ export function useCalendarSync(items: SyncItem[], canSync: boolean) {
       } catch (cause) {
         if (next.token !== current.current.token) continue;
         setStatus("error");
-        setError(cause instanceof TypeError || cause instanceof DOMException
-          ? "Could not reach the calendar server. Try syncing again."
-          : cause instanceof Error ? cause.message : "Calendar sync failed. Try again.");
+        setError(cause instanceof CalendarSyncError ? cause.message : feedConnectionError);
       }
     }
     uploading.current = false;

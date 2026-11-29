@@ -25,7 +25,7 @@ import { vendorApplyAction } from "../eventDecision";
 import { displayDateLabel, games, gameKey, primaryGameKey } from "../utils";
 import { holo } from "../holo";
 import {
-  ClashCue,
+  EventScheduleCues,
   Logo,
   Place,
   NoteTag,
@@ -115,10 +115,17 @@ export function Pipeline({ sort, events, ...props }: PipelineProps) {
   const [keepSource, setKeepSource] = useState<Stage>();
   const [moved, setMoved] = useState<{ name: string; stage: Stage }>();
   const board = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLSelectElement>(null);
   const itemsByStage = new Map(orderedStages(sort).map((stage) => [
     stage, events.filter((e) => (props.entries[e.id] || emptyEntry).stage === stage),
   ]));
   const activeStage = chosen ?? [...itemsByStage].find(([, items]) => items.length)?.[0] ?? stages[0];
+  const visibleStages = [...itemsByStage].filter(([stage, items]) =>
+    mobile ? stage === activeStage : items.length > 0 || stage === activeStage || stage === keepSource,
+  );
+  const hiddenEmpty = [...itemsByStage].filter(([stage, items]) =>
+    items.length === 0 && !visibleStages.some(([visible]) => visible === stage),
+  ).map(([stage]) => stage);
   function focusStage(stage: Stage) {
     requestAnimationFrame(() => {
       const section = board.current?.querySelector<HTMLElement>(`[data-column="${stage}"] > h3`);
@@ -135,7 +142,7 @@ export function Pipeline({ sort, events, ...props }: PipelineProps) {
     <>
       <div className="pipeline-controls">
         <label>{mobile ? "Pipeline stage" : "Jump to stage"}
-          <select value={activeStage} onChange={(e) => jump(e.target.value as Stage, !mobile)}>
+          <select ref={picker} value={activeStage} onChange={(e) => jump(e.target.value as Stage, !mobile)}>
             {[...itemsByStage].map(([stage, items]) => <option key={stage} value={stage}>{stage} ({items.length})</option>)}
           </select>
         </label>
@@ -145,9 +152,7 @@ export function Pipeline({ sort, events, ...props }: PipelineProps) {
         </div>}
       </div>
       <div className="pipeline" ref={board}>
-        {[...itemsByStage].filter(([stage, items]) =>
-          mobile ? stage === activeStage : items.length || stage === activeStage || stage === keepSource,
-        ).map(([stage, items]) => (
+        {visibleStages.map(([stage, items]) => (
           <PipelineColumn key={stage} stage={stage} items={items} {...props}
             setGoing={(ids, going, occurrence) => {
               const event = items.find(({ id }) => id === ids[0]);
@@ -168,6 +173,12 @@ export function Pipeline({ sort, events, ...props }: PipelineProps) {
             }} />
         ))}
       </div>
+      {hiddenEmpty.length > 0 && <p className="pipeline-explainer">
+        <button type="button" className="text-button" onClick={() => picker.current?.focus()}>
+          {hiddenEmpty.length} empty {hiddenEmpty.length === 1 ? "stage" : "stages"} hidden
+        </button>
+        {" · "}{hiddenEmpty.join(", ")}
+      </p>}
     </>
   );
 }
@@ -277,6 +288,7 @@ const PipelineCard = memo(function PipelineCard({
       <div className="pcard-meta">
         <span className="pcard-line pcard-date">
           <EventDates e={e} date={date} />
+          <EventScheduleCues event={e} score={score} entries={entries} />
         </span>
         <span className="pcard-line">
           <Place e={e} />
@@ -285,7 +297,6 @@ const PipelineCard = memo(function PipelineCard({
       <div className="pcard-tags">
         <PriorityChip result={score} />
         <OutreachChip outreach={e.outreach} />
-        <ClashCue event={e} score={score} entries={entries} />
         <FindBadges e={e} />
         <span className="game-tag" data-game={gameKey(primary)}>
           {primary}

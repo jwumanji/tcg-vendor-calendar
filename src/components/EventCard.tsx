@@ -10,7 +10,7 @@ import { vendorApplyAction } from "../eventDecision";
 import { displayDateLabel, formatDateRange, occurrenceKey, primaryGameKey, ranges, upcoming } from "../utils";
 import { holo } from "../holo";
 import {
-  ClashCue,
+  EventScheduleCues,
   Logo,
   Place,
   NoteTag,
@@ -90,13 +90,15 @@ export const EventCard = memo(function EventCard({
             {!selection && <GoingButton e={e} going={marked} setGoing={setGoing} occurrence={occurrence} />}
           </div>
         </div>
-        <div className="card-when"><EventDates e={e} date={date} /></div>
+        <div className="card-when">
+          <EventDates e={e} date={date} />
+          <EventScheduleCues event={e} occurrence={occurrence} score={score} entries={entries} />
+        </div>
         <div className="card-location"><Place e={e} /></div>
         <div className="card-tags">
           <PriorityChip result={score} />
           {e.size_tier && <span className="source-chip">Size {e.size_tier}{e.size_tier_estimated && " estimated"}</span>}
 
-          <ClashCue event={e} occurrence={occurrence} score={score} entries={entries} />
           {e.is_new_find && <span className="source-chip new-find">New find</span>}
           {entry.note.trim() && <NoteTag />}
           {!upcoming(e, today) && <span className="source-chip">Past</span>}

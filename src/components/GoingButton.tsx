@@ -4,6 +4,7 @@ import { createContext, useContext, useId, useState } from "react";
 import { goingWeekends, isGoing, weekendsToReview } from "../attendance";
 import type { Event } from "../model";
 import { occurrenceKey, publishedWeekends, ranges } from "../occurrences";
+import type { PrivateDate } from "../plannerRecords";
 import type { Entries } from "../storage";
 import { dateLabel, formatDateRange } from "../utils";
 import { Modal } from "./Modal";
@@ -15,6 +16,8 @@ export const AttendanceContext = createContext<{
   entries: Entries;
   attending: Event[];
   today: string;
+  availability: Record<string, PrivateDate>;
+  blockedGoing?: { ids: string[]; occurrence?: string; label: string };
 } | null>(null);
 
 function AttendanceToggle({ label, name, marked, toggle, compact }: {
@@ -45,7 +48,7 @@ export function GoingButton({ e, going, setGoing, compact = false, occurrence }:
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState<string>();
   const id = useId();
-  if (!event) return <AttendanceToggle name={e.name} label="Going" marked={going} compact={compact}
+  if (!context || !event) return <AttendanceToggle name={e.name} label="Going" marked={going} compact={compact}
     toggle={() => setGoing([e.id], !going)} />;
   const dates = publishedWeekends(event);
   const chosen = goingWeekends(event, entry);
@@ -76,7 +79,9 @@ export function GoingButton({ e, going, setGoing, compact = false, occurrence }:
     {open && <Modal title="Choose weekends" titleId={id} closeLabel="Close weekend picker"
       className="weekend-dialog" close={() => setOpen(false)}>
       <p><strong>{e.name}</strong></p>
-      <p role="status">{wholeSeries ? "Whole series · " : ""}{chosen.length} of {dates.length} weekends Going</p>
+      <p role="status">{wholeSeries ? "Whole series · " : ""}{chosen.length} of {dates.length} weekends Going
+        {context.blockedGoing?.occurrence && context.blockedGoing.ids.includes(e.id) && <> · {context.blockedGoing.label}</>}
+      </p>
       {wholeSeries && dates.length > 0 && <p>Change a weekend below to save individual dates.</p>}
       {!dates.length && <p>There are no confirmed published dates available.</p>}
       {!dates.length && wholeSeries && <button className="button" onClick={() => {

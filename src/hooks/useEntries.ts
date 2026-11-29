@@ -51,6 +51,7 @@ export function useEntries() {
   type Undo = { kind: "stage"; name: string; stage: Stage; patch: StageUndo; changedAt: string } | {
     kind: "going";
     going: boolean;
+    occurrence?: string;
     patch: ReturnType<typeof inverseGoingPatch>;
     changedAt: string;
   };
@@ -179,7 +180,7 @@ export function useEntries() {
       const next = applyGoing(current.entries, ids, going, now, suggestions, choices);
       const patch = inverseGoingPatch(current.entries, next, ids);
       return patch.length
-        ? { ...current, entries: next, undo: { kind: "going", patch, going, changedAt: now } }
+        ? { ...current, entries: next, undo: { kind: "going", patch, going, occurrence, changedAt: now } }
         : current;
     });
   }, []);

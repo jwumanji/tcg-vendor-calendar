@@ -68,9 +68,22 @@ export function importPlannerRecords(current: PlannerRecords, incoming: PlannerR
   };
 }
 
+function overlapsAvailability(range: EventDateRange, blocked: PrivateDate) {
+  return overlappingDateRange(blocked, range) !== null;
+}
+
+export function blockedDatesForEvent(event: Event, availability: Record<string, PrivateDate>, occurrence?: string) {
+  const blocks = Object.values(availability);
+  if (!blocks.length) return [];
+  const dates = publishedWeekends(event).filter((range) => !occurrence || occurrenceKey(range) === occurrence);
+  const matches = blocks.filter((blocked) => dates.some((date) => overlapsAvailability(date, blocked)));
+  return [...new Map(matches.map((date) => [occurrenceKey(date), date])).values()]
+    .sort((a, b) => occurrenceKey(a).localeCompare(occurrenceKey(b)));
+}
+
 export function availabilityMatches(events: readonly Event[], blocked: PrivateDate) {
   const confirmed = events.flatMap((event) => publishedWeekends(event).flatMap((range) =>
-    overlappingDateRange(blocked, range) ? [{ event, range, key: occurrenceKey(range) }] : [],
+    overlapsAvailability(range, blocked) ? [{ event, range, key: occurrenceKey(range) }] : [],
   )).sort((a, b) => a.key.localeCompare(b.key) || a.event.name.localeCompare(b.event.name));
   const estimated = events.filter((event) => !event.scanner_archived && !event.event_status &&
     event.date_status !== "confirmed" && event.estimated_month && overlappingDateRange(blocked, {

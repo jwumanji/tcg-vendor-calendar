@@ -29,8 +29,16 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/api/calendar/feed.ics",
+      "destination": "/api/calendar/feed"
+    },
+    {
+      "source": "/((?!api(?:/|$)).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "outputDirectory": "dist",
+  "buildCommand": "npm run build"
 }

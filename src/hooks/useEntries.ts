@@ -1,3 +1,6 @@
+import { emptyPlannerRecords, type PlannerRecords } from "../plannerRecords";
+import type { SetStateAction } from "react";
+import { occurrenceChoices } from "../attendance";
 import { useCallback, useEffect, useState } from "react";
 import {
   applyGoing,
@@ -22,7 +25,7 @@ import {
   type StageUndo,
   type VendorPricingEdits,
 } from "../storage";
-import type { BudgetDefaults, TripBudget, Outreach, OutreachPatch, VendorMilestone, VendorPricingPatch } from "../model";
+import type { Event, BudgetDefaults, TripBudget, Outreach, OutreachPatch, VendorMilestone, VendorPricingPatch } from "../model";
 import { mergeMilestones, mergeVendorPricing, reconcileOutreachOverlay } from "../data";
 import { download } from "../utils";
 
@@ -37,6 +40,7 @@ export function useEntries() {
         milestones: {},
         vendorPricing: {},
         tripBudget: { events: {} },
+        planner: emptyPlannerRecords(),
         error: "Storage is unavailable. Export a backup to keep changes.",
         raw: null,
         recoveryKey: null,
@@ -50,12 +54,13 @@ export function useEntries() {
     patch: ReturnType<typeof inverseGoingPatch>;
     changedAt: string;
   };
-  const [{ entries, outreach, milestones, vendorPricing, tripBudget, undo }, setState] = useState<{
+  const [{ entries, outreach, milestones, vendorPricing, tripBudget, planner, undo }, setState] = useState<{
     entries: Entries;
     outreach: OutreachPatches;
     milestones: MilestoneEdits;
     vendorPricing: VendorPricingEdits;
     tripBudget: BudgetSettings;
+    planner: PlannerRecords;
     undo: Undo | null;
   }>({
     entries: loaded.entries,
@@ -63,6 +68,7 @@ export function useEntries() {
     milestones: loaded.milestones,
     vendorPricing: loaded.vendorPricing,
     tripBudget: loaded.tripBudget,
+    planner: loaded.planner,
     undo: null,
   });
   const [storageError, setStorageError] = useState(loaded.error);
@@ -154,16 +160,23 @@ export function useEntries() {
     setSaved(false);
     setState((current) => ({ ...current, tripBudget: { ...current.tripBudget, defaults } }));
   }, []);
+  const updatePlanner = useCallback((update: SetStateAction<PlannerRecords>) => {
+    setState((current) => ({ ...current, planner: typeof update === "function" ? update(current.planner) : update }));
+  }, []);
   useEffect(() => {
     if (!canSave) return;
-    const error = saveValue(STORAGE_KEY, backup(entries, undefined, outreach, milestones, vendorPricing, tripBudget));
+    const error = saveValue(STORAGE_KEY, backup(entries, undefined, outreach, milestones, vendorPricing, tripBudget, undefined, planner));
     setSaved(!error);
     setStorageError(error);
-  }, [entries, outreach, milestones, vendorPricing, tripBudget, canSave]);
-  const setGoing = useCallback((ids: readonly string[], going: boolean, suggestions?: StageSuggestions) => {
+  }, [entries, outreach, milestones, vendorPricing, tripBudget, planner, canSave]);
+  const setGoing = useCallback((ids: readonly string[], going: boolean, suggestions?: StageSuggestions, published?: ReadonlyMap<string, Event>, occurrence?: string) => {
     const now = new Date().toISOString();
     setState((current) => {
-      const next = applyGoing(current.entries, ids, going, now, suggestions);
+      const choices = new Map(ids.flatMap((id) => {
+        const event = published?.get(id);
+        return event ? [[id, occurrenceChoices(event, current.entries[id] ?? emptyEntry, going, occurrence)] as const] : [];
+      }));
+      const next = applyGoing(current.entries, ids, going, now, suggestions, choices);
       const patch = inverseGoingPatch(current.entries, next, ids);
       return patch.length
         ? { ...current, entries: next, undo: { kind: "going", patch, going, changedAt: now } }
@@ -200,9 +213,9 @@ export function useEntries() {
     setStorageError("");
     setCanSave(true);
   }
-  function applyEntries(entries: Entries, outreach: OutreachPatches, milestones: MilestoneEdits, vendorPricing: VendorPricingEdits, tripBudget: BudgetSettings) {
+  function applyEntries(entries: Entries, outreach: OutreachPatches, milestones: MilestoneEdits, vendorPricing: VendorPricingEdits, tripBudget: BudgetSettings, planner: PlannerRecords) {
     setSaved(false);
-    setState({ entries, outreach, milestones, vendorPricing, tripBudget, undo: null });
+    setState({ entries, outreach, milestones, vendorPricing, tripBudget, planner, undo: null });
   }
   return {
     entries,
@@ -210,6 +223,8 @@ export function useEntries() {
     milestones,
     vendorPricing,
     tripBudget,
+    planner,
+    updatePlanner,
     updateTripBudget,
     updateBudgetDefaults,
     updateVendorPricing,

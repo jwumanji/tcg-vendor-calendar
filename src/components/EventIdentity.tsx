@@ -1,9 +1,11 @@
+import { AttendanceContext } from "./GoingButton";
+import { goingConflicts } from "../eventDecision";
 import type { ScoreResult } from "../scoring";
 import type { Entries } from "../storage";
 import { TriangleAlert, StickyNote } from "lucide-react";
 import { flagFile, gameKey, games, placeLabel } from "../utils";
 import type { Event } from "../model";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { GeneratedCover } from "./GeneratedCover";
 import { EventImage } from "./EventImage";
 import type { LogoSize } from "../eventImage";
@@ -111,11 +113,18 @@ export function Place({
 export function ClashCue({
   score,
   entries,
+  event,
+  occurrence,
 }: {
   score: ScoreResult;
   entries: Entries;
+  event?: Event;
+  occurrence?: string;
 }) {
-  const names = score.clashes
+  const context = useContext(AttendanceContext);
+  const names = context && event
+    ? [...new Set(goingConflicts(event, context.attending, entries, context.today, occurrence).map(({ name }) => name))]
+    : score.clashes
     .filter((c) => entries[c.id]?.going)
     .map((c) => c.name);
   if (!names.length) return null;

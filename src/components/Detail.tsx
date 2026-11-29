@@ -1,3 +1,4 @@
+import type { PlannerRecords } from "../plannerRecords";
 import { GoingButton, type SetGoing } from "./GoingButton";
 import { PriorityDetail } from "./PriorityDetail";
 import { FindBadges, FindDetails } from "./FindSource";
@@ -7,7 +8,7 @@ import { homeBaseLabel, resolveHomeBase } from "../homeBase";
 import { applicableVendorPrice, formatVendorAmount, legacyVendorPrice } from "../vendorPricing";
 import { eventPath } from "../route";
 import { flushSync } from "react-dom";
-import React, { useRef, useEffect, useState, useCallback } from "react";
+import React, { useRef, useEffect, useState, useCallback, type Dispatch, type SetStateAction } from "react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import {
   AlertTriangle,
@@ -27,6 +28,7 @@ import {
   formatDateRange,
   safeUrl,
   ranges,
+  occurrenceKey,
   ics,
   download,
   gameKeyOf,
@@ -126,6 +128,8 @@ export function Detail({
   today,
   now = Date.now(),
   occurrence,
+  planner,
+  updatePlanner,
   entry,
   setGoing,
   onStage,
@@ -155,6 +159,8 @@ export function Detail({
   today: string;
   now?: number;
   occurrence?: string;
+  planner?: PlannerRecords;
+  updatePlanner?: Dispatch<SetStateAction<PlannerRecords>>;
   entry: DisplayEntry;
   setGoing: SetGoing;
   onStage: (s: Stage) => void;
@@ -176,7 +182,7 @@ export function Detail({
   saved: boolean;
   score: ScoreResult;
   setOverride: (value: number | null) => void;
-  openClash: (id: string) => void;
+  openClash: (id: string, occurrence?: string) => void;
   conflicts?: ReturnType<typeof goingConflicts>;
   toast: React.ReactNode;
 }) {
@@ -261,11 +267,13 @@ export function Detail({
   const action = nextVendorAction(e, entry.stage, outreachDay, timing, routes, !!price);
   const canApply = isApplyPurpose(action.purpose);
   const application = !canApply && routes.application && vendorApplyAction(e, now, routes.application, timing);
+  const showApply = canApply || Boolean(application);
+  const deadlineBesideApply = showApply && timing.milestone?.type === "application_closes" ? timing.milestone : undefined;
   const contactAction = routes.contact && routeAction(routes.contact);
   const priceAmount = price && formatVendorAmount(price.amount, price.currency);
   const schedule = [...ranges(e)].sort((a, b) => a.start_date.localeCompare(b.start_date));
   const headerRange = occurrence
-    ? schedule.find((range) => dateLabel({ ...e, ...range }) === occurrence)
+    ? schedule.find((range) => occurrenceKey(range) === occurrence || dateLabel({ ...e, ...range }) === occurrence)
     : dateSortRange(e, today);
   const date = occurrence && headerRange
     ? formatDateRange(headerRange.start_date, headerRange.end_date)
@@ -321,7 +329,7 @@ export function Detail({
     start_date !== headerRange?.start_date || end_date !== headerRange.end_date) : [];
   const nextDates = publishedDates.filter((date) => date.end_date >= today).slice(0, 3);
   const visibleDates = showAllDates ? publishedDates : nextDates;
-  const money = <VendorMoney event={e} now={now} shared={sharedVendorPricing} local={localVendorPricing}
+  const money = <VendorMoney event={e} now={now} planner={planner} updatePlanner={updatePlanner} shared={sharedVendorPricing} local={localVendorPricing}
     onSave={onVendorPricing} onRemove={onRemoveVendorPricing} terms={terms} />;
   const trip = <TripBudget event={e} now={now} today={today} occurrence={occurrence} homeBase={homeBase}
     local={localBudget} defaults={budgetDefaults} onSave={onTripBudget && ((value) => {
@@ -342,7 +350,7 @@ export function Detail({
           </div>
           <p className="detail-date"><CalendarDays size={16} aria-hidden="true" />{date}</p>
           <p><Place e={e} /></p>
-          <GoingButton e={e} going={entry.going} setGoing={setGoing} />
+          <GoingButton e={e} going={entry.going} setGoing={setGoing} occurrence={occurrence} />
         </div>
         <div className="event-artwork"><Logo e={e} size="detail" /></div>
       </header>
@@ -363,11 +371,11 @@ export function Detail({
         {conflicts.length > 0 && (
           <div className="decision-conflicts">
             <strong>Overlaps with events marked Going</strong>
-            <ul>{conflicts.map((other) => <li key={`${other.id}:${other.date}`}>
+            <ul>{conflicts.map((other) => <li key={`${other.id}:${other.occurrence}:${other.date}`}>
               <a href={eventPath(other.id)} onClick={(ev) => {
                 if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
                 ev.preventDefault();
-                openClash(other.id);
+                openClash(other.id, other.occurrence);
               }}>{other.name}</a> · {other.date}
             </li>)}</ul>
           </div>
@@ -388,12 +396,16 @@ export function Detail({
                 else revealOutreach(action.panel === "outreach-edit" ? "exchange" : "contact");
               }}>{action.label}</button>)}
             {application && <ApplyLink action={application} />}
+            {showApply && (priceAmount || deadlineBesideApply) && <div className="next-step-terms">
+              {priceAmount && <span><strong>{priceAmount}</strong>{priceOption && ` · ${priceOption.name}`}{priceUnit && ` · ${priceUnit.toLowerCase()}`}</span>}
+              {deadlineBesideApply && <span><strong>Apply by </strong><MilestoneTimes milestone={deadlineBesideApply} /></span>}
+            </div>}
           </div>
         </section>
         <dl className="decision-facts">
           <div><dt>Vendor access</dt><dd>{access}</dd></div>
           <div><dt>{meaningful(e.fit) ? "Vendor fit" : "Event size"}</dt><dd>{fit || "Vendor fit and size not documented"}</dd></div>
-          <div className="decision-price" tabIndex={-1} ref={priceFact}>
+          {(!showApply || !price) && <div className="decision-price" tabIndex={-1} ref={priceFact}>
             <dt>Booth price</dt>
             {price ? (
               <dd>
@@ -418,18 +430,18 @@ export function Detail({
                 </div>
               </dd>
             )}
-          </div>
-          <div className={timing.milestone ? "decision-timing-milestone" : undefined}>
+          </div>}
+          {!deadlineBesideApply && <div className={timing.milestone ? "decision-timing-milestone" : undefined}>
             <dt>{timing.label}</dt>
             <dd>
               {timing.milestone ? <>
-                <strong>{timing.milestone.label}{timing.passed && " · Passed"}</strong>
+                {(timing.milestone.label !== timing.label || timing.passed) && <strong>{timing.milestone.label}{timing.passed && " · Passed"}</strong>}
                 {" "}<MilestoneTimes milestone={timing.milestone} />
                 {timing.countdown && <span className="decision-countdown">{timing.countdown}</span>}
                 {timing.notes && <small>{timing.notes}</small>}
               </> : timing.notice || "No vendor deadline published"}
             </dd>
-          </div>
+          </div>}
           <div className="decision-origin"><dt>Travel origin</dt><dd>{homeBaseLabel(resolveHomeBase(homeBase))}</dd></div>
         </dl>
       </section>
@@ -466,7 +478,10 @@ export function Detail({
                 </div>
                 <div className="occurrences" id="published-event-dates">
                   {visibleDates.length ? visibleDates.map((r) => (
-                    <span key={r.start_date}>{formatDateRange(r.start_date, r.end_date)}</span>
+                    <div key={occurrenceKey(r)} className="published-weekend">
+                  <span>{formatDateRange(r.start_date, r.end_date)}</span>
+                  <GoingButton e={e} going={entry.going} setGoing={setGoing} occurrence={occurrenceKey(r)} />
+                </div>
                   )) : <p>No upcoming dates.</p>}
                 </div>
               </div>

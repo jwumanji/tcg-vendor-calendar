@@ -20,7 +20,7 @@ export default defineConfig({
       name: "planner-build-id",
       apply: "build",
       transformIndexHtml: () => [
-        { tag: "meta", attrs: { name: "planner-build-id", content: randomUUID() }, injectTo: "head" },
+        { tag: "meta", attrs: { name: "planner-build-id", content: process.env.PLANNER_BUILD_ID || randomUUID() }, injectTo: "head" },
       ],
     },
     {

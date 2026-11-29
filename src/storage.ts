@@ -1,3 +1,5 @@
+import { emptyPlannerRecords, validatePlannerRecords, type PlannerRecords } from "./plannerRecords";
+import { validDate } from "./data";
 import { normalizeWeights, type Weights } from "./scoring";
 import { mergeMilestones, mergeVendorPricing, normalizeMilestones, normalizeOutreachPatch, normalizeVendorPricing, normalizeTripBudget, normalizeBudgetDefaults } from "./data";
 import { findHomeBase } from "./homeBase";
@@ -28,6 +30,7 @@ export function normalizeStage(value: unknown): Stage | undefined {
 }
 export interface Entry {
   going: boolean;
+  weekends?: string[];
   goingUpdatedAt: string | null;
   stage: Stage;
   note: string;
@@ -137,16 +140,20 @@ export function applyGoing(
   going: boolean,
   now: string,
   suggestions?: StageSuggestions,
+  choices?: ReadonlyMap<string, string[] | undefined>,
 ): Entries {
   const next: Entries = Object.assign(Object.create(null), entries);
   for (const id of ids) {
     const entry = next[id] || emptyEntry;
-    if (entry.going === going) continue;
+    const weekends = choices?.has(id) ? choices.get(id) : undefined;
+    const marked = weekends ? weekends.length > 0 : going;
+    if (entry.going === marked && JSON.stringify(entry.weekends) === JSON.stringify(weekends)) continue;
     next[id] = {
       ...entry,
-      going,
+      going: marked,
+      weekends,
       goingUpdatedAt: now,
-      ...(going &&
+      ...(marked && going &&
         decisionStage(entry, suggestions?.[id]) === emptyEntry.stage && {
           stage: "Considering", stageUpdatedAt: nextStageTimestamp(entry.stageUpdatedAt, now), stageInferred: undefined,
         }),
@@ -157,6 +164,7 @@ export function applyGoing(
 type GoingInverse = {
   id: string;
   going: boolean;
+  weekends?: string[];
   syncedStage?: StageDecision & { changedAt: string };
 };
 export function inverseGoingPatch(
@@ -168,10 +176,11 @@ export function inverseGoingPatch(
   for (const id of new Set(ids)) {
     const previous = before[id] || emptyEntry;
     const changed = after[id];
-    if (changed && changed.going !== previous.going)
+    if (changed && (changed.going !== previous.going || changed.weekends !== previous.weekends))
       patch.push({
         id,
         going: previous.going,
+        weekends: previous.weekends,
         ...(previous.stage !== changed.stage && changed.stageUpdatedAt && {
           syncedStage: {
             stage: previous.stage,
@@ -191,12 +200,13 @@ export function undoGoingPatch(
   now: string,
 ): Entries {
   const next: Entries = { ...current };
-  for (const { id, going, syncedStage } of patch) {
+  for (const { id, going, weekends, syncedStage } of patch) {
     const entry = current[id];
     if (entry?.goingUpdatedAt !== changedAt) continue;
     next[id] = {
       ...entry,
       going,
+      weekends,
       goingUpdatedAt: now,
       ...(syncedStage &&
         entry.stage === "Considering" &&
@@ -233,6 +243,7 @@ export interface PriorityPreferences {
 }
 export interface Backup {
   listPreferences?: ListPreferences;
+  planner?: PlannerRecords;
   priority?: PriorityPreferences;
   outreach?: OutreachPatches;
   milestones?: MilestoneEdits;
@@ -273,6 +284,14 @@ const timestamp = (v: unknown): v is string =>
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v) &&
   !Number.isNaN(Date.parse(v)) &&
   new Date(v).toISOString() === v;
+function validateWeekends(value: unknown): string[] {
+  if (!Array.isArray(value) || !value.every((key) => {
+    if (typeof key !== "string") return false;
+    const [start, end, extra] = key.split("/");
+    return validDate(start) && validDate(end) && start <= end && extra === undefined;
+  })) throw new Error("Invalid Going weekends.");
+  return [...new Set<string>(value)].sort();
+}
 export function validateBackup(value: unknown): Backup {
   if (
     !object(value) ||
@@ -306,8 +325,10 @@ export function validateBackup(value: unknown): Backup {
       throw new Error(`Invalid entry ${id}: going must be a boolean.`);
     if (e.goingUpdatedAt != null && !timestamp(e.goingUpdatedAt))
       throw new Error(`Invalid entry ${id}: invalid Going timestamp.`);
+    const weekends = e.weekends === undefined ? undefined : validateWeekends(e.weekends);
     entries[id] = {
-      going: e.going === true,
+      going: weekends ? weekends.length > 0 : e.going === true,
+      ...(weekends && { weekends }),
       goingUpdatedAt: e.goingUpdatedAt ?? null,
       stage,
       note: e.note,
@@ -317,6 +338,7 @@ export function validateBackup(value: unknown): Backup {
     };
   }
   const result: Backup = { version: 1, exportedAt: value.exportedAt, entries };
+  if (value.planner !== undefined) result.planner = validatePlannerRecords(value.planner);
   if (value.listPreferences !== undefined) {
     if (!object(value.listPreferences)) throw new Error("Invalid list preferences in backup.");
     const preferences = value.listPreferences;
@@ -389,6 +411,7 @@ export function backup(
   vendorPricing?: VendorPricingEdits,
   tripBudget?: BudgetSettings,
   listPreferences?: ListPreferences,
+  planner?: PlannerRecords,
 ): Backup {
   return {
     version: 1,
@@ -400,6 +423,7 @@ export function backup(
     ...(vendorPricing && { vendorPricing }),
     ...(tripBudget && { tripBudget }),
     ...(listPreferences && { listPreferences }),
+    ...(planner && { planner }),
   };
 }
 export function importPriority(
@@ -439,6 +463,7 @@ export function importEntries(
     result[id] = {
       going: going ? next.going : old.going,
       goingUpdatedAt: going ? next.goingUpdatedAt : old.goingUpdatedAt,
+      ...((going ? next : old).weekends && { weekends: (going ? next : old).weekends }),
       stage: stage.stage,
       stageUpdatedAt: stage.stageUpdatedAt,
       ...(stage.stageInferred && { stageInferred: true }),
@@ -556,6 +581,7 @@ export interface LoadedEntries {
   milestones: MilestoneEdits;
   vendorPricing: VendorPricingEdits;
   tripBudget: BudgetSettings;
+  planner: PlannerRecords;
   error: string;
   raw: string | null;
   recoveryKey: string | null;
@@ -580,6 +606,7 @@ export function loadEntries(
     milestones: Object.create(null),
     vendorPricing: Object.create(null),
     tripBudget: { events: Object.create(null) },
+    planner: emptyPlannerRecords(),
     error: "",
     raw: null,
     recoveryKey: null,
@@ -597,9 +624,12 @@ export function loadEntries(
     const value: unknown = JSON.parse(raw);
     try {
       const { entries, outreach = result.outreach, milestones = result.milestones,
-        vendorPricing = result.vendorPricing, tripBudget = result.tripBudget } = validateBackup(value);
-      return { ...result, entries, outreach, milestones, vendorPricing, tripBudget };
+        vendorPricing = result.vendorPricing, tripBudget = result.tripBudget, planner = result.planner } = validateBackup(value);
+      return { ...result, entries, outreach, milestones, vendorPricing, tripBudget, planner };
     } catch {
+      if (object(value) && value.planner !== undefined) {
+        result.planner = validatePlannerRecords(value.planner, () => result.dropped++);
+      }
       if (object(value) && object(value.entries)) {
         for (const [id, entry] of Object.entries(value.entries)) {
           try {
@@ -610,6 +640,13 @@ export function loadEntries(
             );
           } catch {
             result.dropped++;
+            if (!object(entry) || entry.weekends === undefined) continue;
+            const { weekends: _weekends, ...rest } = entry;
+            try {
+              Object.assign(result.entries, validateBackup({ ...backup({}), entries: { [id]: { ...rest, going: false } } }).entries);
+            } catch {
+              // The entry contains invalid fields beyond the weekend choices.
+            }
           }
         }
       }
@@ -691,7 +728,8 @@ export function loadEntries(
   }
   const recovered = Object.keys(result.entries).length + Object.keys(result.outreach).length +
     Object.keys(result.milestones).length + Object.keys(result.vendorPricing).length +
-    Object.keys(result.tripBudget.events).length + Number(result.tripBudget.defaults !== undefined);
+    Object.keys(result.tripBudget.events).length + Number(result.tripBudget.defaults !== undefined) +
+    Object.values(result.planner).reduce((total, field) => total + Object.keys(field).length, 0);
   result.error = `Saved planner data needs recovery. Recovered ${recovered} saved records. Dropped ${result.dropped} invalid records or fields. Automatic saving is paused. ${result.recoveryKey ? "The original is preserved on this device." : "Export the original before continuing."}`;
   return result;
 }
@@ -703,9 +741,10 @@ export function stashBeforeReplace(
   vendorPricing?: VendorPricingEdits,
   tripBudget?: BudgetSettings,
   listPreferences?: ListPreferences,
+  planner?: PlannerRecords,
 ): string {
   const key = `${STORAGE_KEY}-before-replace-${Date.now()}`;
-  localStorage.setItem(key, JSON.stringify(backup(entries, priority, outreach, milestones, vendorPricing, tripBudget, listPreferences)));
+  localStorage.setItem(key, JSON.stringify(backup(entries, priority, outreach, milestones, vendorPricing, tripBudget, listPreferences, planner)));
   return key;
 }
 export function saveValue(key: string, value: unknown): string {

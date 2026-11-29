@@ -36,7 +36,7 @@ it("opens the full recurring weekend from either calendar day", () => {
     { start_date: "2027-01-02", end_date: "2027-01-03" },
     { start_date: "2027-03-13", end_date: "2027-03-14" },
   ] };
-  expect(occurrenceOn(recurring, "2027-03-14")).toBe("13 Mar 2027 – 14 Mar 2027");
+  expect(occurrenceOn(recurring, "2027-03-14")).toBe("2027-03-13/2027-03-14");
   expect(occurrenceOn(recurring, "2027-03-15")).toBeUndefined();
 });
 

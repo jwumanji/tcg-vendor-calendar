@@ -75,7 +75,7 @@ it("lists three other upcoming occurrences without repeating the header date", (
   const recurring = event("r-tradeting");
   const $ = render({ ...recurring, occurrences: [...recurring.occurrences!].reverse() }, { today: "2027-02-01" });
   expect($(".detail-date").text()).toBe("13–14 Mar 2027");
-  expect($("#published-event-dates").children().map((_, el) => $(el).text()).get()).toEqual([
+  expect($("#published-event-dates .published-weekend > span").map((_, el) => $(el).text()).get()).toEqual([
     "24–25 Apr 2027", "22–23 May 2027", "19–20 Jun 2027",
   ]);
   const toggle = $("button[aria-controls=published-event-dates]");
@@ -156,7 +156,8 @@ it("keeps Card Con FCFS and the closed priority window distinct from a deadline"
   expect($(".decision-facts").text()).toContain("returning-exhibitor priority window has closed");
   expect($(".decision-facts").text()).not.toContain("Apply by");
   expect($(".decision-countdown").text()).toBe("in 8 days");
-  expect($(".next-step .apply-cta").text()).toBe("Apply");
+  expect($(".next-step .apply-cta")).toHaveLength(0);
+  expect($(".next-step a").text()).toBe("View booking page");
 });
 
 it.each([
@@ -221,9 +222,9 @@ it("keeps saved 2026 Going conflicts when hidden and dates each recurring overla
   expect(visible[0].occurrences).toEqual([late]);
   const conflicts = goingConflicts(e, eligible, entries, today);
   expect(conflicts).toEqual([
-    { id: hidden.id, name: hidden.name, date: "30 Dec 2026 – 31 Dec 2026" },
-    { id: series.id, name: series.name, date: "30 Dec 2026 – 31 Dec 2026" },
-    { id: series.id, name: series.name, date: "7 Jan 2027" },
+    { id: hidden.id, name: hidden.name, occurrence: "2026-12-30/2026-12-31", date: "30 Dec 2026 – 31 Dec 2026" },
+    { id: series.id, name: series.name, occurrence: "2026-12-30/2026-12-31", date: "30 Dec 2026 – 31 Dec 2026" },
+    { id: series.id, name: series.name, occurrence: "2027-01-07/2027-01-07", date: "7 Jan 2027" },
   ]);
   expect(goingConflicts(e, eligible, entries, today, dateLabel({ ...e, ...late }))).toEqual([conflicts[2]]);
   const $ = render(visible[0], { conflicts });
@@ -288,7 +289,7 @@ it("uses the verified general close for FCFS and keeps the returning window sepa
   const adjusted = { ...e, vendor_milestones: milestones };
   const open = render(adjusted, { now: Date.parse("2026-12-09T14:00:00Z") });
   expect(open(".next-step .apply-cta").text()).toBe("Apply");
-  expect(open(".decision-facts").text()).toContain("Apply by");
+  expect(open(".next-step").text()).toContain("Apply by");
   const closed = render(adjusted, { now: Date.parse("2026-12-09T17:00:00Z") });
   expect(closed(".next-step .primary").text()).toBe("Ask organizer");
   expect(closed(".next-step .apply-cta")).toHaveLength(0);

@@ -68,13 +68,34 @@ check_assets() {
     fi
   done <<< "$expected"
 }
+check_calendar_api() {
+  local base="$1" kind="$2" method path response request
+  for request in "GET /api/calendar/sync" "PUT /api/calendar/sync" "GET /api/calendar/feed.ics"; do
+    read -r method path <<< "$request"
+    if ! response=$(curl -q -sS --max-time 25 -X "$method" -o "$scratch/body" -D "$scratch/headers" -w '%{http_code}' "$base$path"); then
+      echo "Smoke check failed: $method $base$path (curl failed)" >&2
+      return 1
+    fi
+    if [[ "$kind" == immutable ]] && vercel_protected "$response"; then
+      echo "$base$path (HTTP $response, Vercel sign-in): protected, skipped"
+      return 3
+    fi
+    if [[ "$response" != 401 ]] ||
+      ! grep -Eqi '^content-type:[[:blank:]]*application/json([;[:space:]]|$)' "$scratch/headers" ||
+      ! grep -Eqi '^www-authenticate:[[:blank:]]*Bearer[[:space:]]*$' "$scratch/headers"; then
+      echo "Smoke check failed: $method $base$path (expected 401 Bearer JSON, received HTTP $response)" >&2
+      return 1
+    fi
+  done
+}
 verify_site() {
   local base="$1" kind="${2:-}" attempt
   for attempt in 1 2 3 4; do
     if check_document "$base/" "$kind" &&
        check_document "$base/some/deep/link" "$kind" &&
-       check_assets "$base" "$kind"; then
-      echo "Smoke checks passed on $base (current build, entry assets, root + deep link, noindex)."
+       check_assets "$base" "$kind" &&
+       check_calendar_api "$base" "$kind"; then
+      echo "Smoke checks passed on $base (current build, entry assets, root + deep link, noindex, and calendar API auth)."
       return 0
     elif (( $? == 3 )); then
       return 0

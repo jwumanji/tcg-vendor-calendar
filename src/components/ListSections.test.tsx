@@ -183,8 +183,8 @@ describe("Grid and Rows sections", () => {
     expect(grid(".card-when .row-date-label").map((_, el) => grid(el).text()).get())
       .toEqual(["31 Jan 2027 – 1 Feb 2027", "Est. January 2027"]);
     expect(grid(".event-card").last().find(".badge.tba").text()).toContain("Dates not announced");
-    expect(rows(".row-dates").first().text()).toBe("31 Jan 2027 – 1 Feb 2027 ● Confirmed");
-    expect(rows(".row-dates[data-status=tba]").text()).toBe("Est. January 2027 ◇ Dates not announced");
+    expect(rows(".row-desktop-date").first().text()).toBe("31 Jan 2027 – 1 Feb 2027 ● Confirmed");
+    expect(rows(".row-dates[data-status=tba] .row-desktop-date").text()).toBe("Est. January 2027 ◇ Dates not announced");
   });
 });
 
@@ -212,15 +212,15 @@ it("shows outreach wording in Grid and Rows with an opt-in sortable column and n
   const sort = { key: "outreach", direction: "asc" } as const;
   const { grid, rows } = layouts(sort, [], list);
   for (const $ of [grid, rows]) {
-    const chips = $(".outreach-chip").clone();
-    chips.find(".sr-only").remove();
-    expect(chips.map((_, el) => $(el).text()).get()).toEqual(["Contacted · Email", "Replied · Form", "Quoted · Email"]);
+    expect($(".outreach-chip")).toHaveLength(0);
     expect($(".priority-chip")).toHaveLength(list.length);
   }
   expect(rows(".row-outreach")).toHaveLength(0);
   const { rows: withColumn, grid: withField } = layouts(sort, ["outreach"], list);
   expect(withColumn(".col-outreach").attr("aria-sort")).toBe("ascending");
-  expect(withColumn(".row-outreach .outreach-chip")).toHaveLength(3);
+  const chips = withColumn(".row-outreach .outreach-chip").clone();
+  chips.find(".sr-only").remove();
+  expect(chips.map((_, el) => withColumn(el).text()).get()).toEqual(["Contacted · Email", "Replied · Form", "Quoted · Email"]);
   expect(withColumn(".row-priority .outreach-chip")).toHaveLength(0);
   expect(withField(".card-option-outreach .outreach-chip")).toHaveLength(3);
   expect(withField(".card-tags .outreach-chip")).toHaveLength(0);
@@ -310,7 +310,7 @@ it("shows the same schedule status and zero priority in Rows and Grid and exclud
   expect(picks(".pick .badge.postponed").text()).toBe("Postponed");
   expect(rows(".row-name").first().text()).toBe(postponed.name);
   const cell = rows(".row-dates").last();
-  expect(cell.attr("title")).toMatch(/^cancelled · /);
+  expect(cell.attr("title")).toMatch(/ · Cancelled$/);
   expect(cell.text()).toMatch(/ Cancelled$/);
   expect(cell.text()).not.toContain("Confirmed");
   expect(matches(cancelled, { ...emptyFilters, status: "cancelled" }, {})).toBe(true);
@@ -434,16 +434,21 @@ it("uses the upcoming Centrepoint weekend in visible dates and accessible titles
   }
 });
 
-it("shows the same date, status and action order across Grid, Rows and Pipeline", () => {
+it("keeps the same event data and puts Going in the fixed position for each layout", () => {
   const e = { ...event, start_date: "2027-01-03", end_date: "2027-01-05", vendor_application: "https://example.com/apply" };
   const { grid, rows } = layouts(defaultRowSort, ["scanner", "source"], [e]);
   const pipeline = load(renderToStaticMarkup(<Pipeline today={today} sort={defaultRowSort} events={[e]}
     scores={scores} change={vi.fn()} {...shared} />));
   const fields = ".row-date-label, .badge.confirmed, .place, .priority-chip, .stage-picker, .going-button, .apply-cta";
-  for (const $ of [grid, rows, pipeline]) {
+  const expected = [
+    ["going-button", "row-date-label", "badge", "place", "priority-chip", "stage-picker", "button"],
+    ["row-date-label", "badge", "place", "priority-chip", "stage-picker", "button", "going-button"],
+    ["going-button", "row-date-label", "badge", "place", "priority-chip", "stage-picker", "button"],
+  ];
+  for (const [index, $] of [grid, rows, pipeline].entries()) {
     const record = $("[data-event-id]");
     expect(record.find(fields).map((_, el) => $(el).attr("class")?.split(" ")[0]).get())
-      .toEqual(["row-date-label", "badge", "place", "priority-chip", "stage-picker", "going-button", "button"]);
+      .toEqual(expected[index]);
     expect(record.find(".row-date-label").text()).toBe("3–5 Jan 2027");
   }
   expect(grid(".card-option-scanner").text()).toBe(rows(".row-scanner").text());

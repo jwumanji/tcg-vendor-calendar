@@ -1,10 +1,11 @@
+import { isGoing } from "../attendance";
 import { useId, useState, useRef, type KeyboardEvent } from "react";
 import { ArrowDown, ArrowUp, Columns3 } from "lucide-react";
 import type { Event } from "../model";
 import type { ScoreResult } from "../scoring";
 import { emptyEntry, type DisplayEntry, type Stage } from "../storage";
 import { vendorApplyAction } from "../eventDecision";
-import { displayDateLabel, scheduleStatus, upcoming } from "../utils";
+import { displayDateLabel, placeLabel, scheduleStatus, upcoming } from "../utils";
 import {
   ROW_SORT_LABELS,
   optionalColumns,
@@ -13,16 +14,17 @@ import {
   type RowKey,
   type RowSort,
 } from "../rows";
-import { Logo, Place, NoteTag, ClashCue, GameTags } from "./EventIdentity";
+import { Logo, Place, NoteTag, ClashCue } from "./EventIdentity";
 import { GoingButton, type SetGoing } from "./GoingButton";
 import { StagePicker } from "./Pipeline";
 import { ApplyLink } from "./ApplyLink";
 import { PriorityChip } from "./PriorityChip";
-import { OutreachChip } from "./OutreachChip";
 import { VendorPriceCue } from "./VendorPriceCue";
 import { SectionHeading } from "./ListSections";
 import { EventDates, OptionalEventField } from "./EventFields";
 import { SelectAllEvents, SelectEvent, type EventSelection } from "./EventSelection";
+import { statusLabels } from "./FilterContents";
+import { EventMenu } from "./EventMenu";
 import { CompareToggle } from "./CompareToggle";
 import type { CompareSelection } from "../compare";
 
@@ -53,7 +55,6 @@ export function EventRows({
   setStage: (id: string, stage: Stage) => void;
   open: (e: Event) => void;
 }) {
-  const showOutreachColumn = columns.includes("outreach");
   const ids = Array.from(groups.values()).flatMap((items) => items.map((e) => e.id));
   function header(key: RowKey) {
     const active = sort.key === key;
@@ -77,7 +78,7 @@ export function EventRows({
     const name = ev.target.classList.contains("row-name");
     if (!selection && ev.key.toLowerCase() === "g") {
       ev.preventDefault();
-      if (!ev.repeat) setGoing([e.id], !entries[e.id]?.going);
+      if (!ev.repeat) ev.currentTarget.querySelector<HTMLButtonElement>(".going-button")?.click();
       return;
     }
     if (!name && !ev.target.classList.contains("going-button")) return;
@@ -118,25 +119,25 @@ export function EventRows({
             {header("dates")}
             {header("country")}
             {header("priority")}
-            <th scope="col" role="columnheader" className="col-games">Games</th>
             {columns.map(header)}
             {header("stage")}
-            {header("going")}
             <th scope="col" role="columnheader" className="col-apply">Apply</th>
-            {comparison && <th scope="col" role="columnheader" className="col-compare">Compare</th>}
+            {comparison && <th scope="col" role="columnheader" className="col-compare">Actions</th>}
+            {header("going")}
           </tr>
         </thead>
         {Array.from(groups, ([key, items]) => (
           <tbody key={key} role="rowgroup">
             {key && (
               <tr role="row" className="month-divider">
-                <th scope="rowgroup" colSpan={8 + columns.length + Number(Boolean(selection)) + Number(Boolean(comparison))}>
+                <th scope="rowgroup" colSpan={7 + columns.length + Number(Boolean(selection)) + Number(Boolean(comparison))}>
                   <SectionHeading groupKey={key} sortKey={sort.key} items={items} />
                 </th>
               </tr>
             )}
             {items.map((e) => {
               const entry = entries[e.id] || emptyEntry;
+              const marked = isGoing(e, entry);
               const past = !upcoming(e, today);
               const dates = displayDateLabel(e, today);
               const status = scheduleStatus(e);
@@ -146,7 +147,7 @@ export function EventRows({
                   key={e.id}
                   data-event-id={e.id}
                   role="row"
-                  data-going={entry.going}
+                  data-going={marked}
                   data-apply={Boolean(application)}
                   data-selected={selection?.selected.has(e.id)}
                   data-event-status={e.event_status}
@@ -154,7 +155,7 @@ export function EventRows({
                   onKeyDown={(ev) => navigate(ev, e)}
                   onClick={(ev) => {
                     if (
-                      (ev.target as Element).closest("a,button,input,label,.stage-control")
+                      (ev.target as Element).closest("a,button,input,label,summary,.stage-control")
                     )
                       return;
                     ev.currentTarget
@@ -191,7 +192,7 @@ export function EventRows({
                           )}
                           {entry.note.trim() && <NoteTag compact />}
                           {past && <span>Past</span>}
-                          <ClashCue score={scores[e.id]} entries={entries} />
+                          <ClashCue event={e} score={scores[e.id]} entries={entries} />
                           <VendorPriceCue event={e} now={now} />
                         </div>
                       </div>
@@ -201,19 +202,17 @@ export function EventRows({
                     role="cell"
                     className="row-dates"
                     data-status={e.date_status}
-                    title={status + " · " + dates}
+                    title={[dates, e.city !== e.country ? e.city : "", e.country, statusLabels[status]].filter(Boolean).join(" · ")}
                   >
-                    <EventDates e={e} date={dates} />
+                    <div className="row-desktop-date"><EventDates e={e} date={dates} /></div>
+                    <div className="row-mobile-date">{[dates, placeLabel(e), status === "tba" ? "" : statusLabels[status]].filter(Boolean).join(" · ")}</div>
                   </td>
                   <td role="cell" className="row-place">
                     <Place e={e} />
                   </td>
                   <td role="cell" className="row-priority">
                     <PriorityChip result={scores[e.id]} />
-                    {!showOutreachColumn && <OutreachChip outreach={e.outreach} />}
-                  </td>
-                  <td role="cell" className="row-games">
-                    <div><GameTags event={e} /></div>
+                    {e.size_tier && <small className="row-size">Size {e.size_tier}{e.size_tier_estimated && " estimated"}</small>}
                   </td>
                   {columns.map((field) => (
                     <td role="cell" className={`row-${field}`} key={field}
@@ -224,16 +223,17 @@ export function EventRows({
                   <td role="cell" className="row-stage">
                     <StagePicker name={e.name} entry={entry} onChange={(stage) => setStage(e.id, stage)} />
                   </td>
-                  <td role="cell" className="row-going">
-                    {!selection && <GoingButton e={e} going={entry.going} setGoing={setGoing} compact />}
-                    {selection && entry.going && <span className="going-marker">Going</span>}
-                  </td>
                   <td role="cell" className="row-apply">
                     {application && <ApplyLink action={application} name={e.name} compact />}
                   </td>
                   {comparison && <td role="cell" className="row-compare">
-                    <CompareToggle event={e} selection={comparison} />
+                    <EventMenu event={e} comparison={comparison} />
+                    {comparison.pins.length > 0 && <CompareToggle event={e} selection={comparison} />}
                   </td>}
+                  <td role="cell" className="row-going">
+                    {!selection && <GoingButton e={e} going={marked} setGoing={setGoing} compact />}
+                    {selection && marked && <span className="going-marker">Going</span>}
+                  </td>
                 </tr>
               );
             })}

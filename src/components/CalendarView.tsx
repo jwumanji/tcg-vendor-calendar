@@ -1,3 +1,7 @@
+import { goingWeekends } from "../attendance";
+import type { RefObject } from "react";
+import type { PrivateDate } from "../plannerRecords";
+import { overlappingDateRange } from "../occurrences";
 import { PriorityChip } from "./PriorityChip";
 import type { ScoreResult } from "../scoring";
 import { useMemo } from "react";
@@ -16,6 +20,7 @@ import {
   monthLabel,
   prettyDate,
   occurrenceOn,
+  occurrenceKey,
   isUndated,
   primaryGameKey,
 } from "../utils";
@@ -36,8 +41,14 @@ export function CalendarView({
   setGoing,
   setStage,
   open,
+  availability = [],
+  availabilityTrigger,
+  openAvailability,
 }: {
   filtered: Event[];
+  availability?: PrivateDate[];
+  availabilityTrigger?: RefObject<HTMLButtonElement | null>;
+  openAvailability?: () => void;
   entries: Entries;
   scores: Record<string, ScoreResult>;
   month: string;
@@ -52,7 +63,7 @@ export function CalendarView({
   function card(e: Event, occurrence?: string) {
     return (
       <EventCard
-        key={e.id}
+        key={`${e.id}:${occurrence ?? ""}`}
         e={e}
         score={scores[e.id]}
         entries={entries}
@@ -100,6 +111,10 @@ export function CalendarView({
     }
     return map;
   }, [monthEvents, month]);
+  const marked = useMemo(() => new Map(monthEvents.map((event) => [event.id, goingWeekends(event, entries[event.id])])), [monthEvents, entries]);
+  const privateThisMonth = availability.filter((date) => overlappingDateRange(date, {
+    start_date: month + "-01", end_date: monthEnd(month),
+  }));
   return (
     <>
       <div className="month-header">
@@ -129,6 +144,10 @@ export function CalendarView({
           </button>
         </div>
       </div>
+      {openAvailability && <div className="calendar-availability">
+        <button className="button" ref={availabilityTrigger} aria-haspopup="dialog" onClick={openAvailability}>My availability</button>
+        {privateThisMonth.length > 0 && <span>{privateThisMonth.length} private {privateThisMonth.length === 1 ? "entry" : "entries"} this month</span>}
+      </div>}
       <div className="calendar-grid">
         <div className="weekdays">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
@@ -154,6 +173,8 @@ export function CalendarView({
                 aria-label={prettyDate(date)}
               >
                 <span className="day-number">{i + 1}</span>
+                {privateThisMonth.some((entry) => entry.start_date <= date && date <= entry.end_date) &&
+                  <span className="private-calendar-day">Blocked</span>}
                 {(dayEvents.get(date) || []).map((e) => (
                   <button
                     key={e.id}
@@ -165,8 +186,10 @@ export function CalendarView({
                     onClick={() => open(e, occurrenceOn(e, date))}
                   >
                     <Logo e={e} />
-                    <ClashCue score={scores[e.id]} entries={entries} />
+                    <ClashCue event={e} occurrence={occurrenceOn(e, date)} score={scores[e.id]} entries={entries} />
                     <span className="calendar-event-name">{e.name}</span>{" "}
+                    {marked.get(e.id)?.some((range) => range.start_date <= date && range.end_date >= date) &&
+                      <span className="badge confirmed">✓ Going</span>}
                     <ScheduleBadge e={e} />
                     <Place e={e} countryOnly />
                     <PriorityChip result={scores[e.id]} />
@@ -181,25 +204,11 @@ export function CalendarView({
       </div>
       <div className="mobile-agenda">
         {monthEvents.length ? (
-          monthEvents.map((e) =>
-            card(
-              e,
-              ranges(e)
-                .filter(
-                  (_, i) =>
-                    visibleRanges(e)[i].start_date <= monthEnd(month) &&
-                    visibleRanges(e)[i].end_date >= month + "-01",
-                )
-                .map(
-                  (r) =>
-                    prettyDate(r.start_date) +
-                    (r.end_date !== r.start_date
-                      ? " – " + prettyDate(r.end_date)
-                      : ""),
-                )
-                .join(" · "),
-            ),
-          )
+          monthEvents.flatMap((event) => ranges(event).flatMap((range, index) => {
+            const visible = visibleRanges(event)[index];
+            if (visible.start_date > monthEnd(month) || visible.end_date < month + "-01") return [];
+            return [card(event, occurrenceKey(range))];
+          }))
         ) : (
           <EmptyState
             icon={CalendarX2}

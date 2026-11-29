@@ -60,13 +60,14 @@ export function UpcomingMilestones({ events, open, focusFallback, bannerExpanded
   });
 
   const upcoming = upcomingMilestones(events, now);
-  if (!upcoming.length) return null;
+  if (!upcoming.length && !toggle) return null;
   const visible = expanded ? upcoming : upcoming.slice(0, cardLimit);
   const extra = upcoming.length - cardLimit;
   return (
     <ListReminder id="upcoming-milestones" title="Upcoming vendor deadlines & openings"
       summary={`${upcoming.length} upcoming vendor ${upcoming.length === 1 ? "date" : "dates"}`}
       expanded={bannerExpanded} toggle={toggle} icon={<CalendarClock size={17} aria-hidden="true" />}>
+      {!upcoming.length && <p>No upcoming vendor dates.</p>}
       <ul id="upcoming-milestones-list" ref={list}>
         {visible.map(({ event, milestone }) => {
           const application = (milestone.type === "application_closes" || milestone.type === "booking_opens") &&

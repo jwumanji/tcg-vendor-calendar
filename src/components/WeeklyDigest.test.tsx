@@ -58,12 +58,12 @@ it("offers the review baseline, then gives changed values and a link only for li
   expect(listing.last().find("dl").text()).toBe("VenuePreviousHall ACurrentHall B");
 });
 
-it("renders the organizer date and zone, an Apply link, source checks, and the overdue queue", () => {
+it("renders the organizer date and zone, the upcoming booking, source checks, and the overdue queue", () => {
   const $ = render();
   expect($(".digest-day > h4 time").map((_, el) => $(el).attr("datetime")).get()).toEqual(["2026-11-29", "2026-11-30"]);
   expect($(".digest-day").first().find(".milestone-time").text()).toContain("29 Nov 2026, 23:30 Saigon");
   expect($(".digest-day").last().find(".milestone-time").text()).toBe("30 Nov 2026 · Hong Kong date");
-  expect($(".digest-day .apply-cta").first().attr("href")).toBe("https://example.com/apply");
+  expect($(".digest-day .apply-cta")).toHaveLength(0);
   expect($(".digest-source-link").attr("href")).toBe("https://example.com/payment");
   expect($(".digest-sources > summary").text()).toBe("Vendor notices to check (1)");
   expect($(".digest-source-preview").text()).toBe("Payment notice");

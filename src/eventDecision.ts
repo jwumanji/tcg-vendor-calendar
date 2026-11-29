@@ -1,3 +1,5 @@
+import { goingWeekends, isGoing } from "./attendance";
+import { occurrenceKey } from "./occurrences";
 import { outreachContactHref, validDate } from "./data";
 import { compareMilestones, milestoneCountdown, milestonePassed } from "./milestones";
 import { emptyOutreach, type Event, type Outreach } from "./model";
@@ -21,17 +23,19 @@ export function waitingDays(outreach: Outreach, today: string) {
 
 export function goingConflicts(event: Event, eligibleEvents: Event[], entries: Entries, today: string, occurrence?: string) {
   if (event.date_status !== "confirmed" || event.event_status) return [];
-  const dates = ranges(event).filter((range) => occurrence
-    ? dateLabel({ ...event, ...range }) === occurrence
-    : range.end_date >= today);
+  const relevant = isGoing(event, entries[event.id]) ? goingWeekends(event, entries[event.id]) : ranges(event);
+  const dates = occurrence ? ranges(event).filter((range) => occurrenceKey(range) === occurrence ||
+    dateLabel({ ...event, ...range }) === occurrence) : relevant.filter((range) => range.end_date >= today);
   return goingEvents(eligibleEvents, entries).flatMap((other) => {
     if (other.id === event.id || other.date_status !== "confirmed" || other.event_status) return [];
-    const overlaps = new Set(ranges(other).flatMap((otherRange) =>
-      dates.flatMap((range) => {
+    return goingWeekends(other, entries[other.id]).flatMap((otherRange) => {
+      const occurrence = occurrenceKey(otherRange);
+      const overlaps = new Set(dates.flatMap((range) => {
         const overlap = overlappingDateRange(range, otherRange);
         return overlap ? [dateLabel({ ...event, ...overlap })] : [];
-      })));
-    return [...overlaps].map((date) => ({ id: other.id, name: other.name, date }));
+      }));
+      return [...overlaps].map((date) => ({ id: other.id, name: other.name, occurrence, date }));
+    });
   });
 }
 
@@ -191,8 +195,9 @@ export function vendorRoutes(event: Event, shared?: Outreach | null) {
 
 export function vendorApplyAction(event: Event, now: number,
   route = applicationRoute(event), timing?: ReturnType<typeof vendorTiming>) {
-  if (route && !event.event_status && upcoming(event, saigonDay(now)) && !(timing ?? vendorTiming(event, now)).closed)
-    return routeAction(route);
+  const window = timing ?? vendorTiming(event, now);
+  if (route && !event.event_status && upcoming(event, saigonDay(now)) && !window.closed &&
+      (!window.awaitingOpening || route.purpose === "interest")) return routeAction(route);
 }
 
 type NextVendorAction = {
@@ -238,7 +243,7 @@ export function nextVendorAction(event: Event, stage: Stage, today: string,
     ? "Ask the organizer whether there is a waitlist or another vendor route."
     : "Check for a waitlist or another vendor route now that applications have closed." };
   if (timing.awaitingOpening && application?.purpose !== "interest")
-    return { ...apply, sentence: "Review the vendor route before booking opens." };
+    return { ...apply, label: application ? "View booking page" : apply.label, purpose: undefined, sentence: "Review the vendor route before booking opens." };
   if (outreach.status === "replied" && !hasPrice) return { ...ask, sentence: "Confirm the current booth price with the organizer." };
   if (application) return { ...apply, sentence: application.purpose === "interest"
     ? "Register interest through the organizer’s published route."

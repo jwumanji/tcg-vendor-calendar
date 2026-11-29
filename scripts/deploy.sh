@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the planner and deploy dist/ to the dedicated Vercel project
+# Build the planner and its Node functions for the dedicated Vercel project
 # "vendor-planner" (served at https://planner.grailfoxtcg.com, root path).
 # Usage: scripts/deploy.sh [--skip-tests]
 set -Eeuo pipefail
@@ -22,16 +22,17 @@ cd "$repo_dir"
 command -v vercel >/dev/null || { echo 'ERROR: vercel CLI not found' >&2; exit 1; }
 [[ "$skip_tests" == true ]] || npm test
 npm run build
-[[ -f dist/index.html && -f dist/vercel.json ]] || { echo 'ERROR: dist is missing index.html or vercel.json' >&2; exit 1; }
+[[ -f dist/index.html && -f vercel.json && -f api/calendar/sync.ts && -f api/calendar/feed.ts ]] ||
+  { echo 'ERROR: build omitted the app or calendar function sources' >&2; exit 1; }
 grep -q 'noindex' dist/index.html || { echo 'ERROR: dist/index.html lost its noindex meta tag' >&2; exit 1; }
 
-cd dist
-vercel link --yes --project "$PROJECT" --scope "$SCOPE" >/dev/null
-out="$(vercel deploy --prod --yes --scope "$SCOPE")"
+# Reuse the local build ID for the cloud build. Only a public identifier is sent
+# at build time. The Node functions read their credentials from Vercel at runtime.
+build_id="$(sed -n 's/.*<meta name="planner-build-id" content="\([^"]*\)".*/\1/p' dist/index.html)"
+[[ -n "$build_id" ]] || { echo 'ERROR: no planner build ID' >&2; exit 1; }
+out="$(vercel deploy --prod --yes --scope "$SCOPE" --project "$PROJECT" --build-env "PLANNER_BUILD_ID=$build_id")"
 url="$(printf '%s' "$out" | grep -Eo 'https://[^[:space:]"]+\.vercel\.app' | tail -1 || true)"
 [[ -n "$url" ]] || { echo "ERROR: could not read the deployment URL from: $out" >&2; exit 1; }
 echo "Deployment URL: $url"
-cd "$repo_dir"
-
 # Both public aliases must serve this build, even if Vercel protects the unique URL.
 bash scripts/check-deployment.sh "$url" "https://$PROJECT.vercel.app" "$SITE_URL"

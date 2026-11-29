@@ -1,3 +1,11 @@
+import { CalendarSync } from "./components/CalendarSync";
+import { useCalendarSync } from "./hooks/useCalendarSync";
+import { buildSyncItems } from "./calendarSync";
+import { Availability } from "./components/Availability";
+import type { PrivateDate } from "./plannerRecords";
+import { AttendanceContext, GoingButton } from "./components/GoingButton";
+import { goingWeekends, weekendsToReview } from "./attendance";
+import { occurrenceKey } from "./occurrences";
 import { useEventRoute } from "./hooks/useEventRoute";
 import { usePriority } from "./hooks/usePriority";
 import { DEFAULT_HOME_BASE, HOME_BASE_GROUPS } from "./homeBase";
@@ -6,7 +14,7 @@ import { FilterContents, statusLabels } from "./components/FilterContents";
 import { FirstRunTip } from "./components/FirstRunTip";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { EventRows, RowColumns, RowSortControl } from "./components/EventRows";
-import { normalizeColumns, normalizeListView, loadSort, SORT_STORAGE_KEY, groupSortedRows, orderTimelineGroups, sortRows } from "./rows";
+import { ROW_SORT_LABELS, normalizeColumns, normalizeListView, loadSort, SORT_STORAGE_KEY, groupSortedRows, orderTimelineGroups, sortRows } from "./rows";
 import { CalendarView } from "./components/CalendarView";
 import { CardSections } from "./components/ListSections";
 import { EventCard } from "./components/EventCard";
@@ -16,7 +24,7 @@ import { EventBulkBar, useEventSelection } from "./components/EventSelection";
 import { BrandLockup, BrandMark } from "./components/Brand";
 import { EmptyState } from "./components/EmptyState";
 import { EventExports } from "./components/EventExports";
-import { TopPicks } from "./components/TopPicks";
+import { TopPicks, topPickRanks } from "./components/TopPicks";
 import { UpcomingMilestones, useMilestoneClock } from "./components/UpcomingMilestones";
 import { OutreachFollowUps } from "./components/OutreachFollowUps";
 import { WeeklyDigest } from "./components/WeeklyDigest";
@@ -45,6 +53,7 @@ import {
   X,
   Sun,
   Moon,
+  Ellipsis,
   Bookmark,
   Settings2,
   ListChecks,
@@ -68,8 +77,6 @@ import meta from "../data/meta.json";
 import type { Event } from "./model";
 import { emptyFilters } from "./model";
 import {
-  dateLabel,
-  dateSortRange,
   nextMonth,
   seasonEvents,
   countryOptions,
@@ -118,6 +125,8 @@ export default function App() {
     milestones,
     vendorPricing,
     tripBudget,
+    planner,
+    updatePlanner,
     updateTripBudget,
     updateBudgetDefaults,
     update,
@@ -150,11 +159,29 @@ export default function App() {
     })),
     [shippedEvents, outreach, milestones, vendorPricing],
   );
+  const syncItems = useMemo(() => buildSyncItems(allEvents, savedEntries, milestones), [allEvents, savedEntries, milestones]);
+  const sync = useCalendarSync(syncItems, canSave);
   const suggestions = useMemo(() => stageSuggestions(allEvents), [allEvents]);
   const entries = useMemo(() => withSuggestedStages(savedEntries, suggestions), [savedEntries, suggestions]);
-  const setGoing = useCallback((ids: readonly string[], going: boolean) => {
-    updateGoing(ids, going, suggestions);
-  }, [updateGoing, suggestions]);
+  const publishedById = useMemo(() => new Map(allEvents.map((event) => [event.id, event])), [allEvents]);
+  const setGoing = useCallback((ids: readonly string[], going: boolean, occurrence?: string) => {
+    const focused = document.activeElement;
+    const event = focused?.closest<HTMLElement>("[data-event-id]");
+    const source = event?.closest<HTMLElement>(".pipeline-column");
+    const shown = event && [...document.querySelectorAll<HTMLElement>(
+      "main:not([hidden]) :is(.list-cards, .event-rows, .pipeline-column) [data-event-id]",
+    )].filter((node) => !source || source.contains(node));
+    const index = shown ? shown.indexOf(event) : -1;
+    const candidates = shown && index >= 0
+      ? [...shown.slice(index + 1), ...shown.slice(0, index).reverse()] : [];
+    updateGoing(ids, going, suggestions, publishedById, occurrence);
+    if (event) requestAnimationFrame(() => {
+      if (event.isConnected || document.activeElement !== document.body) return;
+      const adjacent = candidates.find((node) => node.isConnected);
+      (adjacent?.querySelector<HTMLElement>(".going-button, .row-name, .stretched-button")
+        ?? source?.querySelector<HTMLElement>("h3") ?? workspaceHeading.current)?.focus({ preventScroll: true });
+    });
+  }, [updateGoing, suggestions, publishedById]);
   const workspaceHeading = useRef<HTMLHeadingElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const undoButton = useRef<HTMLButtonElement>(null);
@@ -202,6 +229,18 @@ export default function App() {
   const priority = usePriority(activeEvents, today, now, setStorageError);
   const { scores } = priority;
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [availabilityOpen, setAvailabilityOpen] = useState(false);
+  const availabilityTrigger = useRef<HTMLButtonElement>(null);
+  const toolsTrigger = useRef<HTMLButtonElement>(null);
+  const focusAvailabilityTrigger = useCallback(() => availabilityTrigger.current ?? toolsTrigger.current, []);
+  function saveAvailability(id: string, date?: PrivateDate) {
+    updatePlanner((current) => {
+      const availability = { ...current.availability };
+      if (date) availability[id] = date;
+      else delete availability[id];
+      return { ...current, availability };
+    });
+  }
   const [selectMode, setSelectMode] = useState(false);
   const [comparePins, setComparePins] = useState(() => normalizeComparePins(stored(COMPARE_PINS_KEY), shippedEvents));
   useEffect(() => {
@@ -289,13 +328,10 @@ export default function App() {
   const [groupByStage, setGroupByStage] = useState(listContext?.groupByStage ?? false);
   const { search, from, to } = filters;
   const open = useCallback((event: Event, occurrence?: string, focusFallback?: () => HTMLElement | null) => {
-    const shownRange = !occurrence && event.date_status === "confirmed" && event.occurrences?.length
-      ? dateSortRange(event, today) : undefined;
-    const shownOccurrence = occurrence ?? (shownRange && dateLabel({ ...event, ...shownRange }));
-    openEvent(event.id, shownOccurrence, {
+    openEvent(event.id, occurrence, {
       view, month, filterOpen, groupByStage, sessionFilters: { search, from, to },
     }, focusFallback);
-  }, [openEvent, view, month, filterOpen, groupByStage, search, from, to, today]);
+  }, [openEvent, view, month, filterOpen, groupByStage, search, from, to]);
   const [theme, setTheme] = useState(
     () =>
       ["light", "dark"].includes(String(stored("tcg-theme")))
@@ -356,6 +392,9 @@ export default function App() {
     () => goingEvents(events, entries),
     [events, entries],
   );
+  const weekendCount = attending.reduce((count, event) => count + goingWeekends(event, entries[event.id]).length, 0);
+  const reviewEvents = useMemo(() => allEvents.filter((event) => weekendsToReview(event, entries[event.id]).length), [allEvents, entries]);
+  const attendance = useMemo(() => ({ events: publishedById, entries, attending, today }), [publishedById, entries, attending, today]);
   const chips: { id: string; label: string; clear: () => void }[] = [];
   for (const c of filters.countries)
     chips.push({
@@ -396,7 +435,7 @@ export default function App() {
                 ? filters.priority === "top"
                   ? "Key markets · Hong Kong & Singapore"
                   : "Key markets · Malaysia, Hong Kong & Singapore"
-                : k === "size" ? `Show size · ${filters.size}` : statusLabels[filters.status],
+                : k === "size" ? filters.size === "large" ? "Large shows (L + XL)" : `Show size · ${filters.size}` : statusLabels[filters.status],
         clear: () => set(k, emptyFilters[k]),
       });
   for (const stage of filters.stages)
@@ -412,7 +451,7 @@ export default function App() {
   if (filters.going)
     chips.push({
       id: "going",
-      label: `Going ${attending.length}`,
+      label: "My Going",
       clear: () => set("going", false),
     });
   if (filters.newOnly)
@@ -442,6 +481,7 @@ export default function App() {
       label: "Announced dates only",
       clear: () => set("tba", true),
     });
+  if (showPassed) chips.push({ id: "showPassed", label: "Includes passed and too expensive", clear: () => setShowPassed(false) });
   const quick = [
     ...([
       ["contacted", "Contacted"],
@@ -491,12 +531,7 @@ export default function App() {
     (q) => q.id === "next90" || q.id === "notGoing" || "outreach" in q,
   ))
     chips.push({ id: q.id, label: q.label, clear: q.toggle });
-  const otherChips = chips.filter(
-    (c) =>
-      c.id !== "going" &&
-      c.id !== "newOnly" &&
-      !activeQuick.some((q) => q.id === c.id),
-  );
+
   function clearQuick() {
     setFilters((f) => ({
       ...f,
@@ -526,7 +561,7 @@ export default function App() {
         <>
           <span key={undo.changedAt}>
             {undo.kind === "stage" ? `Moved ${undo.name} to ${undo.stage}` : undo.going
-              ? `Marked ${undo.patch.length} Going`
+              ? `Marked ${undo.patch.length} Going${undo.patch.length === 1 && undo.patch[0].syncedStage ? " · Considering" : ""}`
               : `Removed ${undo.patch.length} from Going`}
           </span>
           <span aria-hidden="true"> · </span>
@@ -540,6 +575,7 @@ export default function App() {
     () => sortRows(viewEvents, sort, entries, scores, today),
     [viewEvents, sort, entries, scores, today],
   );
+  const ranks = useMemo(() => topPickRanks(sorted, scores, today), [sorted, scores, today]);
   const eventSelection = useEventSelection(sorted, setGoing);
   const selection = view === "List" && selectMode ? eventSelection : undefined;
   const pinnedEvents = useMemo(() => resolveComparePins(comparePins, allEvents, events, sorted, today),
@@ -583,7 +619,7 @@ export default function App() {
   );
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const filterPanel = useRef<HTMLElement>(null);
-  const activeFilterCount = chips.length + Number(showPassed);
+  const activeFilterCount = chips.length;
   function resetFilters() {
     setFilters(emptyFilters);
     setShowPassed(false);
@@ -604,8 +640,6 @@ export default function App() {
   const visibilityControls = [
     { hidden: hidden.passed, reason: "passed", showLabel: "Show passed", hideLabel: "Hide passed", shown: showPassed,
       toggle: () => setShowPassed(!showPassed) },
-    { hidden: hidden.earlier, reason: "2026", showLabel: "Show 2026", hideLabel: "Hide 2026", shown: show2026,
-      toggle: () => setShow2026(!show2026) },
     ...(view === "Timeline" ? [
       { hidden: hidden.past, reason: "past", showLabel: "Show past", hideLabel: "Hide past", shown: showPast,
         toggle: () => applyListPreferences({ showPast: !showPast }) },
@@ -613,7 +647,9 @@ export default function App() {
   ];
   const eventCount = (
     <div className="list-count" role="status">
-      <span>{viewEvents.length} {viewEvents.length === 1 ? "event" : "events"}</span>
+      <span>{view === "Top picks"
+        ? `${ranks.size} ${ranks.size === 1 ? "pick" : "picks"} · by ${sort.key === "dates" ? "date" : ROW_SORT_LABELS[sort.key].toLowerCase()}`
+        : `${viewEvents.length} ${viewEvents.length === 1 ? "event" : "events"}`}</span>
       {visibilityControls.filter((control) => control.hidden > 0 || control.shown).map((control) => (
         <span key={control.reason} className="visibility-option">
           {control.hidden > 0 && (
@@ -629,9 +665,50 @@ export default function App() {
   );
   const countries = useMemo(() => countryOptions(events), [events]);
   const filterContents = filterOpen && (
-    <FilterContents countries={countries} filters={filters} set={set} reset={resetFilters}
-      activeCount={activeFilterCount} showPassed={showPassed} setShowPassed={setShowPassed} matchCount={viewEvents.length}
+    <FilterContents countries={countries} filters={filters} set={set} setFilters={setFilters} reset={resetFilters}
+      activeCount={activeFilterCount} showPassed={showPassed} setShowPassed={setShowPassed} matchCount={view === "Top picks" ? ranks.size : viewEvents.length}
       compact={filterSheet} close={() => setFilterOpen(false)} />
+  );
+  function chooseView(next: string) {
+    setView(next);
+    setSelectMode(false);
+    eventSelection.selectAll(false);
+  }
+  const listOptions = (
+    <details className="list-options" onKeyDown={(event) => {
+      if (event.key !== "Escape" || !event.currentTarget.open) return;
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector("summary")?.focus();
+    }} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+    }}>
+      <summary className="button" aria-label="List options"><Ellipsis size={19} aria-hidden="true" /><span>List options</span></summary>
+      <div className="list-options-panel">
+        <button className="button finds-toggle" aria-pressed={filters.newOnly} onClick={() => set("newOnly", !filters.newOnly)}>
+          <Sparkles size={15} aria-hidden="true" /> New finds
+        </button>
+        {view === "List" && <>
+          <RowColumns columns={columns} change={setColumns} />
+          <button className="button select-mode" aria-pressed={selectMode} onClick={() => {
+            eventSelection.selectAll(false);
+            setSelectMode(!selectMode);
+          }}><ListChecks size={16} aria-hidden="true" /> Bulk select</button>
+        </>}
+        <button className="button" aria-pressed={show2026} onClick={() => setShow2026(!show2026)}>Show 2026{hidden.earlier ? ` (${hidden.earlier})` : ""}</button>
+        <div className="quick-row">
+          <CountryFilter options={countries} selected={filters.countries} change={(value) => set("countries", value)} />
+          <div className="quick-filters" role="group" aria-label="Quick filters">
+            {quick.map((q) => <button key={q.id} aria-pressed={q.active} onClick={q.toggle}>
+              {"code" in q && <CountryFlag code={q.code} />}{q.label}
+            </button>)}
+            {activeQuick.length > 0 && <button className="clear-quick" onClick={clearQuick}>Clear quick filters</button>}
+          </div>
+        </div>
+        {!listPreferences.firstRunDismissed && <FirstRunTip search={() => searchInput.current?.focus()}
+          dismiss={() => { applyListPreferences({ firstRunDismissed: true }); searchInput.current?.focus(); }} />}
+      </div>
+    </details>
   );
   const noResults = (
     <EmptyState
@@ -651,7 +728,7 @@ export default function App() {
     </EmptyState>
   );
   return (
-    <>
+    <AttendanceContext.Provider value={attendance}>
       <header className="header" hidden={onEventPage}>
         <a className="brand" href="#main">
           <BrandLockup />
@@ -679,145 +756,67 @@ export default function App() {
           <h2 className="sr-only" id="workspace-title" tabIndex={-1} ref={workspaceHeading}>
             {view}
           </h2>
-          <nav className="tabs" aria-label="Event views">
-            {Object.entries(viewDescriptions).map(([v, description]) => (
-              <button
-                key={v}
-                title={description}
-                className={view === v ? "active" : ""}
-                aria-current={view === v ? "page" : undefined}
-                onClick={(ev) => {
-                  setView(v);
-                  setSelectMode(false);
-                  eventSelection.selectAll(false);
-                  ev.currentTarget.scrollIntoView({
-                    block: "nearest",
-                    inline: "nearest",
-                  });
-                }}
-              >
-                {v === "List" && <List size={16} />}
-                {v === "Top picks" && <Gem size={16} />}
-                {v === "Calendar" && <CalendarDays size={16} />}
-                {v === "Timeline" && <LayoutList size={16} />}
-                {v === "Pipeline" && <Bookmark size={16} />}
-                {v}
-              </button>
-            ))}
-          </nav>
-          <div className="toolbar">
-            <label className="search">
-              <Search size={18} />
-              <input
-                ref={searchInput}
-                placeholder="Search events, cities, games…"
-                value={filters.search}
-                onChange={(e) => set("search", e.target.value)}
-                aria-label="Search events"
-              />
-            </label>
-            <button
-              className={"button " + (filterOpen ? "selected" : "")}
-              onClick={() => setFilterOpen(!filterOpen)}
-              aria-expanded={filterOpen}
-              aria-controls={filterOpen ? "filters" : undefined}
-              aria-haspopup={filterSheet ? "dialog" : undefined}
-              ref={filterTrigger}
-            >
-              <SlidersHorizontal size={16} /> Filters{activeFilterCount > 0 && ` · ${activeFilterCount}`}
-            </button>
-            <button
-              className="button finds-toggle"
-              title="Show newly discovered events."
-              aria-pressed={filters.newOnly}
-              onClick={() => set("newOnly", !filters.newOnly)}
-            >
-              <Sparkles size={15} />
-              New finds
-            </button>
-            <button
-              className="button finds-toggle going-filter"
-              title="Show your shortlisted events."
-              aria-pressed={filters.going}
-              onClick={() => set("going", !filters.going)}
-            >
-              Going <span className="going-count">{attending.length}</span>
-            </button>
-            <button
-              className="button tools-trigger"
-              aria-haspopup="dialog"
-              aria-label="Tools"
-              onClick={() => setToolsOpen(true)}
-            >
-              <Settings2 size={16} /> <span>Tools</span>
-            </button>
-          </div>
-          {view === "List" && !listPreferences.firstRunDismissed && (
-            <FirstRunTip
-              search={() => searchInput.current?.focus()}
-              dismiss={() => {
-                applyListPreferences({ firstRunDismissed: true });
-                searchInput.current?.focus();
-              }}
-            />
-          )}
-          {view === "List" && (
-            <>
-              <UpcomingMilestones events={activeEvents} open={open} focusFallback={workspaceHeading}
-                bannerExpanded={deadlinesExpanded} toggle={() => applyListPreferences({ deadlinesExpanded: !deadlinesExpanded })} />
-              <OutreachFollowUps events={activeEvents} today={today} focusFallback={workspaceHeading}
-                bannerExpanded={followUpsExpanded} toggle={() => applyListPreferences({ followUpsExpanded: !followUpsExpanded })}
-                open={(event, returnFocus) => open(event, undefined, returnFocus)} />
-            </>
-          )}
-          {filters.going && (
-            <div className="going-summary">
-              <strong>Showing {filtered.length} Going</strong>
-              <span aria-hidden="true"> · </span>
-              <button
-                className="clear-going"
-                onClick={() => set("going", false)}
-              >
-                Clear
-              </button>
-              <EventExports
-                events={attending}
-                entries={entries}
-                goingOnly
-                compact
-              />
-            </div>
-          )}
-          <div className="quick-row">
-            <CountryFilter
-              options={countries}
-              selected={filters.countries}
-              change={(countries) => set("countries", countries)}
-            />
-            <div
-              className="quick-filters"
-              role="group"
-              aria-label="Quick filters"
-            >
-              {quick.map((q) => (
-                <button
-                  key={q.id}
-                  aria-pressed={q.active}
-                  onClick={q.toggle}
-                  className={"outreach" in q ? "outreach-filter" : undefined}
-                  title={"outreach" in q ? "Outreach status" : undefined}
-                >
-                  {"code" in q && <CountryFlag code={q.code} />}
-                  {q.label}
+          <div className="workspace-controls">
+            <nav className="tabs" aria-label="Event views">
+              {Object.entries(viewDescriptions).map(([v, description]) => (
+                <button key={v} title={description} className={view === v ? "active" : ""}
+                  aria-current={view === v ? "page" : undefined} onClick={() => chooseView(v)}>
+                  {v === "List" && <List size={16} />}
+                  {v === "Top picks" && <Gem size={16} />}
+                  {v === "Calendar" && <CalendarDays size={16} />}
+                  {v === "Timeline" && <LayoutList size={16} />}
+                  {v === "Pipeline" && <Bookmark size={16} />}
+                  {v}
                 </button>
               ))}
-              {activeQuick.length > 0 && (
-                <button className="clear-quick" onClick={clearQuick}>
-                  Clear
-                </button>
-              )}
-            </div>
+            </nav>
+            <select className="view-picker" aria-label="Event view" value={view} onChange={(e) => chooseView(e.target.value)}>
+              {Object.keys(viewDescriptions).map((v) => <option key={v}>{v}</option>)}
+            </select>
+            <button className="button going-filter" aria-pressed={filters.going} onClick={() => set("going", !filters.going)}>
+              My Going <span className="going-count">{attending.length}</span>
+            </button>
+            <button className="button tools-trigger" aria-haspopup="dialog" aria-label="Tools" aria-description={sync.status === "error" ? "Calendar sync needs attention" : undefined} ref={toolsTrigger} onClick={() => setToolsOpen(true)}>
+              <Settings2 size={16} aria-hidden="true" /> <span>Tools</span>
+              {sync.status === "error" && <b className="sync-error-cue" aria-hidden="true">!</b>}
+            </button>
           </div>
+          <div className="compact-workspace-header">
+            <div className="toolbar">
+              <label className="search">
+                <Search size={18} aria-hidden="true" />
+                <input ref={searchInput} placeholder="Search events, cities, games…" value={filters.search}
+                  onChange={(e) => set("search", e.target.value)} aria-label="Search events" />
+              </label>
+              <button className={"button " + (filterOpen ? "selected" : "")} onClick={() => setFilterOpen(!filterOpen)}
+                aria-expanded={filterOpen} aria-controls={filterOpen ? "filters" : undefined}
+                aria-haspopup={filterSheet ? "dialog" : undefined} ref={filterTrigger}>
+                <SlidersHorizontal size={16} /> Filters{activeFilterCount > 0 && ` · ${activeFilterCount}`}
+              </button>
+            </div>
+            {view === "List" && (
+              <div className="reminder-strip" aria-label="Reminders">
+                <UpcomingMilestones events={activeEvents} open={open} focusFallback={workspaceHeading}
+                  bannerExpanded={deadlinesExpanded} toggle={() => applyListPreferences({ deadlinesExpanded: !deadlinesExpanded })} />
+                <OutreachFollowUps events={activeEvents} today={today} focusFallback={workspaceHeading}
+                  bannerExpanded={followUpsExpanded} toggle={() => applyListPreferences({ followUpsExpanded: !followUpsExpanded })}
+                  open={(event, returnFocus) => open(event, undefined, returnFocus)} />
+              </div>
+            )}
+          </div>
+          {reviewEvents.length > 0 && <details className="attendance-review">
+            <summary>Review Going dates ({reviewEvents.length})</summary>
+            <ul className="weekend-list">{reviewEvents.map((event) => <li key={event.id}>
+              <button className="button" onClick={() => open(event)}>{event.name}</button>
+              <GoingButton e={event} going={entries[event.id].going} setGoing={setGoing} />
+            </li>)}</ul>
+          </details>}
+          {filters.going && (
+            <div className="going-summary">
+              <span>{weekendCount} published {weekendCount === 1 ? "weekend" : "weekends"} marked</span>
+              <EventExports events={attending} entries={entries} goingOnly compact />
+            </div>
+          )}
           {filterOpen && !filterSheet && (
             <section className="filters" id="filters" ref={filterPanel} tabIndex={-1}
               aria-labelledby="filter-title" onKeyDown={(e) => {
@@ -835,9 +834,9 @@ export default function App() {
               {filterContents}
             </section>
           )}
-          {otherChips.length > 0 && (
+          {chips.length > 0 && (
             <div className="chips">
-              {otherChips.map((c) => (
+              {chips.map((c) => (
                 <button
                   key={c.id}
                   onClick={c.clear}
@@ -859,6 +858,7 @@ export default function App() {
             <div className="timeline-controls">
               {eventCount}
               {sortControl}
+              {listOptions}
               {view === "Timeline" && <label className="passed-toggle">
                 <input
                   type="checkbox"
@@ -869,16 +869,17 @@ export default function App() {
               </label>}
             </div>
           )}
-          {!onEventPage && (canPin || pinnedEvents.length > 0) && (
+          {!onEventPage && pinnedEvents.length > 0 && (
             <CompareTray pins={pinnedEvents} canPin={canPin} trigger={compareTrigger} open={() => setCompareOpen(true)}
               remove={(id) => {
-                if (!canPin && pinnedEvents.length === 1) focusHeading(workspaceHeading.current);
+                if (pinnedEvents.length === 1) focusHeading(workspaceHeading.current);
                 setComparePins((pins) => pins.filter((pin) => pin.id !== id));
               }} />
           )}
           {view === "Top picks" ? (
             <TopPicks
               events={sorted}
+              ranks={ranks}
               today={today}
               scores={scores}
               entries={entries}
@@ -912,6 +913,9 @@ export default function App() {
               month={month}
               setMonth={setMonth}
               initialMonth={initialMonth}
+              availability={Object.values(planner.availability)}
+              availabilityTrigger={availabilityTrigger}
+              openAvailability={() => setAvailabilityOpen(true)}
               today={today}
               now={now}
               open={open}
@@ -940,27 +944,20 @@ export default function App() {
               <div className="list-heading">
                 {eventCount}
                 {sortControl}
+                {view !== "List" && listOptions}
                 {view === "List" && (
                   <div className="list-actions">
-                    <RowColumns columns={columns} change={setColumns} />
-                    <button
-                      className="button select-mode"
-                      aria-pressed={selectMode}
-                      onClick={() => {
-                        eventSelection.selectAll(false);
-                        setSelectMode(!selectMode);
-                      }}
-                    >
-                      <ListChecks size={16} /> Bulk select
-                    </button>
                     <div className="list-switch" role="group" aria-label="List layout">
-                      <button aria-pressed={listView === "grid"} onClick={() => setListView("grid")}>
-                        <LayoutGrid size={16} /> Grid
-                      </button>
-                      <button aria-pressed={listView === "rows"} onClick={() => setListView("rows")}>
-                        <List size={16} /> Rows
-                      </button>
+                      <button aria-pressed={listView === "grid"} onClick={() => setListView("grid")}><LayoutGrid size={16} /> Grid</button>
+                      <button aria-pressed={listView === "rows"} onClick={() => setListView("rows")}><List size={16} /> Rows</button>
                     </div>
+                    <select className="layout-picker" aria-label="List layout" value={listView}
+                      onChange={(e) => setListView(normalizeListView(e.target.value))}>
+                      <option value="rows">Rows</option>
+                      <option value="grid">Grid</option>
+                    </select>
+                    {listOptions}
+
                   </div>
                 )}
               </div>
@@ -998,7 +995,7 @@ export default function App() {
                             Published dates
                           </span>
                           {ranges(e).map((r) => (
-                            <span key={r.start_date}>
+                            <span key={occurrenceKey(r)}>
                               {formatDateRange(r.start_date, r.end_date)}
                             </span>
                           ))}
@@ -1070,6 +1067,12 @@ export default function App() {
           {filterContents}
         </Modal>
       )}
+      {!onEventPage && availabilityOpen && <Availability events={activeEvents} dates={planner.availability}
+        save={saveAvailability} close={() => setAvailabilityOpen(false)} returnFocus={focusAvailabilityTrigger}
+        open={(event, occurrence) => {
+          setAvailabilityOpen(false);
+          open(event, occurrence, focusAvailabilityTrigger);
+        }} />}
       {!onEventPage && toolsOpen && (
         <Modal
           title={
@@ -1117,25 +1120,23 @@ export default function App() {
               <SlidersHorizontal size={16} /> Score weights
             </button>
           </section>
+          <button className="button" aria-haspopup="dialog" onClick={() => {
+            setToolsOpen(false);
+            setAvailabilityOpen(true);
+          }}>My availability</button>
+          <CalendarSync sync={sync} />
           <BudgetDefaultsForm defaults={tripBudget.defaults} save={updateBudgetDefaults} />
           <section className="tool-exports" aria-label="Event exports">
             <EventExports events={attending} entries={entries} goingOnly />
             <EventExports events={filtered} entries={entries} />
           </section>
-          <label className="passed-toggle tool-toggle">
-            <input
-              type="checkbox"
-              checked={show2026}
-              onChange={(e) => setShow2026(e.target.checked)}
-            />{" "}
-            Show 2026 events (hidden by default; notes and stages are kept)
-          </label>
           <BackupControls
             entries={savedEntries}
             outreach={outreach}
             milestones={milestones}
             vendorPricing={vendorPricing}
             tripBudget={tripBudget}
+            planner={planner}
             ids={allEvents.map((e) => e.id)}
             apply={applyEntries}
             listPreferences={listPreferences}
@@ -1190,6 +1191,8 @@ export default function App() {
                   activeEvents, entries, today, route.occurrence,
                 )}
                 occurrence={route.occurrence}
+                planner={planner}
+                updatePlanner={updatePlanner}
                 key={selected.id}
                 entry={entries[selected.id] || emptyEntry}
                 saved={saved}
@@ -1220,6 +1223,6 @@ export default function App() {
           )}
         </main>
       )}
-    </>
+    </AttendanceContext.Provider>
   );
 }

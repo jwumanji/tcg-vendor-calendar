@@ -1,3 +1,6 @@
+import { goingWeekends, isGoing } from "./attendance";
+import { ranges, occurrenceKey, monthEnd } from "./occurrences";
+export { ranges, occurrenceKey, overlappingDateRange, monthEnd } from "./occurrences";
 import { emptyEntry, type Entries } from "./storage";
 import { TIER_THRESHOLDS } from "./scoring";
 import meta from "../data/meta.json";
@@ -15,6 +18,7 @@ export const gameRules: [string, RegExp][] = [
   ["Digimon", /digimon/i],
   ["Weiss Schwarz", /wei[ßs]+ schwarz/i],
   ["Vanguard", /vanguard/i],
+  ["Palworld OCG", /palworld/i],
   ["Flesh and Blood", /flesh and blood/i],
   ["Gundam", /gundam/i],
 ];
@@ -43,22 +47,6 @@ export function games(e: Event) {
     .map(([n]) => n);
   return found.length ? found : ["Other"];
 }
-export function ranges(e: Event) {
-  return e.occurrences?.length
-    ? e.occurrences
-    : e.start_date
-      ? [{ start_date: e.start_date, end_date: e.end_date || e.start_date }]
-      : [];
-}
-export function occurrenceKey({ start_date, end_date }: EventDateRange) {
-  return `${start_date}/${end_date}`;
-}
-export function overlappingDateRange(a: EventDateRange, b: EventDateRange) {
-  const start_date = a.start_date > b.start_date ? a.start_date : b.start_date;
-  const end_date = a.end_date < b.end_date ? a.end_date : b.end_date;
-  return start_date <= end_date ? { start_date, end_date } : null;
-}
-
 export function visibleRanges(e: Event) {
   return e.visible_ranges ?? ranges(e);
 }
@@ -71,8 +59,6 @@ export function matchingEvent(
   priorityScore = 0,
   today = localDate(),
 ) {
-  if (f.going && !p[e.id]?.going) return null;
-  if (f.notGoing && p[e.id]?.going) return null;
   if (f.newOnly && !e.is_new_find) return null;
   const contacted = (e.outreach?.status ?? "not_contacted") !== "not_contacted";
   if (f.outreach && contacted !== (f.outreach === "contacted")) return null;
@@ -112,14 +98,20 @@ export function matchingEvent(
   )
     return null;
   if (
-    (f.size && e.size_tier !== f.size) ||
+    (f.size === "large" ? e.size_tier !== "L" && e.size_tier !== "XL" : f.size && e.size_tier !== f.size) ||
     (f.status && scheduleStatus(e) !== f.status) ||
     (f.stages.length > 0 && !f.stages.includes((p[e.id] || emptyEntry).stage))
   )
     return null;
   if (f.score > 0 && (e.vendor_score === null || e.vendor_score < f.score))
     return null;
-  return eventInDateWindow(e, f, today);
+  const matched = eventInDateWindow(e, f, today);
+  if (!matched) return null;
+  const entry = p[e.id];
+  if (f.notGoing && isGoing(matched, entry)) return null;
+  if (!f.going) return matched;
+  if (!isGoing(matched, entry)) return null;
+  return projectGoing(matched, entry);
 }
 
 function eventInDateWindow(e: Event, f: Filters, today: string): Event | null {
@@ -166,10 +158,6 @@ function selectOccurrences(e: Event, keep: (r: { start_date: string; end_date: s
     ...e, occurrences: kept, start_date: kept[0].start_date, end_date: kept[0].end_date,
   };
 }
-export function monthEnd(m: string) {
-  const [y, mo] = m.split("-").map(Number);
-  return new Date(Date.UTC(y, mo, 0)).toISOString().slice(0, 10);
-}
 export function monthLabel(m: string) {
   return new Date(m + "-02T12:00:00").toLocaleDateString("en-GB", {
     month: "long",
@@ -194,7 +182,7 @@ export function formatDateRange(start: string, end?: string | null) {
 export function occurrenceOn(e: Event, day: string) {
   const range = e.occurrences?.find((r) => r.start_date <= day && day <= r.end_date);
   if (!range) return undefined;
-  return dateLabel({ ...e, ...range });
+  return occurrenceKey(range);
 }
 export function scheduleStatus(e: Event) {
   return e.event_status ?? e.date_status;
@@ -286,7 +274,7 @@ export function deadlineDate(s: string | null) {
   return candidates.sort((a, b) => b.score - a.score)[0]?.date || null;
 }
 export const safeUrl = (s: string | null) => !!s && /^https?:\/\//i.test(s);
-const escapeICS = (s: string) =>
+export const escapeICS = (s: string) =>
   s
     .replace(/\\/g, "\\\\")
     .replace(/\r\n?|\n/g, "\\n")
@@ -308,8 +296,20 @@ export function foldLine(s: string) {
   }
   return lines + part;
 }
+function projectGoing(event: Event, entry: Entries[string]) {
+  if (!event.occurrences?.length) return event;
+  const selected = new Set(goingWeekends(event, entry).map(occurrenceKey));
+  const windows = visibleRanges(event).filter((_, index) => selected.has(occurrenceKey(event.occurrences![index])));
+  const chosen = selectOccurrences(event, (range) => selected.has(occurrenceKey(range)));
+  return chosen === event ? event : chosen && { ...chosen, visible_ranges: windows };
+}
+
 export function goingEvents(events: Event[], entries: Entries) {
-  return events.filter((e) => entries[e.id]?.going);
+  return events.flatMap((event) => {
+    if (!isGoing(event, entries[event.id])) return [];
+    const chosen = projectGoing(event, entries[event.id]);
+    return chosen ? [chosen] : [];
+  });
 }
 export function hasConfirmedDates(e: Event) {
   return e.date_status === "confirmed" && ranges(e).length > 0;
@@ -323,7 +323,7 @@ const calendarHeader = [
   "PRODID:-//Holo Vault//TCG Vendor Calendar//EN",
   "CALSCALE:GREGORIAN",
 ];
-const icsInstant = (at: Date) => at.toISOString().replace(/[-:]|\.\d{3}/g, "");
+export const icsInstant = (at: Date) => at.toISOString().replace(/[-:]|\.\d{3}/g, "");
 function serializeCalendar(lines: string[]) {
   return [...calendarHeader, ...lines, "END:VCALENDAR"].map(foldLine).join("\r\n") + "\r\n";
 }

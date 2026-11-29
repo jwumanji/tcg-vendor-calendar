@@ -161,7 +161,7 @@ it("updates overlaps and computes selling days and break-even for the chosen pub
   const selected = occurrenceKey(pricedCaps.occurrences![1]);
   const $after = render(selectCompareOccurrence(initial, pricedCaps.id, selected));
   expect($after("select option[selected]").attr("value")).toBe(selected);
-  expect($after("select option")).toHaveLength(3);
+  expect($after("select option")).toHaveLength(4);
   expect(cell($after, "Venue", 0).text()).toBe("City Square MallSingapore");
   expect(cell($after, "Confirmed overlap", 0).text()).toBe("No confirmed overlap");
   expect(cell($after, "Trip total for entered costs", 0).text()).toContain("USD 360.00");
@@ -311,7 +311,9 @@ it("shows only the earliest upcoming verified milestone and labels Apply and Reg
   expect(cell($, "Next verified milestone", 0).text()).toContain("Booking opens");
   expect(cell($, "Next verified milestone", 0).find("time").attr("datetime")).toBe("2026-11-30");
   expect(cell($, "Next verified milestone", 1).text()).toBe("No upcoming verified milestone");
-  expect(cell($, "Vendor application", 0).find("a").attr("href")).toBe(first.vendor_application);
+  expect(cell($, "Vendor application", 0).find(".apply-cta")).toHaveLength(0);
+  const $open = renderComparison([first, interest], { now: Date.parse("2026-12-01T03:00:00Z") });
+  expect(cell($open, "Vendor application", 0).find("a").attr("href")).toBe(first.vendor_application);
   expect(cell($, "Vendor application", 1).find("a").text()).toBe("Register interest");
   const $closed = renderComparison([first, { ...interest, event_status: "postponed" }], {
     now: Date.parse("2026-12-21T03:00:00Z"),
@@ -328,18 +330,18 @@ it("renders the shared pin state in Grid and Rows with ordinary stage and Going 
     sort={{ key: "dates", direction: "asc" }} scores={{ [trade.id]: score }} {...shared} />));
   for (const $ of [grid, rows]) {
     expect($(".compare-toggle").attr("aria-pressed")).toBe("true");
-    expect($(".compare-toggle").attr("aria-label")).toBe(`Compare ${trade.name}`);
-    expect($(".compare-toggle small").text()).toBe("Pinned");
+    expect($(".compare-toggle").attr("aria-label")).toBe(`Unpin ${trade.name} for comparison`);
+    expect($(".compare-toggle-label").first().text().trim()).toBe("Unpin");
     expect($(".stage-picker, .going-button")).toHaveLength(2);
   }
   expect(grid(".row-date-label").text()).toBe(rows(".row-date-label").text());
 });
 
-it("labels unpinned controls and gives capped pins a visible, associated reason", () => {
+it("labels unpinned controls and gives capped pins an associated reason", () => {
   const toggle = vi.fn();
   const render = (pins: ComparePin[]) => load(renderToStaticMarkup(<CompareToggle event={caps} selection={{ pins, toggle }} />));
   const available = render([]);
-  expect(available(".compare-toggle-label").text().trim()).toBe("Compare");
+  expect(available(".compare-toggle-label").text().trim()).toBe("Pin");
   expect(available("button").attr("aria-disabled")).toBeUndefined();
   const full = render([award, trade, urban, color].map(({ id }) => ({ id })));
   expect(full("button").attr("aria-disabled")).toBe("true");

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { isGoing } from "../attendance";
 import { Gem } from "lucide-react";
 import type { Event } from "../model";
 import { compareByScore, TIER_THRESHOLDS, type ScoreResult } from "../scoring";
@@ -17,8 +17,17 @@ import { GoingButton, type SetGoing } from "./GoingButton";
 import { StageBadge } from "./Pipeline";
 import { PriorityChip } from "./PriorityChip";
 
+export function topPickRanks(events: Event[], scores: Record<string, ScoreResult>, today: string) {
+  const top = events
+    .filter((event) => event.event_status !== "cancelled" && !isUndated(event) && upcoming(event, today))
+    .sort((a, b) => compareByScore(scores[a.id], scores[b.id]))
+    .slice(0, 12);
+  return new Map(top.map((event, index) => [event.id, index + 1]));
+}
+
 export function TopPicks({
   events,
+  ranks: providedRanks,
   today,
   scores,
   entries,
@@ -26,29 +35,18 @@ export function TopPicks({
   open,
 }: {
   events: Event[];
+  ranks?: ReadonlyMap<string, number>;
   today: string;
   scores: Record<string, ScoreResult>;
   entries: Entries;
   setGoing: SetGoing;
   open: (e: Event) => void;
 }) {
-  const top = useMemo(
-    () =>
-      events
-        .filter((e) => e.event_status !== "cancelled" && !isUndated(e) && upcoming(e, today))
-        .sort((a, b) => compareByScore(scores[a.id], scores[b.id])),
-    [events, today, scores],
-  );
-  // Select by priority, then render in the shared view order.
-  const ranks = new Map(top.slice(0, 12).map((e, i) => [e.id, i + 1]));
+  const ranks = providedRanks ?? topPickRanks(events, scores, today);
   return (
     <section className="overview">
       <div className="picks">
-        <div className="section-label">
-          <span>✦ TOP VENDOR PICKS</span>
-          <span>PRIORITY RANK</span>
-        </div>
-        {top.length === 0 && (
+        {ranks.size === 0 && (
           <EmptyState icon={Gem} title="No scored events to show">
             Upcoming events with announced or estimated dates appear here.
           </EmptyState>
@@ -58,20 +56,18 @@ export function TopPicks({
             <article
               className="pick holo"
               key={e.id}
-              data-going={!!entries[e.id]?.going}
+              data-going={isGoing(e, entries[e.id])}
               data-game={primaryGameKey(e)}
               {...holo}
             >
-              <span className="pick-rank" aria-hidden="true">
-                {String(ranks.get(e.id)).padStart(2, "0")}
-              </span>
               <div className="pick-meta">
                 <Logo e={e} />
-                <ClashCue score={scores[e.id]} entries={entries} />
+                <ClashCue event={e} score={scores[e.id]} entries={entries} />
                 <PriorityChip result={scores[e.id]} />
+                <span className="pick-rank-label">Rank {ranks.get(e.id)}</span>
                 <GoingButton
                   e={e}
-                  going={!!entries[e.id]?.going}
+                  going={isGoing(e, entries[e.id])}
                   setGoing={setGoing}
                 />
               </div>

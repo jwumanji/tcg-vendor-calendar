@@ -12,5 +12,5 @@
     "jsx": "react-jsx",
     "strict": true
   },
-  "include": ["src", "scanner"]
+  "include": ["src", "scanner", "api", "server"]
 }

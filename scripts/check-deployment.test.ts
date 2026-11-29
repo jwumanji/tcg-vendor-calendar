@@ -82,12 +82,25 @@ beforeEach(() => {
       missing-header:*/some/deep/link) : > "$headers" ;;
       embedded-only-noindex:https://custom/some/deep/link) echo 'X-Robots-Tag: noindexifembedded' > "$headers" ;;
     esac
+    if [[ "$url" == */api/calendar/* ]]; then
+      case "$SCENARIO:$url" in
+        api-spa:https://alias/api/calendar/sync) echo -n 200; exit 0 ;;
+        api-missing:https://custom/api/calendar/feed.ics) echo -n 404; exit 0 ;;
+        api-vercel-auth:https://custom/api/calendar/feed.ics)
+          echo 'X-Vercel-Error: UNAUTHORIZED' >> "$headers"; echo -n 401; exit 0 ;;
+      esac
+      echo 'Content-Type: application/json' >> "$headers"
+      echo 'WWW-Authenticate: Bearer' >> "$headers"
+      echo -n 401
+      exit 0
+    fi
     echo -n 200
   `, { mode: 0o755 });
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 it.each([
+  ["api-spa", 1], ["api-missing", 1], ["api-vercel-auth", 1],
   ["html-asset", 1], ["wrong-js", 1], ["wrong-css", 1], ["stale-bytes", 1],
   ["protected-302", 0], ["protected-401", 0], ["protected-403", 0], ["protected-propagate", 0],
   ["protected-307", 0], ["protected-401-html", 0], ["protected-401-header", 0], ["public-401-html", 1],

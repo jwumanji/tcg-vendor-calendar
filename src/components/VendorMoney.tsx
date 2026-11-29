@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { TableFootprint } from "./TableFootprint";
+import type { PlannerRecords } from "../plannerRecords";
+import { useEffect, useRef, useState, type Dispatch, type FormEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { ArrowUpRight, Pencil, Plus } from "lucide-react";
 import { normalizeVendorDocument, normalizeVendorOption } from "../data";
 import {
@@ -33,8 +35,10 @@ function Cell({ label, children, className }: { label: string; children: ReactNo
   return <td role="cell" className={className}><span className="money-cell-label" aria-hidden="true">{label}</span>{children}</td>;
 }
 
-export function VendorMoney({ event, now, shared, local, onSave, onRemove, terms }: {
+export function VendorMoney({ event, now, shared, local, onSave, onRemove, terms, planner, updatePlanner }: {
   event: Event;
+  planner?: PlannerRecords;
+  updatePlanner?: Dispatch<SetStateAction<PlannerRecords>>;
   now: number;
   shared?: VendorPricingPatch;
   terms?: string | null;
@@ -42,6 +46,7 @@ export function VendorMoney({ event, now, shared, local, onSave, onRemove, terms
   onSave?: (patch: VendorPricingPatch) => void;
   onRemove?: (field: keyof VendorPricingPatch, id: string) => void;
 }) {
+  const [footprint, setFootprint] = useState<VendorOption>();
   const [editing, setEditing] = useState<Editing | null>(null);
   const addOption = useRef<HTMLButtonElement>(null);
   const addDocument = useRef<HTMLButtonElement>(null);
@@ -126,6 +131,9 @@ export function VendorMoney({ event, now, shared, local, onSave, onRemove, terms
                           {status !== "current" && <span className="money-tag">{statusLabel}</span>}
                         </div>
                         {actions({ type: "option", item: option }, option.name, addOption)}
+                        {planner && updatePlanner && option.kind === "package" && <button className="button footprint-trigger"
+                          aria-label={`Table footprint for ${option.name}`} aria-haspopup="dialog"
+                          onClick={() => setFootprint(option)}>Table footprint</button>}
                       </th>
                       <Cell label="Size">{option.size || "Size not listed"}</Cell>
                       <Cell label="Includes">{option.includes || "Inclusions not listed"}</Cell>
@@ -195,6 +203,8 @@ export function VendorMoney({ event, now, shared, local, onSave, onRemove, terms
         onSave(patch);
         setEditing(null);
       }} />}
+      {footprint && planner && updatePlanner && <TableFootprint eventId={event.id} option={footprint} planner={planner}
+        update={updatePlanner} close={() => setFootprint(undefined)} />}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Pencil } from "lucide-react";
 import { TIER_LABELS, type ScoreResult } from "../scoring";
 
@@ -11,6 +12,7 @@ export function PriorityChip({ result }: { result: ScoreResult }) {
       title={description}
       className={`priority-chip priority-${result.tier}`}
       data-confidence={result.confidence}
+      style={{ "--score-strength": `${result.score}%` } as CSSProperties}
     >
       <span className="chip-label">Score</span>
       <b>

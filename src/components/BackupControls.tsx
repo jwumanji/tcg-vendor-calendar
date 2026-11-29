@@ -1,3 +1,4 @@
+import { importPlannerRecords, type PlannerRecords } from "../plannerRecords";
 import { useState } from "react";
 import {
   CheckCircle2,
@@ -34,6 +35,7 @@ export function BackupControls({
   milestones,
   vendorPricing,
   tripBudget,
+  planner,
   ids,
   apply,
   priority,
@@ -46,12 +48,13 @@ export function BackupControls({
   milestones: MilestoneEdits;
   vendorPricing: VendorPricingEdits;
   tripBudget: BudgetSettings;
+  planner: PlannerRecords;
   ids: string[];
   priority: PriorityPreferences;
   applyPriority: (value: PriorityPreferences) => void;
   listPreferences: ListPreferences;
   applyListPreferences: (value: ListPreferences, mode: "merge" | "replace") => void;
-  apply: (entries: Entries, outreach: OutreachPatches, milestones: MilestoneEdits, vendorPricing: VendorPricingEdits, tripBudget: BudgetSettings) => void;
+  apply: (entries: Entries, outreach: OutreachPatches, milestones: MilestoneEdits, vendorPricing: VendorPricingEdits, tripBudget: BudgetSettings, planner: PlannerRecords) => void;
 }) {
   const [preview, setPreview] = useState<Backup | null>(null);
   const [error, setError] = useState("");
@@ -69,6 +72,12 @@ export function BackupControls({
   const pricingSummary = `${pricingCount} booth option and document ${pricingCount === 1 ? "edit" : "edits"}`;
   const budgetCount = Object.keys(preview?.tripBudget?.events ?? {}).length;
   const budgetSummary = `${budgetCount} trip budget ${budgetCount === 1 ? "edit" : "edits"}`;
+  const plannerSummary = preview?.planner && [
+    [Object.keys(preview.planner.availability).length, "private date", "private dates"],
+    [Object.keys(preview.planner.fixtures).length, "measured fixture", "measured fixtures"],
+    [Object.keys(preview.planner.layouts).length, "table layout", "table layouts"],
+  ].map(([count, singular, plural]) => `${count} ${count === 1 ? singular : plural}`).join(" · ");
+  const weekendCount = Object.values(preview?.entries ?? {}).reduce((count, entry) => count + (entry.weekends?.length ?? 0), 0);
   const currentHomeBase = resolveHomeBase(priority.homeBase);
   const importedHomeBaseId = preview?.priority?.homeBase;
   const importedHomeBase = findHomeBase(importedHomeBaseId);
@@ -79,8 +88,8 @@ export function BackupControls({
           <HardDrive size={16} aria-hidden="true" /> Backup &amp; restore
         </span>
         <span>
-          Going choices, stages, notes, outreach edits, booking milestones, booth option and document edits, trip budgets and defaults, score settings, and list preferences are kept in this
-          browser only. Export a backup before switching devices.
+          The backup includes Going weekends, stages, notes, outreach, booking milestones, prices, budgets,
+          private dates, table layouts and settings. Export a backup before switching devices.
         </span>
       </div>
       <div className="backup-actions">
@@ -88,7 +97,7 @@ export function BackupControls({
           className="button"
           onClick={() =>
             download(
-              JSON.stringify(backup(entries, priority, outreach, milestones, vendorPricing, tripBudget, listPreferences), null, 2),
+              JSON.stringify(backup(entries, priority, outreach, milestones, vendorPricing, tripBudget, listPreferences, planner), null, 2),
               "tcg-pipeline-backup.json",
               "application/json",
             )
@@ -135,6 +144,8 @@ export function BackupControls({
           <strong className="preview-title">
             Preview: {Object.keys(preview.entries).length} entries
           </strong>
+          {weekendCount > 0 && <p>{weekendCount} marked {weekendCount === 1 ? "weekend" : "weekends"}</p>}
+          {plannerSummary && <p>{plannerSummary}</p>}
           {preview.outreach && (
             <p>{outreachSummary}</p>
           )}
@@ -187,6 +198,8 @@ export function BackupControls({
               ? "Imported budgets take precedence for matching events."
               : "Imported budgets replace the trip budgets and defaults saved on this device."}</p>
           )}
+          {preview.planner && <p>{mode === "merge" ? "Your saved private dates, fixtures and table layouts take precedence."
+            : "Imported private dates, fixtures and table layouts replace your saved records."}</p>}
           {preview.listPreferences && (
             <p>{mode === "merge"
               ? "Imported list preferences take precedence for matching settings."
@@ -212,13 +225,14 @@ export function BackupControls({
               onClick={() => {
                 try {
                   if (mode === "replace")
-                    stashBeforeReplace(entries, priority, outreach, milestones, vendorPricing, tripBudget, listPreferences);
+                    stashBeforeReplace(entries, priority, outreach, milestones, vendorPricing, tripBudget, listPreferences, planner);
                   apply(
                     importEntries(entries, preview.entries, mode),
                     importOutreach(outreach, preview.outreach, mode),
                     importMilestoneEdits(milestones, preview.milestones, mode),
                     importVendorPricing(vendorPricing, preview.vendorPricing, mode),
                     importTripBudget(tripBudget, preview.tripBudget, mode),
+                    importPlannerRecords(planner, preview.planner, mode),
                   );
                   applyPriority(
                     importPriority(priority, preview.priority, mode),
@@ -230,6 +244,7 @@ export function BackupControls({
                     preview.milestones && milestoneSummary,
                     preview.vendorPricing && pricingSummary,
                     preview.tripBudget && budgetSummary,
+                    plannerSummary,
                     preview.listPreferences && "list preferences",
                   ].filter(Boolean).join(" · ");
                   setStatus(`Imported ${summary} (${mode}).`);

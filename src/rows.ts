@@ -1,3 +1,4 @@
+import { isGoing } from "./attendance";
 import { outreachStatuses, type Event } from "./model";
 import type { ScoreResult } from "./scoring";
 import { emptyEntry, stages, type Entries, type Stage } from "./storage";
@@ -5,6 +6,7 @@ import {
   compareText,
   scheduleStatus,
   dateSortKey,
+  games,
 } from "./utils";
 
 export const ROW_SORT_LABELS = {
@@ -21,6 +23,7 @@ export const ROW_SORT_LABELS = {
   notes: "Notes",
   source: "Source",
   outreach: "Outreach",
+  games: "Games",
 };
 export type RowKey = keyof typeof ROW_SORT_LABELS;
 export type RowSort = { key: RowKey; direction: "asc" | "desc" };
@@ -87,8 +90,10 @@ export function sortRows(
   function value(e: Event): string | number | null {
     const entry = entries[e.id] || emptyEntry;
     switch (sort.key) {
+      case "games":
+        return games(e).join(", ");
       case "going":
-        return Number(entry.going);
+        return Number(isGoing(e, entry));
       case "name":
         return e.name;
       case "country":
@@ -154,7 +159,7 @@ export function sortRows(
     .map((row) => row.e);
 }
 
-export const optionalColumns = ["scanner", "source", "notes", "outreach"] as const;
+export const optionalColumns = ["games", "outreach", "scanner", "source", "notes"] as const;
 export type OptionalColumn = (typeof optionalColumns)[number];
 export function normalizeColumns(input: unknown): OptionalColumn[] {
   return optionalColumns.filter(

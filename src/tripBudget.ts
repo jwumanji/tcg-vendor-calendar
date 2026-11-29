@@ -1,3 +1,4 @@
+import { occurrenceKey } from "./occurrences";
 import { normalizeBudgetAmount, normalizeTripBudget, validDate } from "./data";
 import { estimateTravel, findHomeBase, resolveHomeBase } from "./homeBase";
 import { budgetCategories, type BudgetAmount, type BudgetDefaults, type Event, type EventDateRange, type TripBudget } from "./model";
@@ -53,7 +54,7 @@ function calculateSalesTarget(
 export function sellingDays(event: Event, today: string, occurrence?: string | EventDateRange) {
   if (event.event_status || event.date_status !== "confirmed") return null;
   const shownOccurrence = typeof occurrence === "string"
-    ? event.occurrences?.find((range) => dateLabel({ ...event, ...range }) === occurrence)
+    ? event.occurrences?.find((range) => occurrenceKey(range) === occurrence || dateLabel({ ...event, ...range }) === occurrence)
     : occurrence;
   const range = shownOccurrence || (event.occurrences?.length ? dateSortRange(event, today) : event);
   if (!range || !validDate(range.start_date) || !validDate(range.end_date) || range.end_date < range.start_date)

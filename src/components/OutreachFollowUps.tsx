@@ -64,13 +64,14 @@ export function OutreachFollowUps({ events, today, open, focusFallback, bannerEx
   });
 
   const queue = dueOutreach(events, today);
-  if (!queue.length) return null;
+  if (!queue.length && !toggle) return null;
   const visible = expanded ? queue : queue.slice(0, cardLimit);
   const extra = queue.length - cardLimit;
   return (
     <ListReminder id="outreach-follow-ups" title="Outreach follow-ups"
       summary={`${queue.length} follow-${queue.length === 1 ? "up" : "ups"} due`}
       expanded={bannerExpanded} toggle={toggle} icon={<MessagesSquare size={17} aria-hidden="true" />}>
+      {!queue.length && <p>No follow-ups due.</p>}
       <ul id="outreach-follow-ups-list" role="list" ref={list}>
         {visible.map(({ event, outreach, kind, due }) => {
           const exchange = lastExchange(outreach, kind);

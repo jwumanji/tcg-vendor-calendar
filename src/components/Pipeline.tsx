@@ -1,3 +1,5 @@
+import { isGoing } from "../attendance";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { orderedStages, type RowSort } from "../rows";
 import { GoingButton, type SetGoing } from "./GoingButton";
 import { PriorityChip } from "./PriorityChip";
@@ -72,9 +74,11 @@ export function StagePicker({
   onChange,
   name,
   id,
+  move = false,
 }: {
   name: string;
   id?: string;
+  move?: boolean;
   entry: DisplayEntry;
   onChange: (stage: Stage) => void;
 }) {
@@ -82,11 +86,11 @@ export function StagePicker({
   return (
     <span className="stage-control" data-stage={stage}>
       <Icon className="stage-icon" size={13} strokeWidth={2.4} aria-hidden="true" />
-      <select id={id} className="stage-picker" aria-label={`Pipeline stage for ${name}`}
+      <select id={id} className="stage-picker" aria-label={`${move ? "Move to stage" : "Pipeline stage"} for ${name}`}
         aria-description={stageSuggested ? `Suggested stage: ${stage}` : undefined}
-        value={stageSuggested ? "" : stage} onChange={(e) => onChange(e.target.value as Stage)}>
-        {stageSuggested && <option value="" disabled hidden>{stage}</option>}
-        {stages.map((s) => <option key={s} value={s}>{s}</option>)}
+        value={move || stageSuggested ? "" : stage} onChange={(e) => onChange(e.target.value as Stage)}>
+        {(move || stageSuggested) && <option value="" disabled hidden>{move ? "Move to stage" : stage}</option>}
+        {stages.map((s) => <option key={s} value={s} disabled={move && s === stage}>{s}</option>)}
       </select>
       <ChevronDown className="stage-chevron" size={13} aria-hidden="true" />
     </span>
@@ -106,16 +110,62 @@ type PipelineProps = {
 };
 
 export function Pipeline({ sort, events, ...props }: PipelineProps) {
+  const mobile = useMediaQuery("(max-width: 720px)");
+  const [chosen, setChosen] = useState<Stage>();
+  const [keepSource, setKeepSource] = useState<Stage>();
+  const [moved, setMoved] = useState<{ name: string; stage: Stage }>();
+  const board = useRef<HTMLDivElement>(null);
+  const itemsByStage = new Map(orderedStages(sort).map((stage) => [
+    stage, events.filter((e) => (props.entries[e.id] || emptyEntry).stage === stage),
+  ]));
+  const activeStage = chosen ?? [...itemsByStage].find(([, items]) => items.length)?.[0] ?? stages[0];
+  function focusStage(stage: Stage) {
+    requestAnimationFrame(() => {
+      const section = board.current?.querySelector<HTMLElement>(`[data-column="${stage}"] > h3`);
+      section?.focus({ preventScroll: true });
+      section?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+  }
+  function jump(stage: Stage, focus = true) {
+    setChosen(stage);
+    setKeepSource(undefined);
+    if (focus) focusStage(stage);
+  }
   return (
     <>
-      <p className="pipeline-explainer">
-        Track booth bookings by stage. Marking Going moves an event from Not reviewed to Considering.
-      </p>
-      <div className="pipeline">
-        {orderedStages(sort).map((stage) => (
-          <PipelineColumn key={stage} stage={stage}
-            items={events.filter((e) => (props.entries[e.id] || emptyEntry).stage === stage)}
-            {...props} />
+      <div className="pipeline-controls">
+        <label>{mobile ? "Pipeline stage" : "Jump to stage"}
+          <select value={activeStage} onChange={(e) => jump(e.target.value as Stage, !mobile)}>
+            {[...itemsByStage].map(([stage, items]) => <option key={stage} value={stage}>{stage} ({items.length})</option>)}
+          </select>
+        </label>
+        {moved && <div className="pipeline-moved">
+          <span role="status">{moved.name} moved to {moved.stage}.</span>
+          <button className="button" onClick={() => jump(moved.stage)}>Jump to {moved.stage}</button>
+        </div>}
+      </div>
+      <div className="pipeline" ref={board}>
+        {[...itemsByStage].filter(([stage, items]) =>
+          mobile ? stage === activeStage : items.length || stage === activeStage || stage === keepSource,
+        ).map(([stage, items]) => (
+          <PipelineColumn key={stage} stage={stage} items={items} {...props}
+            setGoing={(ids, going, occurrence) => {
+              const event = items.find(({ id }) => id === ids[0]);
+              if (event && going && stage === "Not reviewed") {
+                setKeepSource(stage);
+                setChosen(stage);
+                setMoved({ name: event.name, stage: "Considering" });
+                focusStage(stage);
+              }
+              props.setGoing(ids, going, occurrence);
+            }}
+            change={(event, destination) => {
+              setKeepSource(stage);
+              if (mobile) setChosen(stage);
+              props.change(event, destination);
+              setMoved({ name: event.name, stage: destination });
+              focusStage(stage);
+            }} />
         ))}
       </div>
     </>
@@ -138,7 +188,7 @@ function PipelineColumn({
     heading.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   return (
-    <section className="pipeline-column" data-stage={stage}>
+    <section className="pipeline-column" data-column={stage}>
       <h3 ref={heading} tabIndex={-1}>
         <StageBadge stage={stage} /> <span>{items.length}</span>
       </h3>
@@ -150,7 +200,7 @@ function PipelineColumn({
       )}
       {items.slice(start, end).map((e) => (
         <PipelineCard today={today} now={now} key={e.id} e={e} entries={entries}
-          score={scores[e.id]} stage={stage} going={!!entries[e.id]?.going}
+          score={scores[e.id]} stage={stage} going={isGoing(e, entries[e.id])}
           setGoing={setGoing} hasNote={!!entries[e.id]?.note.trim()} open={open} change={change} />
       ))}
       {items.length > pipelinePageSize && (
@@ -222,6 +272,7 @@ const PipelineCard = memo(function PipelineCard({
             </span>
           </button>
         </h4>
+        <GoingButton e={e} going={going} setGoing={setGoing} />
       </div>
       <div className="pcard-meta">
         <span className="pcard-line pcard-date">
@@ -234,7 +285,7 @@ const PipelineCard = memo(function PipelineCard({
       <div className="pcard-tags">
         <PriorityChip result={score} />
         <OutreachChip outreach={e.outreach} />
-        <ClashCue score={score} entries={entries} />
+        <ClashCue event={e} score={score} entries={entries} />
         <FindBadges e={e} />
         <span className="game-tag" data-game={gameKey(primary)}>
           {primary}
@@ -242,12 +293,12 @@ const PipelineCard = memo(function PipelineCard({
         {hasNote && <NoteTag />}
       </div>
       <div className="pcard-actions">
-        <StagePicker
+        <StagePicker move
           name={e.name}
           entry={entries[e.id] || emptyEntry}
           onChange={(s) => change(e, s)}
         />
-        <GoingButton e={e} going={going} setGoing={setGoing} />
+
         {application && <ApplyLink action={application} name={e.name} compact />}
         {stage === "Too expensive" && (
           <button className="text-button" onClick={() => open(e)}>

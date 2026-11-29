@@ -1,26 +1,26 @@
+import { goingWeekends, isGoing } from "../attendance";
 import { GoingButton, type SetGoing } from "./GoingButton";
 import { PriorityChip } from "./PriorityChip";
-import { OutreachChip } from "./OutreachChip";
 import type { ScoreResult } from "../scoring";
 import { memo } from "react";
 import type { Event } from "../model";
 import type { OptionalColumn } from "../rows";
 import type { DisplayEntry, Entries, Stage } from "../storage";
 import { vendorApplyAction } from "../eventDecision";
-import { displayDateLabel, primaryGameKey, upcoming } from "../utils";
+import { displayDateLabel, formatDateRange, occurrenceKey, primaryGameKey, ranges, upcoming } from "../utils";
 import { holo } from "../holo";
 import {
   ClashCue,
   Logo,
   Place,
   NoteTag,
-  GameTags,
 } from "./EventIdentity";
 import { StagePicker } from "./Pipeline";
 import { ApplyLink } from "./ApplyLink";
 import { VendorPriceCue } from "./VendorPriceCue";
 import { EventDates, OptionalEventField } from "./EventFields";
 import { SelectEvent, type EventSelection } from "./EventSelection";
+import { EventMenu } from "./EventMenu";
 import { CompareToggle } from "./CompareToggle";
 import type { CompareSelection } from "../compare";
 export const EventCard = memo(function EventCard({
@@ -56,18 +56,23 @@ export const EventCard = memo(function EventCard({
 }) {
   const Title = titleLevel === 4 ? "h4" : "h3";
   const application = vendorApplyAction(e, now);
-  const date = occurrence || displayDateLabel(e, today);
+  const shown = occurrence && ranges(e).find((range) => occurrenceKey(range) === occurrence);
+  const marked = shown
+    ? goingWeekends(e, entry).some((range) => occurrenceKey(range) === occurrence)
+    : isGoing(e, entry);
+  const date = shown ? formatDateRange(shown.start_date, shown.end_date) : occurrence || displayDateLabel(e, today);
   return (
     <article
       className={`event-card holo status-${e.date_status}`}
       data-game={primaryGameKey(e)}
       data-event-status={e.event_status}
-      data-going={entry.going}
+      data-going={marked}
       data-selected={selection?.selected.has(e.id)}
       data-event-id={e.id}
+      data-occurrence={shown ? occurrence : undefined}
       {...holo}
     >
-      <Logo e={e} size="xl" />
+      <Logo e={e} size="row" />
       <div className="card-details">
         <div className="card-heading">
           <Title className="card-title">
@@ -78,18 +83,18 @@ export const EventCard = memo(function EventCard({
               <span className="sr-only"> · {date} · {entry.stage}</span>
             </button>
           </Title>
-          {(selection || comparison) && <div className="card-utilities">
+          <div className="card-utilities">
             {selection && <div className="card-select"><SelectEvent e={e} selection={selection} /></div>}
-            {comparison && <CompareToggle event={e} selection={comparison} />}
-          </div>}
+            {!selection && <GoingButton e={e} going={marked} setGoing={setGoing} occurrence={occurrence} />}
+          </div>
         </div>
         <div className="card-when"><EventDates e={e} date={date} /></div>
         <div className="card-location"><Place e={e} /></div>
         <div className="card-tags">
           <PriorityChip result={score} />
-          {!columns.includes("outreach") && <OutreachChip outreach={e.outreach} />}
-          <GameTags event={e} />
-          <ClashCue score={score} entries={entries} />
+          {e.size_tier && <span className="source-chip">Size {e.size_tier}{e.size_tier_estimated && " estimated"}</span>}
+
+          <ClashCue event={e} occurrence={occurrence} score={score} entries={entries} />
           {e.is_new_find && <span className="source-chip new-find">New find</span>}
           {entry.note.trim() && <NoteTag />}
           {!upcoming(e, today) && <span className="source-chip">Past</span>}
@@ -103,9 +108,10 @@ export const EventCard = memo(function EventCard({
         ))}
         <div className="card-actions">
           <StagePicker name={e.name} entry={entry} onChange={(stage) => setStage(e.id, stage)} />
-          {!selection && <GoingButton e={e} going={entry.going} setGoing={setGoing} />}
-          {selection && entry.going && <span className="going-marker">Going</span>}
+          {selection && marked && <span className="going-marker">Going</span>}
           {application && <ApplyLink action={application} name={e.name} compact />}
+          {comparison && <EventMenu event={e} comparison={comparison} />}
+          {comparison && comparison.pins.length > 0 && <CompareToggle event={e} selection={comparison} />}
         </div>
       </div>
     </article>

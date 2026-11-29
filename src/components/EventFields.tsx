@@ -1,7 +1,7 @@
 import type { Event } from "../model";
 import type { OptionalColumn } from "../rows";
 import type { DisplayEntry } from "../storage";
-import { Status } from "./EventIdentity";
+import { GameTags, Status } from "./EventIdentity";
 import { SourceChip } from "./FindSource";
 import { OutreachChip } from "./OutreachChip";
 
@@ -22,6 +22,8 @@ export function OptionalEventField({ field, e, entry, selecting }: {
   selecting: boolean;
 }) {
   switch (field) {
+    case "games":
+      return <GameTags event={e} />;
     case "scanner":
       return <><span className="row-mobile-header">Fit score · </span>{e.vendor_score ?? "—"}</>;
     case "source":

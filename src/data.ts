@@ -22,8 +22,12 @@ import {
   type VendorOption,
   type VendorPricingPatch,
 } from "./model.ts";
+import { validDate } from "./dates.ts";
 import { milestoneInstantInRange } from "./milestones.ts";
 import { findHomeBase } from "./homeBase.ts";
+
+export { validDate } from "./dates.ts";
+
 const nullableStrings = [
   "games_note",
   "date_note",
@@ -62,15 +66,6 @@ const nullableNumbers = [
   "shortlist_priority",
   "instagram_followers",
 ] as const;
-export function validDate(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value + "T00:00:00Z")) &&
-    new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value
-  );
-}
-
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === "string";

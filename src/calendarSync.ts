@@ -1,6 +1,6 @@
-import { goingWeekends } from "./attendance";
+import { goingWeekends } from "./attendance.js";
 import type { Event } from "./model";
-import { occurrenceKey, weekendQuery } from "./occurrences";
+import { occurrenceKey, weekendQuery } from "./occurrences.js";
 import type { Entries, MilestoneEdits } from "./storage";
 
 export const syncPath = "/api/calendar/sync";

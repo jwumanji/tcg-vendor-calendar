@@ -1,5 +1,5 @@
 import type { Event } from "./model";
-import { occurrenceKey, publishedWeekends } from "./occurrences";
+import { occurrenceKey, publishedWeekends } from "./occurrences.js";
 import type { Entry } from "./storage";
 
 type Attendance = Pick<Entry, "going" | "weekends">;

@@ -1,9 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
-import { calendarOrigin, calendarZone, syncTypes, type SyncItem, type SyncSnapshot } from "../src/calendarSync";
-import { validDate } from "../src/data";
-import { parseOccurrenceKey, weekendQuery } from "../src/occurrences";
-import { escapeICS, foldLine, icsInstant } from "../src/utils";
+import { calendarOrigin, calendarZone, syncTypes, type SyncItem, type SyncSnapshot } from "../src/calendarSync.js";
+import { validDate } from "../src/dates.js";
+import { escapeICS, foldLine, icsInstant } from "../src/ics.js";
+import { parseOccurrenceKey, weekendQuery } from "../src/occurrences.js";
 
 const blobPath = "calendar-sync/snapshot-v1.json";
 const MAX_BYTES = 512 * 1024;

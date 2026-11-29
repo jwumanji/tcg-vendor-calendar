@@ -1,4 +1,4 @@
-import { validDate } from "./data";
+import { validDate } from "./dates.js";
 import type { Event, EventDateRange } from "./model";
 
 export function ranges(event: Event): EventDateRange[] {

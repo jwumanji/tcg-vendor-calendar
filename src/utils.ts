@@ -7,6 +7,8 @@ import meta from "../data/meta.json";
 import type { Event, EventDateRange, Filters, VendorMilestone } from "./model";
 import { milestoneSourceHref } from "./data";
 import { isTimedMilestone, milestoneCalendarUnavailable, milestoneTimes } from "./milestones";
+import { escapeICS, foldLine, icsInstant } from "./ics.js";
+export { escapeICS, foldLine, icsInstant } from "./ics.js";
 export const gameRules: [string, RegExp][] = [
   ["Pokémon", /pok[eé]mon/i],
   ["One Piece", /one piece/i],
@@ -274,28 +276,6 @@ export function deadlineDate(s: string | null) {
   return candidates.sort((a, b) => b.score - a.score)[0]?.date || null;
 }
 export const safeUrl = (s: string | null) => !!s && /^https?:\/\//i.test(s);
-export const escapeICS = (s: string) =>
-  s
-    .replace(/\\/g, "\\\\")
-    .replace(/\r\n?|\n/g, "\\n")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,");
-export function foldLine(s: string) {
-  let lines = "",
-    part = "",
-    bytes = 0;
-  for (const c of s) {
-    const n = new TextEncoder().encode(c).length;
-    if (bytes + n > 75) {
-      lines += part + "\r\n";
-      part = " ";
-      bytes = 1;
-    }
-    part += c;
-    bytes += n;
-  }
-  return lines + part;
-}
 function projectGoing(event: Event, entry: Entries[string]) {
   if (!event.occurrences?.length) return event;
   const selected = new Set(goingWeekends(event, entry).map(occurrenceKey));
@@ -323,7 +303,6 @@ const calendarHeader = [
   "PRODID:-//Holo Vault//TCG Vendor Calendar//EN",
   "CALSCALE:GREGORIAN",
 ];
-export const icsInstant = (at: Date) => at.toISOString().replace(/[-:]|\.\d{3}/g, "");
 function serializeCalendar(lines: string[]) {
   return [...calendarHeader, ...lines, "END:VCALENDAR"].map(foldLine).join("\r\n") + "\r\n";
 }

@@ -203,7 +203,7 @@ describe("compact List and Going", () => {
     await click(button("Remove old date 10 Jan 2027", one(".weekend-review")));
     expect(host.querySelector(".attendance-review")).toBeNull();
     expect(entries().entries["r-sunday"].weekends).toEqual([]);
-  });
+  }, 5000);
 
   it("restores the published weekend from a direct link and toggles only that date", async () => {
     history.replaceState(null, "", "/event/r-caps?weekend=2027-03-20%2F2027-03-21");

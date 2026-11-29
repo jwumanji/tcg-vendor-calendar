@@ -33,6 +33,7 @@ export const EventCard = memo(function EventCard({
   today,
   now = Date.now(),
   occurrence,
+  dateLabel,
   titleLevel = 3,
   columns = [],
   selection,
@@ -48,6 +49,7 @@ export const EventCard = memo(function EventCard({
   today: string;
   now?: number;
   occurrence?: string;
+  dateLabel?: string;
   titleLevel?: 3 | 4;
   columns?: OptionalColumn[];
   selection?: EventSelection;
@@ -60,7 +62,7 @@ export const EventCard = memo(function EventCard({
   const marked = shown
     ? goingWeekends(e, entry).some((range) => occurrenceKey(range) === occurrence)
     : isGoing(e, entry);
-  const date = shown ? formatDateRange(shown.start_date, shown.end_date) : occurrence || displayDateLabel(e, today);
+  const date = shown ? formatDateRange(shown.start_date, shown.end_date) : dateLabel ?? displayDateLabel(e, today);
   return (
     <article
       className={`event-card holo status-${e.date_status}`}

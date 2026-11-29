@@ -272,12 +272,12 @@ export function Detail({
   const contactAction = routes.contact && routeAction(routes.contact);
   const priceAmount = price && formatVendorAmount(price.amount, price.currency);
   const schedule = [...ranges(e)].sort((a, b) => a.start_date.localeCompare(b.start_date));
-  const headerRange = occurrence
-    ? schedule.find((range) => occurrenceKey(range) === occurrence || dateLabel({ ...e, ...range }) === occurrence)
-    : dateSortRange(e, today);
-  const date = occurrence && headerRange
-    ? formatDateRange(headerRange.start_date, headerRange.end_date)
-    : occurrence || displayDateLabel(e, today);
+  const selectedRange = occurrence && schedule.find((range) =>
+    occurrenceKey(range) === occurrence || dateLabel({ ...e, ...range }) === occurrence);
+  const headerRange = selectedRange || dateSortRange(e, today);
+  const date = selectedRange
+    ? formatDateRange(selectedRange.start_date, selectedRange.end_date)
+    : displayDateLabel(e, today);
   const fit = meaningful(e.fit) || meaningful(e.expected_size) ||
     (meaningful(e.size_tier) && `Show size ${e.size_tier}${e.size_tier_estimated ? " (estimated)" : ""}`);
   const access = meaningful(e.vendor_booths) || (routes.application ? "Vendor route published" : "Vendor access not published");
@@ -349,6 +349,7 @@ export function Detail({
             <FindBadges e={e} />
           </div>
           <p className="detail-date"><CalendarDays size={16} aria-hidden="true" />{date}</p>
+          {occurrence && !selectedRange && <p>This weekend is no longer listed. Check the current schedule.</p>}
           <p><Place e={e} /></p>
           <GoingButton e={e} going={entry.going} setGoing={setGoing} occurrence={occurrence} />
         </div>
@@ -372,7 +373,7 @@ export function Detail({
           <div className="decision-conflicts">
             <strong>Overlaps with events marked Going</strong>
             <ul>{conflicts.map((other) => <li key={`${other.id}:${other.occurrence}:${other.date}`}>
-              <a href={eventPath(other.id)} onClick={(ev) => {
+              <a href={eventPath(other.id, other.occurrence)} onClick={(ev) => {
                 if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
                 ev.preventDefault();
                 openClash(other.id, other.occurrence);
@@ -396,7 +397,8 @@ export function Detail({
                 else revealOutreach(action.panel === "outreach-edit" ? "exchange" : "contact");
               }}>{action.label}</button>)}
             {application && <ApplyLink action={application} />}
-            {showApply && (priceAmount || deadlineBesideApply) && <div className="next-step-terms">
+            {showApply && (priceAmount || deadlineBesideApply) && <div className="next-step-terms"
+              tabIndex={priceAmount ? -1 : undefined} ref={priceAmount ? priceFact : undefined}>
               {priceAmount && <span><strong>{priceAmount}</strong>{priceOption && ` · ${priceOption.name}`}{priceUnit && ` · ${priceUnit.toLowerCase()}`}</span>}
               {deadlineBesideApply && <span><strong>Apply by </strong><MilestoneTimes milestone={deadlineBesideApply} /></span>}
             </div>}
@@ -435,7 +437,8 @@ export function Detail({
             <dt>{timing.label}</dt>
             <dd>
               {timing.milestone ? <>
-                {(timing.milestone.label !== timing.label || timing.passed) && <strong>{timing.milestone.label}{timing.passed && " · Passed"}</strong>}
+                {(timing.milestone.label.trim().toLowerCase() !== timing.label.toLowerCase() || timing.passed) &&
+                  <strong>{timing.milestone.label}{timing.passed && " · Passed"}</strong>}
                 {" "}<MilestoneTimes milestone={timing.milestone} />
                 {timing.countdown && <span className="decision-countdown">{timing.countdown}</span>}
                 {timing.notes && <small>{timing.notes}</small>}
@@ -460,7 +463,7 @@ export function Detail({
           <DetailDisclosure label="When and where" hint="Schedule and venue details" disclosureRef={schedulePanel}
             defaultOpen={desktop || recurring || Boolean(e.vendor_milestones?.length)}>
             <dl>
-              {row("Venue", e.venue)}
+              {row("Venue", headerRange?.venue ?? e.venue)}
               {row("Show type", showType)}
               {row("Date note", note)}
               {row("Vendor notice", timing.referenceNotice)}
@@ -479,9 +482,9 @@ export function Detail({
                 <div className="occurrences" id="published-event-dates">
                   {visibleDates.length ? visibleDates.map((r) => (
                     <div key={occurrenceKey(r)} className="published-weekend">
-                  <span>{formatDateRange(r.start_date, r.end_date)}</span>
-                  <GoingButton e={e} going={entry.going} setGoing={setGoing} occurrence={occurrenceKey(r)} />
-                </div>
+                      <span>{formatDateRange(r.start_date, r.end_date)}{r.venue && ` · ${r.venue}`}</span>
+                      <GoingButton e={e} going={entry.going} setGoing={setGoing} occurrence={occurrenceKey(r)} />
+                    </div>
                   )) : <p>No upcoming dates.</p>}
                 </div>
               </div>

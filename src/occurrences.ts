@@ -1,3 +1,4 @@
+import { validDate } from "./data";
 import type { Event, EventDateRange } from "./model";
 
 export function ranges(event: Event): EventDateRange[] {
@@ -7,6 +8,16 @@ export function ranges(event: Event): EventDateRange[] {
 
 export function occurrenceKey({ start_date, end_date }: EventDateRange) {
   return `${start_date}/${end_date}`;
+}
+
+export function parseOccurrenceKey(key: string): EventDateRange | undefined {
+  const [start_date, end_date, extra] = key.split("/");
+  if (validDate(start_date) && validDate(end_date) && start_date <= end_date && extra === undefined)
+    return { start_date, end_date };
+}
+
+export function weekendQuery(key: string) {
+  return `?weekend=${encodeURIComponent(key)}`;
 }
 
 export function overlappingDateRange(a: EventDateRange, b: EventDateRange) {

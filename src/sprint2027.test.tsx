@@ -16,6 +16,9 @@ const awardId = "r-awardx";
 const award = "[data-event-id='r-awardx']";
 const collect = "[data-event-id='r-sunday']";
 const entries = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+const syncTime = "2026-11-29T10:30:02.000Z";
+const emptyFeed = () => Response.json({ version: 1, timeZone: "Asia/Ho_Chi_Minh", updatedAt: null, items: [] });
+const syncSuccess = () => Response.json({ updatedAt: syncTime, count: 2 }, { headers: { ETag: '"saved"' } });
 const one = <T extends HTMLElement = HTMLElement>(selector: string, parent: ParentNode = host) => {
   const node = parent.querySelector<T>(selector);
   expect(node, selector).not.toBeNull();
@@ -197,6 +200,17 @@ describe("compact List and Going", () => {
     expect(host.querySelector(".attendance-review")).toBeNull();
     expect(entries().entries["r-sunday"].weekends).toEqual([]);
   });
+
+  it("restores the published weekend from a direct link and toggles only that date", async () => {
+    history.replaceState(null, "", "/event/r-caps?weekend=2027-03-20%2F2027-03-21");
+    await render();
+    await pause(100);
+    const page = one(".event-page");
+    expect(one(".detail-date", page).textContent).toBe("20–21 Mar 2027");
+    expect(page.textContent).toContain("Venue TBC");
+    await click(one(".going-button", one(".event-facts", page)));
+    expect(entries().entries["r-caps"].weekends).toEqual(["2027-03-20/2027-03-21"]);
+  });
 });
 
 it("starts Filters on dates and size with independent shortcuts, removable chips and a live count", async () => {
@@ -226,7 +240,8 @@ it("shows the top-pick count and actual order alongside rank labels", async () =
   expect(one(".pick .priority-chip").nextElementSibling?.textContent).toMatch(/^Rank \d+$/);
   await change(one(".row-sort-control select"), "priority");
   expect(one(".list-count").textContent).toContain("12 picks · by priority");
-  expect(one(".pick-rank-label").textContent).toBe("Rank 1");
+  expect([...host.querySelectorAll(".pick-rank-label")].map((node) => node.textContent))
+    .toEqual(Array.from({ length: 12 }, (_, index) => `Rank ${index + 1}`));
 });
 
 it("uses a nine-stage Pipeline picker, preserves paging, and focuses the source after a move", async () => {
@@ -345,7 +360,7 @@ it("shows API errors, retries manually, auto-syncs attendance, and keeps the tok
   const token = crypto.randomUUID();
   const mockFetch = vi.fn<typeof fetch>()
     .mockResolvedValueOnce(Response.json({ error: "Unavailable" }, { status: 503 }))
-    .mockImplementation(async () => Response.json({ updatedAt: "2026-11-29T10:30:02.000Z", count: 2 }));
+    .mockImplementation(async (_url, request) => request?.method === "GET" ? emptyFeed() : syncSuccess());
   vi.stubGlobal("fetch", mockFetch);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(original));
   await render();
@@ -363,13 +378,33 @@ it("shows API errors, retries manually, auto-syncs attendance, and keeps the tok
   await click(button("Close tools"));
   await click(one(`${award} .going-button`));
   await pause(300);
-  expect(mockFetch).toHaveBeenCalledTimes(3);
+  expect(mockFetch).toHaveBeenCalledTimes(4);
   const [path, request] = mockFetch.mock.lastCall!;
   expect(path).toBe("/api/calendar/sync");
-  expect(request?.headers).toMatchObject({ Authorization: `Bearer ${token}` });
+  expect(request?.headers).toMatchObject({ Authorization: `Bearer ${token}`, "If-Match": '"saved"' });
   expect(String(request?.body)).toContain("going:r-awardx");
   expect(String(request?.body)).not.toMatch(/Private stock work|availability/);
   expect(String(request?.body)).not.toContain(token);
+});
+
+it("leaves a newer calendar snapshot alone until Sync now is requested", async () => {
+  localStorage.setItem(SYNC_SETTINGS_KEY, JSON.stringify({
+    token: crypto.randomUUID(), lastSync: syncTime, etag: '"older"',
+  }));
+  const mockFetch = vi.fn<typeof fetch>().mockImplementation(async (_url, request) =>
+    request?.method === "GET"
+      ? Response.json({ updatedAt: syncTime, items: [] }, { headers: { ETag: '"newer"' } })
+      : syncSuccess());
+  vi.stubGlobal("fetch", mockFetch);
+  await render();
+  await pause(300);
+  expect(mockFetch.mock.calls.map(([, request]) => request?.method)).toEqual(["GET"]);
+  await click(one(".tools-trigger"));
+  expect(one(".calendar-sync [role='alert']").textContent).toContain("calendar feed has changed");
+  await click(button("Sync now"));
+  expect(mockFetch.mock.calls.map(([, request]) => request?.method)).toEqual(["GET", "GET", "PUT"]);
+  expect(mockFetch.mock.lastCall?.[1]?.headers).toMatchObject({ "If-Match": '"newer"' });
+  expect(one(".calendar-sync [role='status']").textContent).toContain("OK");
 });
 
 it("uses one reminder strip and keeps less frequent commands in List options", async () => {
@@ -404,12 +439,12 @@ it("folds empty desktop Pipeline stages while the jump still includes their coun
 it("automatically sends changed deadline and payment dates from the booking editor", async () => {
   history.replaceState(null, "", "/event/urban");
   localStorage.setItem(SYNC_SETTINGS_KEY, JSON.stringify({ token: crypto.randomUUID(), lastSync: null }));
-  const mockFetch = vi.fn<typeof fetch>().mockImplementation(async () =>
-    Response.json({ updatedAt: "2026-11-29T10:30:02.000Z", count: 2 }));
+  const mockFetch = vi.fn<typeof fetch>().mockImplementation(async (_url, request) =>
+    request?.method === "GET" ? emptyFeed() : syncSuccess());
   vi.stubGlobal("fetch", mockFetch);
   await render();
   await pause(350);
-  expect(mockFetch).toHaveBeenCalledTimes(1);
+  expect(mockFetch).toHaveBeenCalledTimes(2);
   const milestone = one(".booking-milestones .milestone-actions");
   await click(one("button[aria-label^='Edit']", milestone));
   const edit = one<HTMLFormElement>(".milestone-form");
@@ -427,7 +462,7 @@ it("automatically sends changed deadline and payment dates from the booking edit
   one<HTMLInputElement>("[name=source]", add).value = "Recorded by me";
   await submit(add);
   await pause(300);
-  expect(mockFetch).toHaveBeenCalledTimes(3);
+  expect(mockFetch).toHaveBeenCalledTimes(4);
   expect(JSON.parse(String(mockFetch.mock.lastCall?.[1]?.body)).items).toContainEqual(
     expect.objectContaining({ type: "payment", start: "2026-12-25", title: "Urban Card Show — Payment due" }));
 });

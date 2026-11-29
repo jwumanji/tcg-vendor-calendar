@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { sources } from "./sources/index.ts";
 import { parseDetail } from "./sources/bandai.ts";
+import { parse as parseAfa } from "./sources/afa.ts";
 import { normalize } from "./normalize.ts";
 import { normalizeEvents } from "../src/data.ts";
 import { parseDates, localDay } from "./dates.ts";
@@ -25,6 +26,12 @@ const samples: Record<string, [string, string]> = {
   supanova: ["Supanova Comic Con & Gaming – Gold Coast", "2027-04-10"],
   "oz-comic-con": ["Oz Comic-Con Sydney", "2027-09-18"],
 };
+it("keeps the published AFA floor and hall without putting visitor directions in the venue", () => {
+  const current = fixture("afa").replace("Hall 401-406",
+    "\n\nLevel 4, Hall 401-406\nEntry via Level 1 · Re-entry via Level 3\nClick here for directions");
+  expect(parseAfa(current)[0].venue).toBe("Suntec Singapore Convention & Exhibition Centre, Level 4, Hall 401-406");
+});
+
 it.each(sources)(
   "reads the real $id fixture and normalizes the dated result",
   async (source) => {

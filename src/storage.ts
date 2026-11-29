@@ -1,5 +1,5 @@
 import { emptyPlannerRecords, validatePlannerRecords, type PlannerRecords } from "./plannerRecords";
-import { validDate } from "./data";
+import { parseOccurrenceKey } from "./occurrences";
 import { normalizeWeights, type Weights } from "./scoring";
 import { mergeMilestones, mergeVendorPricing, normalizeMilestones, normalizeOutreachPatch, normalizeVendorPricing, normalizeTripBudget, normalizeBudgetDefaults } from "./data";
 import { findHomeBase } from "./homeBase";
@@ -284,12 +284,10 @@ const timestamp = (v: unknown): v is string =>
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v) &&
   !Number.isNaN(Date.parse(v)) &&
   new Date(v).toISOString() === v;
+const validWeekend = (key: unknown): key is string => typeof key === "string" && Boolean(parseOccurrenceKey(key));
 function validateWeekends(value: unknown): string[] {
-  if (!Array.isArray(value) || !value.every((key) => {
-    if (typeof key !== "string") return false;
-    const [start, end, extra] = key.split("/");
-    return validDate(start) && validDate(end) && start <= end && extra === undefined;
-  })) throw new Error("Invalid Going weekends.");
+  if (!Array.isArray(value) || !value.every(validWeekend))
+    throw new Error("Invalid Going weekends.");
   return [...new Set<string>(value)].sort();
 }
 export function validateBackup(value: unknown): Backup {
@@ -641,9 +639,12 @@ export function loadEntries(
           } catch {
             result.dropped++;
             if (!object(entry) || entry.weekends === undefined) continue;
-            const { weekends: _weekends, ...rest } = entry;
+            const { weekends, ...rest } = entry;
             try {
-              Object.assign(result.entries, validateBackup({ ...backup({}), entries: { [id]: { ...rest, going: false } } }).entries);
+              const recovered = Array.isArray(weekends) ? weekends.filter(validWeekend) : [];
+              Object.assign(result.entries, validateBackup({
+                ...backup({}), entries: { [id]: { ...rest, going: recovered.length > 0, weekends: recovered } },
+              }).entries);
             } catch {
               // The entry contains invalid fields beyond the weekend choices.
             }

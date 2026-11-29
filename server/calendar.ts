@@ -1,7 +1,8 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
 import { calendarOrigin, calendarZone, syncTypes, type SyncItem, type SyncSnapshot } from "../src/calendarSync";
 import { validDate } from "../src/data";
+import { parseOccurrenceKey, weekendQuery } from "../src/occurrences";
 import { escapeICS, foldLine, icsInstant } from "../src/utils";
 
 const blobPath = "calendar-sync/snapshot-v1.json";
@@ -33,9 +34,20 @@ function validateItem(value: unknown): SyncItem {
   if (!type || !syncTypes.includes(type) || typeof id !== "string" || !id.startsWith(type + ":") ||
       id.length > 300 || !/^[A-Za-z0-9%._!~*'():/\-]+$/.test(id) || typeof title !== "string" || !title.trim() ||
       title.length > 300 || typeof allDay !== "boolean" || typeof url !== "string" || url.length > 400 ||
-      !url.startsWith(calendarOrigin + "/event/") || !/^[a-z0-9%._!~*'()\-]+$/i.test(url.slice((calendarOrigin + "/event/").length))) {
+      !url.startsWith(calendarOrigin + "/event/")) {
     throw new Error("Invalid item");
   }
+  const [eventId, ...query] = url.slice((calendarOrigin + "/event/").length).split("?");
+  const prefix = `${type}:${eventId}:`;
+  const key = id.slice(prefix.length);
+  const segment = /^[a-z0-9%._!~*'()\-]+$/i;
+  if (!segment.test(eventId) || !id.startsWith(prefix)) throw new Error("Invalid event identity");
+  if (type === "going") {
+    const range = parseOccurrenceKey(key);
+    if (!allDay || !range || start !== range.start_date || !validDate(end) ||
+        Date.parse(end) - Date.parse(range.end_date) !== 86_400_000 ||
+        query.length && "?" + query.join("?") !== weekendQuery(key)) throw new Error("Invalid weekend identity");
+  } else if (query.length || !segment.test(key)) throw new Error("Invalid booking identity");
   const instant = (date: unknown): date is string => typeof date === "string" &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(date) &&
     validDate(date.slice(0, 10)) && Number.isFinite(Date.parse(date));
@@ -70,12 +82,14 @@ export function syncCalendarIcs(snapshot: SyncSnapshot) {
   return [...lines, "END:VCALENDAR"].map(foldLine).join("\r\n") + "\r\n";
 }
 
-async function loadSnapshot(): Promise<SyncSnapshot> {
+async function loadSnapshot(): Promise<{ snapshot: SyncSnapshot; etag?: string }> {
   const blob = await get(blobPath, { access: "private", useCache: false });
-  if (!blob) return { version: 1, timeZone: calendarZone, updatedAt: null, items: [] };
+  if (!blob) return { snapshot: { version: 1, timeZone: calendarZone, updatedAt: null, items: [] } };
   if (blob.statusCode !== 200) throw new Error("Storage read failed");
-  return new Response(blob.stream).json();
+  return { snapshot: await new Response(blob.stream).json(), etag: blob.blob.etag };
 }
+
+const changed = () => json({ error: "Calendar snapshot changed" }, 412);
 
 export async function handleCalendar(request: Request, feed = false): Promise<Response> {
   if (!authorised(request, feed)) return json({ error: "Unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
@@ -94,21 +108,25 @@ export async function handleCalendar(request: Request, feed = false): Promise<Re
       return json({ error: "Invalid calendar snapshot" }, 400);
     }
     const snapshot: SyncSnapshot = { version: 1, timeZone: calendarZone, updatedAt: new Date().toISOString(), items };
+    const ifMatch = request.headers.get("if-match") ?? undefined;
+    const create = request.headers.get("if-none-match") === "*";
     try {
-      await put(blobPath, JSON.stringify(snapshot), {
-        access: "private", allowOverwrite: true, addRandomSuffix: false,
+      const blob = await put(blobPath, JSON.stringify(snapshot), {
+        access: "private", allowOverwrite: !create, addRandomSuffix: false, ifMatch,
         contentType: "application/json", cacheControlMaxAge: 60,
       });
-      return json({ updatedAt: snapshot.updatedAt, count: items.length });
-    } catch {
+      return json({ updatedAt: snapshot.updatedAt, count: items.length }, 200, { ETag: blob.etag });
+    } catch (error) {
+      if (error instanceof BlobPreconditionFailedError ||
+          (create && await head(blobPath).catch(() => null))) return changed();
       return json({ error: "Calendar storage unavailable" }, 503);
     }
   }
   try {
-    const snapshot = await loadSnapshot();
+    const { snapshot, etag } = await loadSnapshot();
     return feed ? new Response(syncCalendarIcs(snapshot), {
       headers: { ...headers, "Content-Type": "text/calendar; charset=utf-8" },
-    }) : json(snapshot);
+    }) : json(snapshot, 200, etag ? { ETag: etag } : undefined);
   } catch {
     return json({ error: "Calendar storage unavailable" }, 503);
   }

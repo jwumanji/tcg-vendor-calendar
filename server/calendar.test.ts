@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
 import raw from "../data/events.json";
 import { buildSyncItems, calendarZone, syncFeedPath, syncPath } from "../src/calendarSync";
 import { normalizeEvents } from "../src/data";
@@ -9,7 +9,9 @@ import { emptyEntry } from "../src/storage";
 import sync from "../api/calendar/sync";
 import feed from "../api/calendar/feed";
 
-vi.mock("@vercel/blob", () => ({ get: vi.fn(), put: vi.fn() }));
+vi.mock("@vercel/blob", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@vercel/blob")>()), get: vi.fn(), head: vi.fn(), put: vi.fn(),
+}));
 const events = normalizeEvents(raw);
 const collect = events.find(({ id }) => id === "r-sunday")!;
 const urban = events.find(({ id }) => id === "urban")!;
@@ -23,7 +25,8 @@ it("builds unique stable IDs, an exclusive date range, and known deadlines and p
   const entries = { [collect.id]: { ...emptyEntry, going: true, weekends: [occurrenceKey(second)] } };
   const items = buildSyncItems([collect, urbanWithPayment], entries, { urban: [payment] });
   expect(items).toEqual(expect.arrayContaining([
-    expect.objectContaining({ id: `going:r-sunday:${occurrenceKey(second)}`, type: "going", allDay: true, start: "2027-01-17", end: "2027-01-18" }),
+    expect.objectContaining({ id: `going:r-sunday:${occurrenceKey(second)}`, type: "going", allDay: true, start: "2027-01-17", end: "2027-01-18",
+      url: "https://planner.grailfoxtcg.com/event/r-sunday?weekend=2027-01-17%2F2027-01-17" }),
     expect.objectContaining({ type: "deadline", start: "2026-12-20", end: "2026-12-21", allDay: true }),
     expect.objectContaining({ id: "payment:urban:balance", type: "payment", start, end: start, allDay: false }),
   ]));
@@ -38,11 +41,12 @@ it("builds unique stable IDs, an exclusive date range, and known deadlines and p
 describe("Node calendar routes", () => {
   let secret: string;
   let saved: string | undefined;
+  let revision: number;
   const origin = "https://planner.grailfoxtcg.com";
-  function request(path = syncPath, method = "GET", body?: unknown, authenticated = true) {
+  function request(path = syncPath, method = "GET", body?: unknown, authenticated = true, headers?: Record<string, string>) {
     return new Request(origin + path, {
       method,
-      headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), "Content-Type": "application/json" },
+      headers: { ...(authenticated ? { Authorization: `Bearer ${secret}` } : {}), "Content-Type": "application/json", ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   }
@@ -50,11 +54,21 @@ describe("Node calendar routes", () => {
   const input = { version: 1, timeZone: calendarZone, items };
   beforeEach(() => {
     saved = undefined;
+    revision = 0;
     secret = randomUUID();
     vi.stubEnv("CALENDAR_SYNC_TOKEN", secret);
-    vi.mocked(put).mockReset().mockImplementation(async (_path, body) => { saved = String(body); return {} as never; });
+    vi.mocked(put).mockReset().mockImplementation(async (_path, body, options) => {
+      if (options.ifMatch && options.ifMatch !== `"${revision}"`) throw new BlobPreconditionFailedError();
+      if (saved && !options.allowOverwrite) throw new Error("File exists");
+      saved = String(body);
+      return { etag: `"${++revision}"` } as never;
+    });
     vi.mocked(get).mockReset().mockImplementation(async () => saved
-      ? { statusCode: 200, stream: new Response(saved).body } as never : null);
+      ? { statusCode: 200, stream: new Response(saved).body, blob: { etag: `"${revision}"` } } as never : null);
+    vi.mocked(head).mockReset().mockImplementation(async () => {
+      if (!saved) throw new Error("File missing");
+      return { etag: `"${revision}"` } as never;
+    });
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -103,9 +117,26 @@ describe("Node calendar routes", () => {
     expect(await (await feed.fetch(request(syncFeedPath))).text()).toBe(text);
   });
 
+  it("keeps the newer snapshot when clients try stale conditional writes or simultaneous initial setup", async () => {
+    const create = { "If-None-Match": "*" };
+    const first = await sync.fetch(request(syncPath, "PUT", input, true, create));
+    const etag = first.headers.get("etag")!;
+    expect(etag).toBeTruthy();
+    expect((await sync.fetch(request())).headers.get("etag")).toBe(etag);
+    expect((await sync.fetch(request(syncPath, "PUT", { ...input, items: [] }, true, create))).status).toBe(412);
+    const conditions = { "If-Match": etag };
+    const next = await sync.fetch(request(syncPath, "PUT", { ...input, items: items.slice(0, 1) }, true, conditions));
+    expect(next.status).toBe(200);
+    expect(next.headers.get("etag")).not.toBe(etag);
+    expect((await sync.fetch(request(syncPath, "PUT", { ...input, items: [] }, true, conditions))).status).toBe(412);
+    expect(await (await sync.fetch(request())).json()).toMatchObject({ items: items.slice(0, 1) });
+  });
+
   it("returns retryable storage errors and rejects invalid snapshots, duplicates and methods", async () => {
     expect((await sync.fetch(request(syncPath, "PUT", { ...input, items: [items[0], items[0]] }))).status).toBe(400);
     expect((await sync.fetch(request(syncPath, "PUT", { ...input, items: [{ ...items[0], url: "https://example.test/event/id" }] }))).status).toBe(400);
+    const going = items.find(({ type }) => type === "going")!;
+    expect((await sync.fetch(request(syncPath, "PUT", { ...input, items: [{ ...going, url: going.url + "&reason=private" }] }))).status).toBe(400);
     expect((await sync.fetch(request(syncPath, "PUT", { ...input, items: [{ ...items[0], start: "2027-02-30" }] }))).status).toBe(400);
     expect((await sync.fetch(request(syncPath, "DELETE"))).status).toBe(405);
     vi.mocked(put).mockRejectedValueOnce(new Error("provider failure"));

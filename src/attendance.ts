@@ -24,7 +24,11 @@ export function isGoing(event: Event, entry?: Attendance) {
 
 export function occurrenceChoices(event: Event, entry: Attendance, going: boolean, key?: string) {
   const published = publishedWeekends(event).map(occurrenceKey);
-  if (!key) return going && !published.length ? undefined : going ? published : [];
+  if (!key) {
+    if (!going) return entry.going || entry.weekends ? [] : undefined;
+    if (!entry.weekends && (entry.going || !published.length)) return undefined;
+    return [...new Set([...published, ...(entry.weekends ?? [])])].sort();
+  }
   const selected = new Set(entry.weekends ?? (entry.going ? published : []));
   if (going && published.includes(key)) selected.add(key);
   if (!going) selected.delete(key);

@@ -18,12 +18,13 @@ export function parse(html: string): RawFind[] {
   );
   const name = required(fact("EVENT NAME"), "event name");
   const date = clean(fact("DATES").replace(/\b(?:MON|TUE|WED|THU|FRI|SAT|SUN)\s*[-–]\s*(?:MON|TUE|WED|THU|FRI|SAT|SUN)\b/gi, ""));
+  const venue = clean(fact("VENUE").split(/(?:re-entry via|entry via|click here for directions)/i)[0]);
   if (titleSubject(name) === name) required(date, "dates");
   return [
     {
       name,
       date,
-      venue: fact("VENUE") || null,
+      venue: venue || null,
       city: "Singapore",
       code: "SG",
       event_type: "Pop-culture con",

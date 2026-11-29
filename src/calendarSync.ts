@@ -1,6 +1,6 @@
 import { goingWeekends } from "./attendance";
 import type { Event } from "./model";
-import { occurrenceKey } from "./occurrences";
+import { occurrenceKey, weekendQuery } from "./occurrences";
 import type { Entries, MilestoneEdits } from "./storage";
 
 export const syncPath = "/api/calendar/sync";
@@ -36,10 +36,14 @@ export function buildSyncItems(events: readonly Event[], entries: Entries, local
     if (event.event_status || event.scanner_archived) return [];
     const id = encodeURIComponent(event.id);
     const url = `${calendarOrigin}/event/${id}`;
-    const going = goingWeekends(event, entries[event.id]).map((range): SyncItem => ({
-      id: `going:${id}:${occurrenceKey(range)}`, type: "going", title: event.name,
-      start: range.start_date, end: nextDay(range.end_date), allDay: true, url,
-    }));
+    const going = goingWeekends(event, entries[event.id]).map((range): SyncItem => {
+      const key = occurrenceKey(range);
+      return {
+        id: `going:${id}:${key}`, type: "going", title: event.name,
+        start: range.start_date, end: nextDay(range.end_date), allDay: true,
+        url: url + weekendQuery(key),
+      };
+    });
     const milestones = event.vendor_milestones?.flatMap((milestone): SyncItem[] => {
       const type = milestone.type === "application_closes" ? "deadline" : milestone.type === "payment_due" ? "payment" : undefined;
       const recorded = Object.hasOwn(localMilestones, event.id) && localMilestones[event.id].some((item) => item.id === milestone.id);

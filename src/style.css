@@ -1,7 +1,7 @@
 /* ==========================================================================
    HOLO VAULT — TCG Vendor Calendar design system
    Midnight-ink binder pages, card-rarity tiers and holographic foil.
-   Dark is the hero theme; [data-theme="light"] is the cream "binder page" theme.
+   Dark and light share the violet palette.
    Mobile-first: base styles target ~375px, enhanced at 700px and 1100px.
    ========================================================================== */
 
@@ -66,22 +66,22 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f2ead9;
-  --bg-2: #ebe1ca;
-  --surface: #fffaf0;
-  --surface-2: #f8eedb;
-  --surface-3: #ecdfc4;
+  --bg: #f4f1f9;
+  --bg-2: #ebe6f4;
+  --surface: #fffaff;
+  --surface-2: #f3edf9;
+  --surface-3: #e9e0f4;
   --ink: #1b1536;
   --muted: #4b4565;
-  --line: #d8ccb0;
-  --line-2: #b3a280;
+  --line: #d7cce9;
+  --line-2: #a495bd;
   --accent: #4b22cf;
   --accent-hi: #6a43ee;
   --on-accent: #ffffff;
   --link: #3b1fb0;
   --focus: #4b22cf;
   --overlay: rgb(40 28 80 / 0.5);
-  --header-bg: #f2ead9;
+  --header-bg: #f4f1f9;
   --glow-a: rgb(131 92 255 / 0.2);
   --glow-b: rgb(169 154 238 / 0.22);
   --glow-c: rgb(106 79 214 / 0.18);
@@ -4287,10 +4287,6 @@ body:has(.compare-tray[data-pinned="true"]) .going-toast:not(:empty) {
     color-mix(in srgb, var(--surface-3), #bda9f7 var(--score-strength)),
     color-mix(in srgb, var(--surface-2), #a894ed var(--score-strength)));
 }
-:root[data-theme="light"] {
-  --bg: #f4f1f9; --bg-2: #ebe6f4; --surface: #fffaff; --surface-2: #f3edf9;
-  --surface-3: #e9e0f4; --line: #d7cce9; --line-2: #a495bd; --header-bg: #f4f1f9;
-}
 .pipeline-controls, .pipeline-moved, .calendar-availability, .availability-actions {
   display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center;
 }
@@ -4325,6 +4321,11 @@ body:has(.compare-tray[data-pinned="true"]) .going-toast:not(:empty) {
 .filter-sheet .filter-categories { min-height: 0; flex: 1; overflow: auto; padding: 8px 12px; }
 .calendar-availability { margin: 4px 0 12px; color: var(--muted); }
 .private-calendar-day { display: inline-block; padding: 1px 5px; font-size: 12px; font-weight: 750; color: var(--accent); }
+.agenda-availability {
+  list-style: none; padding: 8px 12px; margin: 0 0 6px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface-2); overflow-wrap: anywhere;
+}
+.agenda-availability strong { color: var(--accent); }
 .weekend-dialog p, .availability-dialog p, .footprint-dialog p { margin-block: 8px; }
 .weekend-list, .availability-results ul, .footprint-status ul { list-style: none; padding: 0; margin-block: 8px; }
 .weekend-list > li {
@@ -4382,8 +4383,7 @@ body:has(.compare-tray[data-pinned="true"]) .going-toast:not(:empty) {
   .row-identity > div > div, .event-rows tr:has(.row-compare) .row-identity > div > div,
   .event-rows[data-selecting="true"] tr:has(.row-compare) .row-identity > div > div { grid-area: 1 / 1 / 2 / 3; margin: 0; }
   .row-going, .row-select { grid-area: 1 / 3 / 2 / 4; justify-self: end; }
-  .event-rows[data-selecting="true"] .row-going { grid-area: 3 / 3 / 4 / 4; }
-  .event-rows[data-selecting="true"] tr:has(.row-compare) .row-going { display: none; }
+  .event-rows[data-selecting="true"] .row-going { display: none; }
   .row-dates { grid-area: 2 / 1 / 3 / -1; }
   .row-mobile-date { display: block; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .row-priority { grid-area: 3 / 1 / 4 / 2; }
@@ -4438,6 +4438,8 @@ body:has(.compare-tray[data-pinned="true"]) .going-toast:not(:empty) {
 }
 @media (max-width: 720px) {
   .stage-picker { min-height: 44px; min-width: 44px; }
+  .header .icon-button, .pipeline-empty .text-button, .calendar-availability .button,
+  .footprint-dialog input, .published-dates-heading .text-button { min-height: 44px; }
 }
 .footprint-status, .availability-results .button { overflow-wrap: anywhere; }
 .availability-results .button { white-space: normal; }

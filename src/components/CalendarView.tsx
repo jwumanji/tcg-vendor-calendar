@@ -16,6 +16,7 @@ import { emptyEntry, type Entries, type Stage } from "../storage";
 import {
   ranges,
   visibleRanges,
+  formatDateRange,
   monthEnd,
   monthLabel,
   prettyDate,
@@ -41,12 +42,12 @@ export function CalendarView({
   setGoing,
   setStage,
   open,
-  availability = [],
+  availability = {},
   availabilityTrigger,
   openAvailability,
 }: {
   filtered: Event[];
-  availability?: PrivateDate[];
+  availability?: Record<string, PrivateDate>;
   availabilityTrigger?: RefObject<HTMLButtonElement | null>;
   openAvailability?: () => void;
   entries: Entries;
@@ -112,9 +113,9 @@ export function CalendarView({
     return map;
   }, [monthEvents, month]);
   const marked = useMemo(() => new Map(monthEvents.map((event) => [event.id, goingWeekends(event, entries[event.id])])), [monthEvents, entries]);
-  const privateThisMonth = availability.filter((date) => overlappingDateRange(date, {
-    start_date: month + "-01", end_date: monthEnd(month),
-  }));
+  const monthRange = { start_date: month + "-01", end_date: monthEnd(month) };
+  const privateThisMonth = Object.entries(availability).filter(([, date]) => overlappingDateRange(date, monthRange))
+    .sort(([, a], [, b]) => a.start_date.localeCompare(b.start_date));
   return (
     <>
       <div className="month-header">
@@ -173,7 +174,7 @@ export function CalendarView({
                 aria-label={prettyDate(date)}
               >
                 <span className="day-number">{i + 1}</span>
-                {privateThisMonth.some((entry) => entry.start_date <= date && date <= entry.end_date) &&
+                {privateThisMonth.some(([, entry]) => entry.start_date <= date && date <= entry.end_date) &&
                   <span className="private-calendar-day">Blocked</span>}
                 {(dayEvents.get(date) || []).map((e) => (
                   <button
@@ -203,6 +204,12 @@ export function CalendarView({
         </div>
       </div>
       <div className="mobile-agenda">
+        {privateThisMonth.length > 0 && <ul className="agenda-availability" aria-label="Private blocked dates">
+          {privateThisMonth.map(([id, date]) => <li key={id}>
+            <strong>Blocked</strong> · {formatDateRange(date.start_date, date.end_date)}
+            {date.reason && ` · ${date.reason}`}
+          </li>)}
+        </ul>}
         {monthEvents.length ? (
           monthEvents.flatMap((event) => ranges(event).flatMap((range, index) => {
             const visible = visibleRanges(event)[index];

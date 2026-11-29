@@ -2,6 +2,7 @@ import { isGoing } from "../attendance";
 import { Gem } from "lucide-react";
 import type { Event } from "../model";
 import { compareByScore, TIER_THRESHOLDS, type ScoreResult } from "../scoring";
+import type { RowSort } from "../rows";
 import { emptyEntry, type Entries } from "../storage";
 import {
   displayDateLabel,
@@ -28,6 +29,7 @@ export function topPickRanks(events: Event[], scores: Record<string, ScoreResult
 export function TopPicks({
   events,
   ranks: providedRanks,
+  sort,
   today,
   scores,
   entries,
@@ -36,6 +38,7 @@ export function TopPicks({
 }: {
   events: Event[];
   ranks?: ReadonlyMap<string, number>;
+  sort?: RowSort;
   today: string;
   scores: Record<string, ScoreResult>;
   entries: Entries;
@@ -43,6 +46,11 @@ export function TopPicks({
   open: (e: Event) => void;
 }) {
   const ranks = providedRanks ?? topPickRanks(events, scores, today);
+  const picks = events.filter((event) => ranks.has(event.id));
+  if (sort?.key === "priority") {
+    const direction = sort.direction === "desc" ? 1 : -1;
+    picks.sort((a, b) => direction * (ranks.get(a.id)! - ranks.get(b.id)!));
+  }
   return (
     <section className="overview">
       <div className="picks">
@@ -52,7 +60,7 @@ export function TopPicks({
           </EmptyState>
         )}
         <div className="pick-grid">
-          {events.filter((e) => ranks.has(e.id)).map((e) => (
+          {picks.map((e) => (
             <article
               className="pick holo"
               key={e.id}

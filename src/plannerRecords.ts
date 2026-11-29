@@ -81,6 +81,7 @@ export function availabilityMatches(events: readonly Event[], blocked: PrivateDa
 
 export function publishedTable(option: VendorOption): Dimensions | undefined {
   if (option.basis !== "published" || option.kind !== "package" ||
+      !/\btable\b/i.test(option.name) ||
       /\b(?:l[ -](?:table|booth|shaped)|pavilion|shell|space)\b/i.test(option.name)) return;
   const match = option.size.trim().match(/^(\d+(?:\.\d+)?)\s*(cm|m)?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(cm|m)$/i);
   if (!match) return;

@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Filters } from "../model";
+import { parseOccurrenceKey } from "../occurrences";
 import { eventPath, parseRoute } from "../route";
 
 type ListContext = {
@@ -12,10 +13,12 @@ type ListContext = {
 };
 
 function currentRoute() {
+  const weekend = new URLSearchParams(location.search).get("weekend");
   return {
     ...parseRoute(window.location.pathname),
     fromEvent: history.state?.fromEvent === true,
-    occurrence: typeof history.state?.occurrence === "string" ? history.state.occurrence : undefined,
+    occurrence: weekend && parseOccurrenceKey(weekend) ? weekend
+      : typeof history.state?.occurrence === "string" ? history.state.occurrence : undefined,
   };
 }
 
@@ -49,9 +52,8 @@ export function useEventRoute() {
     history.pushState({
       fromPlanner: true,
       fromEvent,
-      occurrence,
       listContext: list ?? history.state?.listContext,
-    }, "", eventPath(id));
+    }, "", eventPath(id, occurrence));
     setRoute(currentRoute());
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);

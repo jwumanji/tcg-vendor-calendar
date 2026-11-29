@@ -4,6 +4,19 @@ import { publishedTable, tableFit, tableLayoutKey, type Placement, type PlannerR
 import { formatVendorAmount } from "../vendorPricing";
 import { Modal } from "./Modal";
 
+function PositionInput({ label, value, change }: {
+  label: string;
+  value: number;
+  change: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string>();
+  return <label>{label}<input type="number" step="any" value={draft ?? value}
+    onBlur={() => setDraft(undefined)} onChange={(event) => {
+      setDraft(event.target.value);
+      if (Number.isFinite(event.target.valueAsNumber)) change(event.target.valueAsNumber);
+    }} /></label>;
+}
+
 export function TableFootprint({ eventId, option, planner, update, close }: {
   eventId: string;
   option: VendorOption;
@@ -110,10 +123,12 @@ export function TableFootprint({ eventId, option, planner, update, close }: {
         {fixture && !editing && <div className="availability-actions">
           {table && <button className="button primary" onClick={() => addPlacement(fixtureId)}>Place on table</button>}
           <button className="button" onClick={() => setEditing(true)}>Edit measurement</button>
-          <button className="button" onClick={() => selectFixture("")}>New fixture</button>
+          <button className="button" onClick={() => { selectFixture(""); setError(""); }}>New fixture</button>
         </div>}
         {(!fixture || editing) && <form key={editing ? fixtureId : "new"} onSubmit={saveFixture}>
-          <label>Fixture name<input name="name" placeholder="RGB display case" maxLength={90} required defaultValue={editing ? fixture?.name : ""} /></label>
+          <label>Fixture name<input name="name" placeholder="RGB display case" maxLength={90} required
+            autoFocus
+            defaultValue={editing ? fixture?.name : ""} /></label>
           <div className="filter-range">
             <label>Width (cm)<input name="width" type="number" min="0.01" step="any" required defaultValue={editing ? fixture?.width : ""} /></label>
             <label>Depth (cm)<input name="depth" type="number" min="0.01" step="any" required defaultValue={editing ? fixture?.depth : ""} /></label>
@@ -126,12 +141,8 @@ export function TableFootprint({ eventId, option, planner, update, close }: {
             {boxes.map((box, index) => <option value={box.id} key={box.id}>{index + 1}. {box.name}</option>)}
           </select></label>
           <div className="filter-range" key={selection.id}>
-            <label>From left (cm)<input type="number" step="any" value={selection.x} onChange={(e) => {
-              if (Number.isFinite(e.target.valueAsNumber)) adjust(selection.id, { x: e.target.valueAsNumber });
-            }} /></label>
-            <label>From back (cm)<input type="number" step="any" value={selection.y} onChange={(e) => {
-              if (Number.isFinite(e.target.valueAsNumber)) adjust(selection.id, { y: e.target.valueAsNumber });
-            }} /></label>
+            <PositionInput label="From left (cm)" value={selection.x} change={(x) => adjust(selection.id, { x })} />
+            <PositionInput label="From back (cm)" value={selection.y} change={(y) => adjust(selection.id, { y })} />
           </div>
           <div className="availability-actions">
             <button className="button" aria-pressed={selection.rotated} onClick={() => adjust(selection.id, { rotated: !selection.rotated })}>Rotate 90°</button>

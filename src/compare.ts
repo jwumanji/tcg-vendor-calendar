@@ -1,5 +1,5 @@
 import type { Event, EventDateRange } from "./model";
-import { validDate } from "./data";
+import { parseOccurrenceKey } from "./occurrences";
 import { dateSortRange, occurrenceKey, overlappingDateRange } from "./utils";
 
 export const MAX_COMPARE_PINS = 4;
@@ -14,8 +14,7 @@ export function normalizeComparePins(value: unknown, events: readonly Event[]): 
   for (const pin of value as unknown[]) {
     if (!pin || typeof pin !== "object" || !("id" in pin) || typeof pin.id !== "string" || !available.delete(pin.id)) continue;
     const occurrence = "occurrence" in pin && typeof pin.occurrence === "string" ? pin.occurrence : undefined;
-    const [start, end, extra] = occurrence?.split("/") ?? [];
-    pins.push(validDate(start) && validDate(end) && start <= end && extra === undefined
+    pins.push(occurrence && parseOccurrenceKey(occurrence)
       ? { id: pin.id, occurrence }
       : { id: pin.id });
     if (pins.length === MAX_COMPARE_PINS) break;

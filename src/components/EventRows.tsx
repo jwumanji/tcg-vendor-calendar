@@ -55,7 +55,6 @@ export function EventRows({
   setStage: (id: string, stage: Stage) => void;
   open: (e: Event) => void;
 }) {
-  const ids = Array.from(groups.values()).flatMap((items) => items.map((e) => e.id));
   function header(key: RowKey) {
     const active = sort.key === key;
     const Icon = sort.direction === "asc" ? ArrowUp : ArrowDown;
@@ -66,7 +65,7 @@ export function EventRows({
       </th>
     );
   }
-  function navigate(ev: KeyboardEvent<HTMLTableRowElement>, e: Event) {
+  function navigate(ev: KeyboardEvent<HTMLTableRowElement>) {
     if (
       !(ev.target instanceof HTMLButtonElement) ||
       ev.target.classList.contains("compare-toggle") ||
@@ -75,28 +74,28 @@ export function EventRows({
       ev.ctrlKey
     )
       return;
+    if (!ev.target.closest("tr")?.isSameNode(ev.currentTarget) || ev.target.closest("dialog")) return;
     const name = ev.target.classList.contains("row-name");
+    const going = ev.target.classList.contains("going-button");
+    if (!name && !going) return;
     if (!selection && ev.key.toLowerCase() === "g") {
       ev.preventDefault();
       if (!ev.repeat) ev.currentTarget.querySelector<HTMLButtonElement>(".going-button")?.click();
       return;
     }
-    if (!name && !ev.target.classList.contains("going-button")) return;
-    const index = ids.indexOf(e.id);
+    const buttons = [...(ev.currentTarget.closest("table")?.querySelectorAll<HTMLButtonElement>(
+      name ? ".row-name" : ".row-going > .going-button:enabled",
+    ) ?? [])];
+    const index = buttons.indexOf(ev.target);
     const target = {
       ArrowUp: index - 1,
       ArrowDown: index + 1,
       Home: 0,
-      End: ids.length - 1,
+      End: buttons.length - 1,
     }[ev.key];
     if (target === undefined) return;
     ev.preventDefault();
-    const buttons = ev.currentTarget
-      .closest("table")
-      ?.querySelectorAll<HTMLButtonElement>(
-        name ? ".row-name" : ".going-button",
-      );
-    buttons?.[target]?.focus();
+    buttons[target]?.focus();
   }
   return (
     <div className="rows-wrap">
@@ -152,7 +151,7 @@ export function EventRows({
                   data-selected={selection?.selected.has(e.id)}
                   data-event-status={e.event_status}
                   data-past={past}
-                  onKeyDown={(ev) => navigate(ev, e)}
+                  onKeyDown={navigate}
                   onClick={(ev) => {
                     if (
                       (ev.target as Element).closest("a,button,input,label,summary,.stage-control")
@@ -191,6 +190,7 @@ export function EventRows({
                             </span>
                           )}
                           {entry.note.trim() && <NoteTag compact />}
+                          {selection && marked && <span className="going-marker">Going</span>}
                           {past && <span>Past</span>}
                           <ClashCue event={e} score={scores[e.id]} entries={entries} />
                           <VendorPriceCue event={e} now={now} />
@@ -232,7 +232,6 @@ export function EventRows({
                   </td>}
                   <td role="cell" className="row-going">
                     {!selection && <GoingButton e={e} going={marked} setGoing={setGoing} compact />}
-                    {selection && marked && <span className="going-marker">Going</span>}
                   </td>
                 </tr>
               );

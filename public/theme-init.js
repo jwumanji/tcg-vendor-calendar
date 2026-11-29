@@ -7,7 +7,7 @@
     document.documentElement.dataset.theme = theme;
     if (theme === "light") {
       var m = document.getElementById("theme-color");
-      if (m) m.setAttribute("content", "#f2ead9");
+      if (m) m.setAttribute("content", "#f4f1f9");
     }
   } catch (e) {
     document.documentElement.dataset.theme = "dark";

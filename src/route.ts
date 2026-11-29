@@ -1,7 +1,9 @@
+import { weekendQuery } from "./occurrences";
+
 export type Route = { page: "events" } | { page: "event"; id: string | null };
 
-export function eventPath(id: string) {
-  return import.meta.env.BASE_URL + "event/" + encodeURIComponent(id);
+export function eventPath(id: string, occurrence?: string) {
+  return import.meta.env.BASE_URL + "event/" + encodeURIComponent(id) + (occurrence ? weekendQuery(occurrence) : "");
 }
 
 export function parseRoute(pathname: string): Route {

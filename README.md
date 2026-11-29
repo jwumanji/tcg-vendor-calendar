@@ -99,6 +99,8 @@ scripts/deploy.sh --skip-tests
 
 Calendar sync uses a private Blob store connected to the project and a server-only `CALENDAR_SYNC_TOKEN`. Use **Tools → Calendar sync** to configure a browser. The JSON endpoint is `/api/calendar/sync` (GET and PUT with a Bearer token). The optional subscription endpoint is `/api/calendar/feed.ics` (GET with a Bearer token or the URL-encoded `token` query parameter). For a successful full snapshot, delete previously managed IDs that are absent. The device's saved token and sync status are excluded from backup. Private availability is part of the on-device planner and JSON backup.
 
+Going items link to the specific published weekend. Automatic sync uses conditional writes and stops if the feed is newer than the version this browser last synced. Check the local planner, then use **Sync now** to publish this device’s full snapshot.
+
 | Variable | Default |
 |---|---|
 | `VERCEL_SCOPE` | `justin-9436s-projects` |

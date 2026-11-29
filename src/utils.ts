@@ -180,7 +180,7 @@ export function formatDateRange(start: string, end?: string | null) {
     : `${first} – ${last}`;
 }
 export function occurrenceOn(e: Event, day: string) {
-  const range = e.occurrences?.find((r) => r.start_date <= day && day <= r.end_date);
+  const range = ranges(e).find((r) => r.start_date <= day && day <= r.end_date);
   if (!range) return undefined;
   return occurrenceKey(range);
 }
@@ -526,7 +526,7 @@ export function timelineGroups(
   byStage: boolean,
   today = localDate(),
 ) {
-  const groups = new Map<string, { e: Event; label?: string }[]>();
+  const groups = new Map<string, { e: Event; label?: string; occurrence?: string }[]>();
   for (const event of events) {
     const e = eventInDateWindow(event, filters, today);
     if (!e) continue;
@@ -550,23 +550,15 @@ export function timelineGroups(
           ? [e.estimated_month!]
           : [...new Set(months)];
     for (const key of keys) {
+      const dates = !byStage && e.date_status === "confirmed" && e.occurrences
+        ? rr.filter((_, i) => visible[i].start_date.slice(0, 7) <= key && visible[i].end_date.slice(0, 7) >= key)
+        : [];
       groups.set(key, [
         ...(groups.get(key) || []),
         {
           e,
-          label:
-            !byStage && e.occurrences
-              ? rr
-                  .filter((_, i) => visible[i].start_date.slice(0, 7) <= key && visible[i].end_date.slice(0, 7) >= key)
-                  .map(
-                    (r) =>
-                      prettyDate(r.start_date) +
-                      (r.end_date !== r.start_date
-                        ? " – " + prettyDate(r.end_date)
-                        : ""),
-                  )
-                  .join(" · ")
-              : undefined,
+          ...(dates.length > 0 && { label: dates.map((r) => formatDateRange(r.start_date, r.end_date)).join(" · ") }),
+          ...(dates.length === 1 && { occurrence: occurrenceKey(dates[0]) }),
         },
       ]);
     }

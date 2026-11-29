@@ -53,6 +53,15 @@ describe("attendance by published weekend", () => {
     expect(restored[series.id].weekends).toBeUndefined();
   });
 
+  it("keeps legacy attendance and dates awaiting review when bulk-marking published weekends", () => {
+    const legacy = { ...emptyEntry, going: true };
+    expect(occurrenceChoices(series, legacy, true)).toBeUndefined();
+    const moved = { ...series, occurrences: [second] };
+    const marked = { ...legacy, weekends: [firstKey] };
+    expect(occurrenceChoices(moved, marked, true)).toEqual([firstKey, secondKey]);
+    expect(occurrenceChoices(moved, marked, false)).toEqual([]);
+  });
+
   it("uses selected ranges for My Going, overlap cues, and review after a weekend moves", () => {
     const entries = { [series.id]: { ...emptyEntry, going: true, weekends: [firstKey] } };
     expect(matchingEvent(series, { ...emptyFilters, going: true, from: second.start_date }, entries, 0, today)).toBeNull();
@@ -98,6 +107,7 @@ it("uses the published Area 2 table and reports bounds and overlaps after rotati
   expect(area).toMatchObject({ amount: 1488, currency: "HKD" });
   expect(table).toEqual({ width: 150, depth: 60 });
   expect(publishedTable({ ...area, size: "" })).toBeUndefined();
+  expect(publishedTable({ ...area, name: "Supa-Market · standard", size: "2 × 2 m" })).toBeUndefined();
   expect(publishedTable({ ...area, basis: "quote", size: "150 × 60 cm" })).toBeUndefined();
   const placed = planner.layouts[layoutKey][0];
   const neighbour = { ...placed, id: "second", x: 90 };
@@ -150,6 +160,8 @@ it("recovers the stage and notes of an entry with corrupt weekend data without m
   expect(recovered.dropped).toBe(1);
   expect(recovered.entries[series.id]).toMatchObject({ stage: "Booked", note: "Paid deposit", going: false });
   expect(goingWeekends(series, recovered.entries[series.id])).toEqual([]);
+  const partiallyRecovered = loadEntries({ getItem: () => original.replace('"invalid"', `"invalid","${secondKey}"`) });
+  expect(goingWeekends(series, partiallyRecovered.entries[series.id])).toEqual([second]);
 });
 
 it("ships the Scanner's forced updates alongside the retained curated planning terms", () => {

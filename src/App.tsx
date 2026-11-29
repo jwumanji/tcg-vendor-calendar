@@ -179,7 +179,8 @@ export default function App() {
       if (event.isConnected || document.activeElement !== document.body) return;
       const adjacent = candidates.find((node) => node.isConnected);
       (adjacent?.querySelector<HTMLElement>(".going-button, .row-name, .stretched-button")
-        ?? source?.querySelector<HTMLElement>("h3") ?? workspaceHeading.current)?.focus({ preventScroll: true });
+        ?? (source?.isConnected ? source.querySelector<HTMLElement>("h3") : null)
+        ?? workspaceHeading.current)?.focus({ preventScroll: true });
     });
   }, [updateGoing, suggestions, publishedById]);
   const workspaceHeading = useRef<HTMLHeadingElement>(null);
@@ -231,8 +232,10 @@ export default function App() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
   const availabilityTrigger = useRef<HTMLButtonElement>(null);
+  const availabilitySource = useRef<"calendar" | "tools">("calendar");
   const toolsTrigger = useRef<HTMLButtonElement>(null);
-  const focusAvailabilityTrigger = useCallback(() => availabilityTrigger.current ?? toolsTrigger.current, []);
+  const focusAvailabilityTrigger = useCallback(() =>
+    (availabilitySource.current === "calendar" ? availabilityTrigger.current : null) ?? toolsTrigger.current, []);
   function saveAvailability(id: string, date?: PrivateDate) {
     updatePlanner((current) => {
       const availability = { ...current.availability };
@@ -310,7 +313,8 @@ export default function App() {
     (!event.scanner_archived || Object.hasOwn(priority.overrides, id) ||
       hasLocalPlanning(id, { entries: savedEntries, outreach, milestones, vendorPricing, tripBudget })));
   const selected = onEventPage
-    ? events.find((event) => event.id === route.id) ?? openableEvent(route.id)
+    ? (route.occurrence ? openableEvent(route.id)
+      : events.find((event) => event.id === route.id) ?? openableEvent(route.id))
     : null;
   const sharedSelection = selected && shippedEvents.find((event) => event.id === selected.id);
   useEffect(() => {
@@ -350,7 +354,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     document
       .getElementById("theme-color")
-      ?.setAttribute("content", theme === "light" ? "#f2ead9" : "#0a0914");
+      ?.setAttribute("content", theme === "light" ? "#f4f1f9" : "#0a0914");
     const error = saveValue("tcg-theme", theme);
     if (error) setStorageError(error);
   }, [theme]);
@@ -585,7 +589,7 @@ export default function App() {
     pins: comparePins,
     toggle: (event: Event) => setComparePins((pins) => toggleComparePin(pins, event, today)),
   }), [comparePins, today]);
-  function card(e: Event, occurrence?: string, titleLevel?: 3 | 4) {
+  function card(e: Event, occurrence?: string, titleLevel?: 3 | 4, dateLabel?: string) {
     return (
       <EventCard
         key={e.id + (occurrence || "")}
@@ -598,6 +602,7 @@ export default function App() {
         today={today}
         now={now}
         occurrence={occurrence}
+        dateLabel={dateLabel}
         titleLevel={titleLevel}
         columns={view === "List" ? columns : undefined}
         selection={selection}
@@ -880,6 +885,7 @@ export default function App() {
             <TopPicks
               events={sorted}
               ranks={ranks}
+              sort={sort}
               today={today}
               scores={scores}
               entries={entries}
@@ -913,9 +919,12 @@ export default function App() {
               month={month}
               setMonth={setMonth}
               initialMonth={initialMonth}
-              availability={Object.values(planner.availability)}
+              availability={planner.availability}
               availabilityTrigger={availabilityTrigger}
-              openAvailability={() => setAvailabilityOpen(true)}
+              openAvailability={() => {
+                availabilitySource.current = "calendar";
+                setAvailabilityOpen(true);
+              }}
               today={today}
               now={now}
               open={open}
@@ -934,7 +943,7 @@ export default function App() {
                       <span>{items.length} events</span>
                     </h3>
                     <div className="cards">
-                      {items.map(({ e, label }) => card(e, label))}
+                      {items.map(({ e, label, occurrence }) => card(e, occurrence, undefined, label))}
                     </div>
                   </section>
                 ))}
@@ -1121,6 +1130,7 @@ export default function App() {
             </button>
           </section>
           <button className="button" aria-haspopup="dialog" onClick={() => {
+            availabilitySource.current = "tools";
             setToolsOpen(false);
             setAvailabilityOpen(true);
           }}>My availability</button>

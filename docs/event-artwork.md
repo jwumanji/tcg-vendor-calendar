@@ -61,7 +61,7 @@ Dimensions below describe the shipped WebPs. The four corrected logo decisions a
 | saudi.webp | logo | 768 × 430 | 1.79 |
 | sgcard.webp | logo | 165 × 106 | 1.56 |
 | sgcc.webp | logo | 196 × 184 | 1.07 |
-| showdown26.webp | cover | 768 × 467 | 1.64 |
+| showdown27.webp | cover | 96 × 96 | 1.00 |
 | speedy.webp | logo | 324 × 260 | 1.25 |
 | tcc.webp | logo | 145 × 145 | 1.00 |
 | tcgconarabia.webp | logo | 772 × 316 | 2.44 |

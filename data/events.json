@@ -70,7 +70,7 @@
     "city": "Singapore",
     "country": "Singapore",
     "country_code": "SG",
-    "venue": "Suntec Singapore Convention & Exhibition Centre, Hall 401-406",
+    "venue": "Suntec Singapore Convention & Exhibition Centre,\n\nLevel 4, Hall 401-406\nEntry via Level 1 · Re-entry via Level 3\nClick here for directions",
     "region_group": "SEA/HK",
     "organizer": null,
     "expected_size": null,
@@ -888,21 +888,21 @@
   },
   {
     "id": "poke-showdown-my",
-    "name": "Pokémon TCG Showdown 2027 Malaysia (Pokémon TCG Academia: Intercollege Cup)",
+    "name": "Pokémon TCG Showdown 2027 Malaysia",
     "games": [
       "Pokémon (Standard)"
     ],
     "games_note": "Pokémon (Standard)",
-    "start_date": "2027-01-10",
+    "start_date": "2027-01-09",
     "end_date": "2027-01-10",
     "date_status": "confirmed",
-    "date_note": "10 Jan 2027, 10:00–18:30",
+    "date_note": "9–10 Jan 2027 (venue open 10:00–22:00)",
     "estimated_month": null,
     "city": "Kuala Lumpur",
     "country": "Malaysia",
     "country_code": "MY",
     "region_group": "SEA/HK",
-    "venue": "Hype Kartel, Ombak KLCC Level 1, No. 20 Persiaran KLCC, 50088 Kuala Lumpur",
+    "venue": "Lot 1-01, First Floor, Plaza Ombak KLCC, Persiaran KLCC, Kuala Lumpur City Centre, 50450 Kuala Lumpur",
     "organizer": "The Pokémon Company Asia / Pokémon Malaysia (hosted at Hype Kartel)",
     "event_type": "Official play",
     "expected_size": "108-player capacity",
@@ -917,23 +917,23 @@
     "vendor_booths": "No public vendor program",
     "vendor_application": "Players only: Trainers Website lottery (Academia Roadshow 2026 participants)",
     "vendor_deadline": "Player lottery registration closes 27 Dec 2026, 23:30; deck list due 7 Jan 2027",
-    "vendor_cost": null,
+    "vendor_cost": "Free entry; no vendor tables",
     "booth_detail": "No vendor access.",
     "contact": "asia.pokemon-card.com/my",
     "vendor_score": 27,
     "shortlist_priority": 3,
     "priority_market": true,
     "priority_market_level": "high",
-    "website": "https://asia.pokemon-card.com/my/event-search/13133/",
+    "website": "https://asia.pokemon-card.com/my/archives/8760/",
     "instagram": null,
     "instagram_followers": null,
-    "description": "Official Trainers Website event: Showdown 2027 runs as the Pokémon TCG Academia Intercollege Cup, open to Academia Roadshow 2026 participants, lottery entry.",
+    "description": "Official event page (checked 29 Nov 2026): a two-day free event at Ombak KLCC with a Shop Team Battle (9 Jan), U16 Tournament (10 Jan), Intercollege Cup, New Trainer Journey tutorials, Pokopia and Pokémon Champions trial play, a Pikachu meet-and-greet (10 Jan), a Pokémon pop-up store, a lucky draw and Mezastar. This replaces the earlier one-day row, which came from the Intercollege Cup listing alone. Open conflict: the event page dates the Intercollege Cup 18 Jan (Sun), but its event-search listing (13133) says 10 Jan 2027, 10:00–18:30.",
     "audience": "Malaysian college Pokémon TCG players.",
     "fit": "Small official student event; not a vendor opportunity. Kept for completeness.",
     "source_urls": [
-      "https://asia.pokemon-card.com/my/event-search/13133/"
+      "https://asia.pokemon-card.com/my/archives/8760/"
     ],
-    "logo": "logos/showdown26.webp",
+    "logo": "logos/showdown27.webp",
     "logo_kind": "poster_or_photo",
     "section": "timeline",
     "outreach": {
@@ -1128,13 +1128,14 @@
     "shortlist_priority": 2,
     "priority_market": true,
     "priority_market_level": "top",
-    "website": "https://thesmartlocal.com/read/card-shows-singapore/",
+    "website": "https://www.suntecsingapore.com/visit-events/nexus-collectibles-arca-2027",
     "instagram": "https://www.instagram.com/thenexustradeshow/",
     "instagram_followers": null,
-    "description": "Larger NEXUS tradeshow at Suntec Hall 405, separate from the mall Centrepoint editions in the recurring section. Hours listed as 11:00–20:00 on The Smart Local — confirm with the organizer.",
+    "description": "Larger NEXUS tradeshow at Suntec Hall 405, separate from the mall Centrepoint editions in the recurring section. Suntec's own event listing names it 'Nexus Collectibles Arca 2027': 23–24 Jan, 11:00–20:00 daily, Level 4 Hall 405, free admission (checked 29 Nov 2026).",
     "audience": "Singapore collectors of Pokémon, sports cards and other TCGs.",
     "fit": "Mid-size Singapore show in a convention hall.",
     "source_urls": [
+      "https://www.suntecsingapore.com/visit-events/nexus-collectibles-arca-2027",
       "https://thesmartlocal.com/read/card-shows-singapore/"
     ],
     "logo": "logos/nexus.webp",
@@ -1564,9 +1565,10 @@
     "games": [
       "Vanguard",
       "Weiß Schwarz",
-      "Shadowverse: Evolve"
+      "Shadowverse: Evolve",
+      "Palworld OCG"
     ],
-    "games_note": "Vanguard, Weiß Schwarz, Shadowverse: Evolve",
+    "games_note": "Vanguard, Weiß Schwarz, Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend",
     "start_date": "2027-02-13",
     "end_date": "2027-02-14",
     "date_status": "confirmed",
@@ -1601,7 +1603,7 @@
     "website": "https://en.bushiroad.com/events/bcs2627/",
     "instagram": null,
     "instagram_followers": null,
-    "description": "Singapore BCS stop: Day 1 Vanguard Premium and Shadowverse: Evolve; Day 2 Vanguard Standard, Weiß Schwarz, Shadowverse.",
+    "description": "Palworld OFFICIAL CARD GAME Masters League 26/27 Singapore runs the same weekend at the same Suntec Level 3 Concourse (official Palworld OCG events page, checked 29 Nov 2026; free entry, Bushi Navi registration, side events and merchandise sales at select venues). Singapore BCS stop: Day 1 Vanguard Premium and Shadowverse: Evolve; Day 2 Vanguard Standard, Weiß Schwarz, Shadowverse.",
     "audience": "Bushiroad organized-play players.",
     "fit": "Niche Bushiroad players; vendor route unclear.",
     "source_urls": [
@@ -1909,9 +1911,10 @@
     "name": "Bushiroad Championship Series 26/27 Malaysia",
     "games": [
       "Vanguard",
-      "Shadowverse: Evolve"
+      "Shadowverse: Evolve",
+      "Palworld OCG"
     ],
-    "games_note": "Vanguard, Shadowverse: Evolve",
+    "games_note": "Vanguard, Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend",
     "start_date": "2027-03-06",
     "end_date": "2027-03-07",
     "date_status": "confirmed",
@@ -1946,7 +1949,7 @@
     "website": "https://en.bushiroad.com/events/bcs2627/",
     "instagram": null,
     "instagram_followers": null,
-    "description": "Malaysia BCS stop at Empire City. Weiß Schwarz is not listed on this stop's schedule.",
+    "description": "Palworld OFFICIAL CARD GAME Masters League 26/27 Kuala Lumpur runs the same weekend at the same Hextar World Empire City exhibition hall (official Palworld OCG events page, checked 29 Nov 2026; free entry, Bushi Navi registration, side events and merchandise sales at select venues). Malaysia BCS stop at Empire City. Weiß Schwarz is not listed on this stop's schedule.",
     "audience": "Bushiroad players.",
     "fit": "Niche; same weekend as the Bangkok card show.",
     "source_urls": [
@@ -2170,9 +2173,10 @@
     "name": "Bushiroad Championship Series 26/27 Jakarta",
     "games": [
       "Vanguard",
-      "Shadowverse: Evolve"
+      "Shadowverse: Evolve",
+      "Palworld OCG"
     ],
-    "games_note": "Vanguard, Shadowverse: Evolve",
+    "games_note": "Vanguard, Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend",
     "start_date": "2027-03-20",
     "end_date": "2027-03-21",
     "date_status": "confirmed",
@@ -2207,7 +2211,7 @@
     "website": "https://en.bushiroad.com/events/bcs2627/",
     "instagram": null,
     "instagram_followers": null,
-    "description": "Jakarta BCS stop at Green Sedayu Mall, Cengkareng.",
+    "description": "Palworld OFFICIAL CARD GAME Masters League 26/27 Jakarta runs the same weekend at the same Green Sedayu Mall ground floor (official Palworld OCG events page, checked 29 Nov 2026; free entry, Bushi Navi registration, side events and merchandise sales at select venues). Jakarta BCS stop at Green Sedayu Mall, Cengkareng.",
     "audience": "Bushiroad players.",
     "fit": "Niche; one week before ICS Jakarta.",
     "source_urls": [
@@ -2508,7 +2512,7 @@
     "start_date": "2027-04-03",
     "end_date": "2027-04-04",
     "date_status": "confirmed",
-    "date_note": null,
+    "date_note": "3–4 Apr 2027, 11:00–21:00 daily",
     "estimated_month": null,
     "city": "Singapore",
     "country": "Singapore",
@@ -2528,7 +2532,7 @@
     "first_year": "2025",
     "vendor_booths": "Yes, pick a spot on the floor plan",
     "vendor_application": "cardcon.asia/pricing (sign in, pick a table, pay to confirm); cardcon@myrepublic.net",
-    "vendor_deadline": "General booking opens 30 Nov 2026 at 23:00 Saigon time (1 Dec at 00:00 Singapore time), first come, first served.",
+    "vendor_deadline": "General booking opens 30 Nov 2026 at 23:00 Saigon time (1 Dec at 00:00 Singapore time), first come, first served. Card Con 2 returning-exhibitor priority booking has ended, re-confirmed on cardcon.asia on 29 Nov 2026.",
     "vendor_milestones": [
       {
         "id": "general-booking",
@@ -2541,8 +2545,8 @@
         "notes": "First come, first served. The Card Con 2 returning-exhibitor priority window has closed."
       }
     ],
-    "vendor_cost": "S$350 per 1.8×0.7 m table for 2 days; L-shaped booth S$680; 13A power point +S$150; Card Con 2 exhibitors get S$150 off the first table; all prices include 9% GST; max 10 tables per account",
-    "booth_detail": "Empty 6 × 6 m pavilions are available by enquiry.",
+    "vendor_cost": "S$350 per 1.8×0.7 m table for 2 days; L table (two joined tables, 2.5×1.8 m) S$680; 13A power point +S$150; 6×6 m bare pavilion space by enquiry (price not published); Card Con 2 exhibitors get S$150 off the first table; all prices include 9% GST; max 10 tables per account",
+    "booth_detail": "S$350 standard table, S$680 L-booth, +S$150 for a 13A power point, S$150 off the first table for Card Con 2 exhibitors, GST included, max 10 tables, two chairs and set-up 10:00–11:00 daily. Pavilions (6×6 m) by enquiry. Open booking from 1 Dec 2026 at midnight SGT.",
     "contact": "cardcon@myrepublic.net; cardcon.asia/pricing",
     "vendor_score": 74,
     "shortlist_priority": 1,
@@ -2551,9 +2555,9 @@
     "website": "https://cardcon.asia/",
     "instagram": null,
     "instagram_followers": null,
-    "description": "MyRepublic's third Card Con at Suntec Halls 403-404, with published 2027 table prices including GST, power and a returning-exhibitor discount.",
+    "description": "MyRepublic's third Card Con at Suntec Halls 403-404, with published 2027 table prices including GST, power and a returning-exhibitor discount. Game zones, 128 tournament seats, free WiFi for three devices per table; free public entry with registration in the Space Station app (TheSmartLocal).",
     "audience": "Singapore and regional TCG collectors across Pokémon, One Piece, Lorcana and MTG.",
-    "fit": "Clear 2027 pricing, game zones, and a central venue.",
+    "fit": "Clear 2027 pricing, game zones, and a central venue. Book on 1 Dec 2026.",
     "source_urls": [
       "https://cardcon.asia/"
     ],
@@ -7019,7 +7023,7 @@
     "start_date": "2027-01-02",
     "end_date": "2027-01-03",
     "date_status": "confirmed",
-    "date_note": null,
+    "date_note": "2027 dates: 2–3 Jan, 13–14 Mar, 24–25 Apr, 22–23 May, 19–20 Jun, 24–25 Jul, 21–22 Aug, 18–19 Sep, 23–24 Oct, 27–28 Nov, 25–26 Dec.",
     "estimated_month": null,
     "occurrences": [
       {
@@ -7345,7 +7349,7 @@
     "start_date": "2027-02-12",
     "end_date": "2027-02-14",
     "date_status": "confirmed",
-    "date_note": "2027 dates: 12–14 Feb (Junction 8); 27–28 Feb and 8–9 May (City Square Mall).",
+    "date_note": "2027 dates: 12–14 Feb (Junction 8); 27–28 Feb and 8–9 May (City Square Mall); 20–21 Mar (venue TBC).",
     "estimated_month": null,
     "occurrences": [
       {
@@ -7357,6 +7361,11 @@
         "start_date": "2027-02-27",
         "end_date": "2027-02-28",
         "venue": "City Square Mall"
+      },
+      {
+        "start_date": "2027-03-20",
+        "end_date": "2027-03-21",
+        "venue": "Venue TBC"
       },
       {
         "start_date": "2027-05-08",
@@ -7397,7 +7406,9 @@
     "audience": null,
     "fit": "Weekend community tradeshow; useful extra SG weekend, not a destination show.",
     "source_urls": [
-      "https://cardian.sg/market/calendar"
+      "https://cardian.sg/market/calendar",
+      "https://www.instagram.com/p/DgCiok5khJZ/",
+      "https://ctrlaltplayshow.com/"
     ],
     "logo": "logos/caps.webp",
     "logo_kind": "logo",

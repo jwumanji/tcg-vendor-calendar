@@ -12,6 +12,7 @@ Dimensions below describe the shipped WebPs. The four corrected logo decisions a
 | --- | --- | ---: | ---: |
 | acghk.webp | logo | 724 × 772 | 0.94 |
 | afa.webp | logo | 200 × 69 | 2.90 |
+| afath27.webp | logo | 499 × 203 | 2.46 |
 | amaz.webp | cover | 600 × 338 | 1.78 |
 | awardx.webp | logo | 172 × 74 | 2.32 |
 | bahrain.webp | cover | 100 × 100 | 1.00 |

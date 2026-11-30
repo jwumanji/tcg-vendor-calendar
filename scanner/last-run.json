@@ -1,7 +1,7 @@
 {
-  "scanned_at": "2026-11-29T09:58:15.339Z",
-  "today": "2026-11-29",
-  "through": "2028-05-29",
+  "scanned_at": "2026-11-30T02:32:24.960Z",
+  "today": "2026-11-30",
+  "through": "2028-05-30",
   "sources": [
     {
       "source": "sg-card-show",
@@ -20,11 +20,11 @@
     {
       "source": "afa",
       "fetched": 1,
-      "relevant": 1,
+      "relevant": 0,
       "new": 0,
-      "already_known": 1,
+      "already_known": 0,
       "dropped_as_junk": 0,
-      "outside_window": 0,
+      "outside_window": 1,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -48,11 +48,11 @@
     {
       "source": "bandai",
       "fetched": 10,
-      "relevant": 4,
+      "relevant": 3,
       "new": 0,
-      "already_known": 4,
+      "already_known": 3,
       "dropped_as_junk": 3,
-      "outside_window": 3,
+      "outside_window": 4,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -132,11 +132,11 @@
     {
       "source": "suntec",
       "fetched": 49,
-      "relevant": 3,
+      "relevant": 2,
       "new": 0,
-      "already_known": 3,
+      "already_known": 2,
       "dropped_as_junk": 46,
-      "outside_window": 0,
+      "outside_window": 1,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -158,17 +158,24 @@
       "ambiguous_listings": 0
     }
   ],
-  "new_count": 0,
+  "new_count": 1,
   "notices_applied": 0,
   "notices_unmatched": 0,
   "ambiguous_listings": 0,
   "removed": 0,
-  "new_events": [],
+  "new_events": [
+    {
+      "name": "Anime Festival Asia Thailand 2027 (AFATH27)",
+      "date": "2027-05-29",
+      "city": "Bangkok",
+      "source": "Scanner export"
+    }
+  ],
   "warnings": [],
   "import": {
-    "new_count": 0,
-    "fields_filled": 3,
-    "conflict_count": 121,
+    "new_count": 1,
+    "fields_filled": 0,
+    "conflict_count": 125,
     "conflicts": [
       {
         "event_id": "urban",
@@ -176,14 +183,6 @@
         "field": "vendor_application",
         "curated": "https://docs.google.com/forms/d/e/1FAIpQLSeulGNKHBEi5UgHtx-IBqt6NyjihmQAyrXSBOYCKF953o62Jg/viewform",
         "incoming": "Google Form on urbanops.hk; Cardlover WhatsApp +852 5926 9384, cardloverhk1111@gmail.com",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "poke-showdown-my",
-        "export_id": "poke-showdown-my",
-        "field": "name",
-        "curated": "Pokémon TCG Showdown 2027 Malaysia (Pokémon TCG Academia: Intercollege Cup)",
-        "incoming": "Pokémon TCG Showdown 2027 Malaysia",
         "reason": "curated value kept"
       },
       {
@@ -205,30 +204,6 @@
         "field": "games_note",
         "curated": "Pokémon (Standard)",
         "incoming": "Pokémon TCG (Standard, H/I/J marks), plus Pokémon video game trial play and Mezastar",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "poke-showdown-my",
-        "export_id": "poke-showdown-my",
-        "field": "start_date",
-        "curated": "2027-01-10",
-        "incoming": "2027-01-09",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "poke-showdown-my",
-        "export_id": "poke-showdown-my",
-        "field": "date_note",
-        "curated": "10 Jan 2027, 10:00–18:30",
-        "incoming": "9–10 Jan 2027 (venue open 10:00–22:00)",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "poke-showdown-my",
-        "export_id": "poke-showdown-my",
-        "field": "venue",
-        "curated": "Hype Kartel, Ombak KLCC Level 1, No. 20 Persiaran KLCC, 50088 Kuala Lumpur",
-        "incoming": "Lot 1-01, First Floor, Plaza Ombak KLCC, Persiaran KLCC, Kuala Lumpur City Centre, 50450 Kuala Lumpur",
         "reason": "curated value kept"
       },
       {
@@ -314,22 +289,6 @@
       {
         "event_id": "poke-showdown-my",
         "export_id": "poke-showdown-my",
-        "field": "website",
-        "curated": "https://asia.pokemon-card.com/my/event-search/13133/",
-        "incoming": "https://asia.pokemon-card.com/my/archives/8760/",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "poke-showdown-my",
-        "export_id": "poke-showdown-my",
-        "field": "description",
-        "curated": "Official Trainers Website event: Showdown 2027 runs as the Pokémon TCG Academia Intercollege Cup, open to Academia Roadshow 2026 participants, lottery entry.",
-        "incoming": "Official event page (checked 29 Nov 2026): a two-day free event at Ombak KLCC with a Shop Team Battle (9 Jan), U16 Tournament (10 Jan), Intercollege Cup, New Trainer Journey tutorials, Pokopia and Pokémon Champions trial play, a Pikachu meet-and-greet (10 Jan), a Pokémon pop-up store, a lucky draw and Mezastar. This replaces the earlier one-day row, which came from the Intercollege Cup listing alone. Open conflict: the event page dates the Intercollege Cup 18 Jan (Sun), but its event-search listing (13133) says 10 Jan 2027, 10:00–18:30.",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "poke-showdown-my",
-        "export_id": "poke-showdown-my",
         "field": "audience",
         "curated": "Malaysian college Pokémon TCG players.",
         "incoming": "Malaysian Pokémon TCG players (GYM shop teams, U16, college players) and families.",
@@ -344,31 +303,16 @@
         "reason": "curated value kept"
       },
       {
-        "event_id": "poke-showdown-my",
-        "export_id": "poke-showdown-my",
+        "event_id": "nexus-suntec",
+        "export_id": "nexus-suntec",
         "field": "source_urls",
         "curated": [
-          "https://asia.pokemon-card.com/my/event-search/13133/"
+          "https://www.suntecsingapore.com/visit-events/nexus-collectibles-arca-2027",
+          "https://thesmartlocal.com/read/card-shows-singapore/"
         ],
         "incoming": [
-          "https://asia.pokemon-card.com/my/archives/8760/"
+          "https://thesmartlocal.com/read/card-shows-singapore/"
         ],
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "nexus-suntec",
-        "export_id": "nexus-suntec",
-        "field": "website",
-        "curated": "https://thesmartlocal.com/read/card-shows-singapore/",
-        "incoming": "https://www.suntecsingapore.com/visit-events/nexus-collectibles-arca-2027",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "nexus-suntec",
-        "export_id": "nexus-suntec",
-        "field": "description",
-        "curated": "Larger NEXUS tradeshow at Suntec Hall 405, separate from the mall Centrepoint editions in the recurring section. Hours listed as 11:00–20:00 on The Smart Local — confirm with the organizer.",
-        "incoming": "Larger NEXUS tradeshow at Suntec Hall 405, separate from the mall Centrepoint editions in the recurring section. Suntec's own event listing names it 'Nexus Collectibles Arca 2027': 23–24 Jan, 11:00–20:00 daily, Level 4 Hall 405, free admission (checked 29 Nov 2026).",
         "reason": "curated value kept"
       },
       {
@@ -378,29 +322,14 @@
         "curated": [
           "Vanguard",
           "Weiß Schwarz",
-          "Shadowverse: Evolve"
+          "Shadowverse: Evolve",
+          "Palworld OCG"
         ],
         "incoming": [
           "Vanguard",
           "Weiß Schwarz",
           "Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend"
         ],
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "bcs-sg",
-        "export_id": "bcs-sg",
-        "field": "games_note",
-        "curated": "Vanguard, Weiß Schwarz, Shadowverse: Evolve",
-        "incoming": "Vanguard, Weiß Schwarz, Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "bcs-sg",
-        "export_id": "bcs-sg",
-        "field": "description",
-        "curated": "Singapore BCS stop: Day 1 Vanguard Premium and Shadowverse: Evolve; Day 2 Vanguard Standard, Weiß Schwarz, Shadowverse.",
-        "incoming": "Palworld OFFICIAL CARD GAME Masters League 26/27 Singapore runs the same weekend at the same Suntec Level 3 Concourse (official Palworld OCG events page, checked 29 Nov 2026; free entry, Bushi Navi registration, side events and merchandise sales at select venues). Singapore BCS stop: Day 1 Vanguard Premium and Shadowverse: Evolve; Day 2 Vanguard Standard, Weiß Schwarz, Shadowverse.",
         "reason": "curated value kept"
       },
       {
@@ -425,28 +354,13 @@
         "field": "games",
         "curated": [
           "Vanguard",
-          "Shadowverse: Evolve"
+          "Shadowverse: Evolve",
+          "Palworld OCG"
         ],
         "incoming": [
           "Vanguard",
           "Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend"
         ],
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "bcs-my",
-        "export_id": "bcs-my",
-        "field": "games_note",
-        "curated": "Vanguard, Shadowverse: Evolve",
-        "incoming": "Vanguard, Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "bcs-my",
-        "export_id": "bcs-my",
-        "field": "description",
-        "curated": "Malaysia BCS stop at Empire City. Weiß Schwarz is not listed on this stop's schedule.",
-        "incoming": "Palworld OFFICIAL CARD GAME Masters League 26/27 Kuala Lumpur runs the same weekend at the same Hextar World Empire City exhibition hall (official Palworld OCG events page, checked 29 Nov 2026; free entry, Bushi Navi registration, side events and merchandise sales at select venues). Malaysia BCS stop at Empire City. Weiß Schwarz is not listed on this stop's schedule.",
         "reason": "curated value kept"
       },
       {
@@ -463,28 +377,13 @@
         "field": "games",
         "curated": [
           "Vanguard",
-          "Shadowverse: Evolve"
+          "Shadowverse: Evolve",
+          "Palworld OCG"
         ],
         "incoming": [
           "Vanguard",
           "Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend"
         ],
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "bcs-jkt",
-        "export_id": "bcs-jkt",
-        "field": "games_note",
-        "curated": "Vanguard, Shadowverse: Evolve",
-        "incoming": "Vanguard, Shadowverse: Evolve; Palworld OCG Masters League 26/27 same weekend",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "bcs-jkt",
-        "export_id": "bcs-jkt",
-        "field": "description",
-        "curated": "Jakarta BCS stop at Green Sedayu Mall, Cengkareng.",
-        "incoming": "Palworld OFFICIAL CARD GAME Masters League 26/27 Jakarta runs the same weekend at the same Green Sedayu Mall ground floor (official Palworld OCG events page, checked 29 Nov 2026; free entry, Bushi Navi registration, side events and merchandise sales at select venues). Jakarta BCS stop at Green Sedayu Mall, Cengkareng.",
         "reason": "curated value kept"
       },
       {
@@ -499,40 +398,8 @@
         "event_id": "cardcon3",
         "export_id": "cardcon3",
         "field": "vendor_deadline",
-        "curated": "General booking opens 30 Nov 2026 at 23:00 Saigon time (1 Dec at 00:00 Singapore time), first come, first served.",
+        "curated": "General booking opens 30 Nov 2026 at 23:00 Saigon time (1 Dec at 00:00 Singapore time), first come, first served. Card Con 2 returning-exhibitor priority booking has ended, re-confirmed on cardcon.asia on 29 Nov 2026.",
         "incoming": "Open booking from 1 Dec 2026, 00:00 SGT (30 Nov, 23:00 Asia/Saigon), first come first served; Card Con 2 priority window ran 5 Oct–1 Dec 2026 (re-confirmed on cardcon.asia 29 Nov 2026)",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardcon3",
-        "export_id": "cardcon3",
-        "field": "vendor_cost",
-        "curated": "S$350 per 1.8×0.7 m table for 2 days; L-shaped booth S$680; 13A power point +S$150; Card Con 2 exhibitors get S$150 off the first table; all prices include 9% GST; max 10 tables per account",
-        "incoming": "S$350 per 1.8×0.7 m table for 2 days; L table (two joined tables, 2.5×1.8 m) S$680; 13A power point +S$150; 6×6 m bare pavilion space by enquiry (price not published); Card Con 2 exhibitors get S$150 off the first table; all prices include 9% GST; max 10 tables per account",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardcon3",
-        "export_id": "cardcon3",
-        "field": "booth_detail",
-        "curated": "Empty 6 × 6 m pavilions are available by enquiry.",
-        "incoming": "S$350 standard table, S$680 L-booth, +S$150 for a 13A power point, S$150 off the first table for Card Con 2 exhibitors, GST included, max 10 tables, two chairs and set-up 10:00–11:00 daily. Pavilions (6×6 m) by enquiry. Open booking from 1 Dec 2026 at midnight SGT.",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardcon3",
-        "export_id": "cardcon3",
-        "field": "description",
-        "curated": "MyRepublic's third Card Con at Suntec Halls 403-404, with published 2027 table prices including GST, power and a returning-exhibitor discount.",
-        "incoming": "MyRepublic's third Card Con at Suntec Halls 403-404, with published 2027 table prices including GST, power and a returning-exhibitor discount. Game zones, 128 tournament seats, free WiFi for three devices per table; free public entry with registration in the Space Station app (TheSmartLocal).",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardcon3",
-        "export_id": "cardcon3",
-        "field": "fit",
-        "curated": "Clear 2027 pricing, game zones, and a central venue.",
-        "incoming": "Clear 2027 pricing, game zones, and a central venue. Book on 1 Dec 2026.",
         "reason": "curated value kept"
       },
       {
@@ -541,6 +408,14 @@
         "field": "booth_detail",
         "curated": "General ACG merch booths are open to TCG vendors.",
         "incoming": "Merch booths; rates not published.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "date_note",
+        "curated": "Est. Apr 2027 (2026: 2–5 Apr)",
+        "incoming": "Est. Apr 2027 (2026: 2–5 Apr); a Chinese trade-fair listing (zhandaren.com) shows 1–4 Apr 2027, not yet confirmed by the organizer",
         "reason": "curated value kept"
       },
       {
@@ -798,6 +673,78 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "start_date",
+        "curated": null,
+        "incoming": "2027-11-26",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "end_date",
+        "curated": null,
+        "incoming": "2027-11-28",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "date_status",
+        "curated": "estimated",
+        "incoming": "confirmed",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "date_note",
+        "curated": "Est. late Nov 2027 (2026: 27–29 Nov)",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "estimated_month",
+        "curated": "2027-11",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "venue",
+        "curated": "Suntec Singapore Convention Centre, Hall 401-406, 1 Raffles Boulevard, Singapore 039593 (2026)",
+        "incoming": "Suntec Singapore Convention & Exhibition Centre, 1 Raffles Boulevard, Singapore 039593 (halls not yet published; 2026 used Halls 401–406)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "vendor_application",
+        "curated": "afapartner@sozo.sg",
+        "incoming": "Register exhibitor interest on animefestival.asia (Exhibitors, Sponsors and Partnerships form, open since the 2026 show); afapartner@sozo.sg",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "vendor_score",
+        "curated": 55,
+        "incoming": 58,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "afa-sg",
+        "export_id": "afa-sg",
+        "field": "description",
+        "curated": "Southeast Asia's flagship anime festival. 2027 dates not announced; late November follows 2026.",
+        "incoming": "Southeast Asia's flagship anime festival. Organizer save-the-date (animefestival.asia, checked 30 Nov 2026): AFASG27 on 26–28 Nov 2027 at Suntec Singapore. Exhibitor interest registration is open; rates not published.",
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "sgcard-ye",
         "export_id": "sgcard-ye",
         "field": "expected_size",
@@ -923,6 +870,14 @@
         "field": "fit",
         "curated": "Weekend community tradeshow; useful extra SG weekend, not a destination show.",
         "incoming": "Weekend community tradeshow; useful extra SG weekend, not a destination show (not scored on the Page).",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "r-tradeting",
+        "export_id": "r-tradeting",
+        "field": "date_note",
+        "curated": "2027 dates: 2–3 Jan, 13–14 Mar, 24–25 Apr, 22–23 May, 19–20 Jun, 24–25 Jul, 21–22 Aug, 18–19 Sep, 23–24 Oct, 27–28 Nov, 25–26 Dec.",
+        "incoming": "2027 dates: 2–3 Jan, 13–14 Mar, 24–25 Apr, 22–23 May, 19–20 Jun, 24–25 Jul, 21–22 Aug, 18–19 Sep, 23–24 Oct, 27–28 Nov, 25–26 Dec. start_date/end_date = first 2027 occurrence; all listed in occurrences.",
         "reason": "curated value kept"
       },
       {
@@ -1105,7 +1060,7 @@
         "event_id": "r-caps",
         "export_id": "r-caps",
         "field": "date_note",
-        "curated": "2027 dates: 12–14 Feb (Junction 8); 27–28 Feb and 8–9 May (City Square Mall).",
+        "curated": "2027 dates: 12–14 Feb (Junction 8); 27–28 Feb and 8–9 May (City Square Mall); 20–21 Mar (venue TBC).",
         "incoming": "2027 dates: 12–14 Feb (Junction 8; online booth booking opened 22 Nov 2026); 27–28 Feb and 8–9 May (City Square Mall); 20–21 Mar (venue TBC, ctrlaltplayshow.com, checked 29 Nov 2026). start_date/end_date = first 2027 occurrence; all listed in occurrences.",
         "reason": "curated value kept"
       },
@@ -1123,6 +1078,11 @@
             "start_date": "2027-02-27",
             "end_date": "2027-02-28",
             "venue": "City Square Mall"
+          },
+          {
+            "start_date": "2027-03-20",
+            "end_date": "2027-03-21",
+            "venue": "Venue TBC"
           },
           {
             "start_date": "2027-05-08",
@@ -1156,20 +1116,6 @@
         "field": "fit",
         "curated": "Weekend community tradeshow; useful extra SG weekend, not a destination show.",
         "incoming": "Weekend community tradeshow; useful extra SG weekend, not a destination show (not scored on the Page).",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "r-caps",
-        "export_id": "r-caps",
-        "field": "source_urls",
-        "curated": [
-          "https://cardian.sg/market/calendar"
-        ],
-        "incoming": [
-          "https://cardian.sg/market/calendar",
-          "https://www.instagram.com/p/DgCiok5khJZ/",
-          "https://ctrlaltplayshow.com/"
-        ],
         "reason": "curated value kept"
       },
       {
@@ -1261,7 +1207,7 @@
         "export_id": "watch-card-fest",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1269,7 +1215,7 @@
         "export_id": "watch-collect-trading-card-show",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1277,7 +1223,7 @@
         "export_id": "watch-pokefest",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1285,7 +1231,108 @@
         "export_id": "watch-card-festa-asia",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-tcgbid-bidding-card-show",
+        "export_id": "watch-tcgbid-bidding-card-show",
+        "field": "date_note",
+        "curated": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-firm-tcg-trading-card-day",
+        "export_id": "watch-firm-tcg-trading-card-day",
+        "field": "date_note",
+        "curated": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-penang-tcg-tradeshow",
+        "export_id": "watch-penang-tcg-tradeshow",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates. Latest edition 4–6 Dec 2026 at First Avenue, George Town (organizer site northcollecter.com, vendor sign-up on site; checked 30 Nov 2026). Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-penang-tcg-tradeshow",
+        "export_id": "watch-penang-tcg-tradeshow",
+        "field": "source_urls",
+        "curated": [
+          "https://bawvault.com/card-shows/malaysia/"
+        ],
+        "incoming": [
+          "https://www.northcollecter.com/",
+          "https://bawvault.com/card-shows/malaysia/"
+        ],
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-card-kampung",
+        "export_id": "watch-card-kampung",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-card-fest-asia-singapore",
+        "export_id": "watch-card-fest-asia-singapore",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-artetcg-tradeshow",
+        "export_id": "watch-artetcg-tradeshow",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-sg-collectibles-card-show-sccs",
+        "export_id": "watch-sg-collectibles-card-show-sccs",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-asia-cards-collectibles-expo-acce",
+        "export_id": "watch-asia-cards-collectibles-expo-acce",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-cardex-card-show",
+        "export_id": "watch-cardex-card-show",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-covecon",
+        "export_id": "watch-covecon",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-nan-yang-card-show",
+        "export_id": "watch-nan-yang-card-show",
+        "field": "date_note",
+        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1337,8 +1384,8 @@
         "reason": "curated value kept"
       }
     ],
-    "logos_added": 1,
-    "logos_rejected": 83,
+    "logos_added": 0,
+    "logos_rejected": 84,
     "logo_rejections": [
       {
         "event_id": "mtg-sea-r2",
@@ -1554,6 +1601,12 @@
         "event_id": "mbl-sg",
         "export_id": "mbl-sg",
         "logo": "logos/mbl.webp",
+        "reason": "existing logo file kept"
+      },
+      {
+        "event_id": "afa-th",
+        "export_id": "afa-th",
+        "logo": "logos/afa.webp",
         "reason": "existing logo file kept"
       },
       {
@@ -1837,13 +1890,6 @@
         "export_id": "r-caps",
         "logo": "logos/caps.webp",
         "reason": "existing logo file kept"
-      }
-    ],
-    "manual_updates": [
-      {
-        "event_id": "poke-showdown-my",
-        "logo": "logos/showdown27.webp",
-        "status": "Artwork replaced with Scanner export"
       }
     ]
   }

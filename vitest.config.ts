@@ -13,6 +13,8 @@ export default defineConfig({
       {
         test: {
           name: "planner",
+          // Keep real publisher subprocesses on disk even when the developer uses Blob.
+          env: { TCG_CATALOG_STORE: "local" },
           exclude: [...configDefaults.exclude, utilitySuite],
         },
       },

@@ -99,11 +99,19 @@ The occurrence venue contains only the weekend-specific override. A consumer dis
 
 The fixed source key is `tcg-vendor-calendar`. A complete v1 release uses `version: 1`, `complete: true` and a positive integer revision. Counts cover every edition and occurrence in the snapshot. Edition arrays and their occurrence arrays sort ascending by persistent ID using UTF-16 code-unit order. For the digest, remove the envelope's `digest` member, recursively sort object keys in the same order, and encode compact ECMAScript JSON as UTF-8 without a trailing newline. Compute SHA-256 and render lowercase hexadecimal. The published body uses the same encoding with the digest included.
 
+### Private catalogue state
+
+Local disk is the default store. `TCG_CATALOG_STATE_DIR` selects its private directory outside the project. For private Vercel Blob, select `blob` through `TCG_CATALOG_STORE` and configure `BLOB_READ_WRITE_TOKEN` on the publisher and catalogue server. To publish a fictional release there, use `npm run catalog:publish -- --store blob --file tests/fixtures/dashboard-catalogue.json`. Add `--dry-run` to preview it. Production rollout is a separate approved step.
+
+Both stores activate a complete generation through `current.json`. Its revision and digest identify the public payload. The private ledger retains current and retired identities. A reviewed release also retains the validated `baseDigest` and `matches` in a private resolution record. Preserve the pointer and immutable generations together when backing up catalogue state. The API returns only the validated public payload.
+
+Rotate `TCG_CATALOG_READ_TOKEN` on the catalogue server and the consuming worker together. Use a dedicated credential distinct from `CALENDAR_SYNC_TOKEN`, then verify that the replacement can read and the retired credential receives 401. See the [catalogue guide](../README.md#dashboard-catalogue) for publishing, local serving and concurrency behavior.
+
 ### Reviewing occurrence changes
 
-1. Run the local publisher with `--dry-run`. An exact historical date pair or an unambiguous `original_start_date` can identify a weekend. A new weekend receives a random ID. Date holds and withdrawals retain its history.
+1. Run the publisher with `--dry-run` against the intended store. An exact historical date pair or an unambiguous `original_start_date` can identify a weekend. A new weekend receives a random ID. Date holds and withdrawals retain its history.
 2. When publication reports ambiguity, compare the edition, proposed dates and candidate IDs with the reviewed source schedule. Correct a mistaken date or supply a known original start in the source. If the schedule is accurate and those fields cannot express the decision, prepare a private JSON resolution file.
-3. Set `baseDigest` to the active release's digest from `current.json`. Set `matches` to an array of objects with `editionId`, `startsOn`, `endsOn` and `occurrenceId`. Use the reported persistent ID for a continuing weekend, or JSON null for a reviewed new weekend. Each entry applies to that exact edition and incoming pair. Unmatched historical IDs stay in the ledger.
+3. Set `baseDigest` to the active release’s `digest` from an authenticated GET or the private `current.json`. Set `matches` to an array of objects with `editionId`, `startsOn`, `endsOn` and `occurrenceId`. Use the reported persistent ID for a continuing weekend, or JSON null for a reviewed new weekend. Each entry applies to that exact edition and incoming pair. Unmatched historical IDs stay in the ledger.
 4. Repeat the dry run with `--resolutions <path>`, then publish with the same input and resolution file. Publication rejects a stale base digest. Later releases use the recorded decision. A failed review leaves the active release readable.
 
 ## Seeding outreach

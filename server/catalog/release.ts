@@ -1,17 +1,15 @@
-import { createHash, randomUUID } from "node:crypto";
-import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, open, readFile, readdir, realpath, rename } from "node:fs/promises";
-import { homedir } from "node:os";
-import { basename, dirname, join, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import { validDate } from "../../src/dates.ts";
 import type { Event } from "../../src/model.ts";
 import { byId, reconcileEdition, type EditionHistory, type Occurrence, type ReviewedMatch, type ScheduleRange } from "./identity.ts";
+import { acquirePublicationLock } from "./lock.ts";
+import {
+  canonical, catalogStore, ensureStateDirectory, sha256, stateDirectory, type Artifacts, type CatalogStore,
+  type Pointer, type StoreName,
+} from "./store.ts";
+
+export { canonical, stateDirectory } from "./store.ts";
 
 const sourceKey = "tcg-vendor-calendar";
-const root = fileURLToPath(new URL("../../", import.meta.url));
-const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
-const hashPattern = /^[a-f0-9]{64}$/;
 const date = (value: unknown): value is string => validDate(value) && !value.startsWith("0000");
 const byText = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
@@ -71,14 +69,6 @@ function choice<const T extends string>(value: unknown, allowed: readonly T[], l
 }
 function unique(values: string[], label: string) {
   check(new Set(values).size === values.length, `Duplicate ${label}.`);
-}
-
-/** Compact ECMAScript JSON, recursively ordering member names by UTF-16 code units. */
-export function canonical(value: unknown): string {
-  return JSON.stringify(value, (_key, item) =>
-    item && typeof item === "object" && !Array.isArray(item)
-      ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]))
-      : item);
 }
 
 function editionFields(row: Record<string, unknown>): Omit<Edition, "occurrences"> {
@@ -175,64 +165,14 @@ function parseReviews(value: unknown, baseDigest: string | undefined) {
   });
 }
 
-function missing(err: unknown) {
-  return (err as NodeJS.ErrnoException)?.code === "ENOENT";
-}
-async function physicalPath(path: string): Promise<string> {
-  try { return await realpath(path); }
-  catch (err) {
-    if (!missing(err)) throw err;
-    return join(await physicalPath(dirname(path)), basename(path));
-  }
-}
-export async function stateDirectory() {
-  const fallback = join(homedir(), ".local", "state", "tcg-vendor-calendar", "catalogue");
-  const configured = resolve(required(process.env.TCG_CATALOG_STATE_DIR ?? fallback, "catalogue state directory"));
-  const dir = await physicalPath(configured);
-  // Vite's fs.allow is pinned to the project. Static roots and the Vite client
-  // can also be symlinks to locations outside it.
-  for (const served of [root, join(root, "public"), join(root, "dist"), join(root, "node_modules/vite/dist/client")]) {
-    const path = resolve(served);
-    const physical = await physicalPath(path);
-    check(configured !== path && !configured.startsWith(path + sep) &&
-      dir !== physical && !dir.startsWith(physical + sep), "Catalogue state must be outside served directories.");
-  }
-  return dir;
+async function payload(store: CatalogStore, pointer: Pointer) {
+  return parsePayload(await store.readArtifact(pointer, "catalog.json"), pointer.revision, pointer.digest);
 }
 
-interface Pointer {
-  generation: string;
-  revision: number;
-  digest: string;
-  ledgerDigest: string;
-}
-
-async function readPointer(dir: string): Promise<Pointer | null> {
-  let text: string;
-  try { text = await readFile(join(dir, "current.json"), "utf8"); }
-  catch (err) {
-    if (!missing(err)) throw err;
-    const names = await readdir(dir).catch(err => { if (missing(err)) return []; throw err; });
-    check(!names.some(name => name.startsWith("release-")), "Missing catalogue activation pointer. Restore the private state.");
-    return null;
-  }
-  const parsed: unknown = JSON.parse(text);
-  if (parsed === null) return null; // Durable unpublished marker precedes the very first preparation.
-  const p = object(parsed, "activation pointer");
-  check(typeof p.generation === "string" && /^release-[A-Za-z0-9]{6}$/.test(p.generation) &&
-    typeof p.revision === "number" && Number.isSafeInteger(p.revision) && p.revision > 0 &&
-    typeof p.digest === "string" && hashPattern.test(p.digest) &&
-    typeof p.ledgerDigest === "string" && hashPattern.test(p.ledgerDigest), "Invalid catalogue activation pointer.");
-  return { generation: p.generation, revision: p.revision, digest: p.digest, ledgerDigest: p.ledgerDigest };
-}
-
-async function payload(dir: string, p: Pointer) {
-  return parsePayload(await readFile(join(dir, p.generation, "catalog.json"), "utf8"), p.revision, p.digest);
-}
-export async function readCatalog() {
-  const dir = await stateDirectory();
-  const p = await readPointer(dir);
-  return p && payload(dir, p);
+export async function readCatalog(name?: StoreName) {
+  const store = await catalogStore(name);
+  const active = await store.readPointer();
+  return active && payload(store, active.pointer);
 }
 
 function parseHistory(text: string, release: CatalogRelease): EditionHistory[] {
@@ -281,14 +221,23 @@ function parseHistory(text: string, release: CatalogRelease): EditionHistory[] {
   return history;
 }
 
-async function prepare(source: unknown, review: unknown, dir: string, pointer: Pointer | null) {
+async function prepare(source: unknown, review: unknown, store: CatalogStore, pointer?: Pointer) {
   const rows = parseSource(source);
   let history: EditionHistory[] = [];
   if (pointer) {
-    const release = await payload(dir, pointer);
-    const text = await readFile(join(dir, pointer.generation, "ledger.json"), "utf8");
-    check(sha256(text) === pointer.ledgerDigest, "Invalid identity ledger digest.");
-    history = parseHistory(text, release);
+    try {
+      const release = await payload(store, pointer);
+      const text = await store.readArtifact(pointer, "ledger.json");
+      check(sha256(text) === pointer.ledgerDigest, "Invalid identity ledger digest.");
+      history = parseHistory(text, release);
+      if (pointer.reviewDigest) {
+        const record = await store.readArtifact(pointer, "review.json");
+        check(sha256(record) === pointer.reviewDigest, "Invalid catalogue review digest.");
+      }
+    } catch (err) {
+      if (store.localDirectory) throw err;
+      throw new Error("Cannot validate the active catalogue in private storage.");
+    }
   }
   const reviews = parseReviews(review, pointer?.digest);
   const editionIds = new Set(rows.map(e => e.id));
@@ -303,51 +252,30 @@ async function prepare(source: unknown, review: unknown, dir: string, pointer: P
   const release = buildRelease(editions, (pointer?.revision ?? 0) + 1);
   const ledgerText = canonical({ releaseDigest: release.digest, editions: [...ledger]
     .sort(([a], [b]) => byText(a, b)).map(([editionId, identities]) => ({ editionId, identities })) });
-  return { release, ledgerText };
+  const reviewText = review === undefined ? undefined : canonical({ baseDigest: pointer?.digest, matches: reviews });
+  return { release, ledgerText, reviewText };
 }
 
-async function durableFile(path: string, text: string) {
-  const file = await open(path, "wx", 0o600);
-  try { await file.writeFile(text, "utf8"); await file.sync(); }
-  finally { await file.close(); }
-}
-async function syncDirectory(path: string) {
-  const directory = await open(path, "r");
-  try { await directory.sync(); }
-  finally { await directory.close(); }
-}
-async function activate(dir: string, pointer: Pointer | null) {
-  const temporary = join(dir, ".pointer-" + randomUUID());
-  await durableFile(temporary, canonical(pointer));
-  await rename(temporary, join(dir, "current.json"));
-  await syncDirectory(dir);
-}
-
-export async function publishCatalog(source: unknown, options: { dryRun?: boolean; review?: unknown } = {}) {
-  const dir = await stateDirectory();
-  if (options.dryRun) return (await prepare(source, options.review, dir, await readPointer(dir))).release;
-
-  const firstCreated = await mkdir(dir, { mode: 0o700, recursive: true });
-  // Persist the directory entries too when the configured path has new ancestors.
-  if (firstCreated) {
-    for (let path = dir; path !== dirname(firstCreated); path = dirname(path)) await syncDirectory(dirname(path));
-  }
-  const lock = await open(join(dir, "writer.lock"), "a", 0o600);
-  try {
-    // flock locks the inherited open file description. Closing it (also on process death) releases the lock.
-    const result = spawnSync("flock", ["-n", "-E", "75", "3"], { stdio: ["ignore", "ignore", "pipe", lock.fd] });
-    if (result.error) throw result.error;
-    check(result.status !== 75, "Another catalogue publisher holds the writer lock. Retry publication.");
-    check(result.status === 0, "Could not acquire the catalogue writer lock.");
-    const pointer = await readPointer(dir);
-    const { release, ledgerText } = await prepare(source, options.review, dir, pointer);
-    if (!pointer) await activate(dir, null);
-    const generation = await mkdtemp(join(dir, "release-"));
-    await durableFile(join(generation, "catalog.json"), canonical(release));
-    await durableFile(join(generation, "ledger.json"), ledgerText);
-    await syncDirectory(generation);
-    await syncDirectory(dir);
-    await activate(dir, { generation: basename(generation), revision: release.revision, digest: release.digest, ledgerDigest: sha256(ledgerText) });
+export async function publishCatalog(source: unknown, options: { store?: StoreName; dryRun?: boolean; review?: unknown } = {}) {
+  const store = await catalogStore(options.store);
+  async function publish() {
+    const active = await store.readPointer();
+    const { release, ledgerText, reviewText } = await prepare(source, options.review, store, active?.pointer);
+    if (!options.dryRun) {
+      const files: Artifacts = { "catalog.json": canonical(release), "ledger.json": ledgerText };
+      if (reviewText !== undefined) files["review.json"] = reviewText;
+      await store.commit(active, {
+        revision: release.revision, digest: release.digest, ledgerDigest: sha256(ledgerText),
+        ...(reviewText !== undefined && { reviewDigest: sha256(reviewText) }),
+      }, files);
+    }
     return release;
-  } finally { await lock.close(); }
+  }
+
+  if (options.dryRun) return publish();
+  const dir = store.localDirectory ?? await stateDirectory();
+  await ensureStateDirectory(dir);
+  const releaseLock = acquirePublicationLock(dir);
+  try { return await publish(); }
+  finally { releaseLock(); }
 }

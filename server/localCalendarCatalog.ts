@@ -12,7 +12,7 @@ export function localCatalogResponse(target: string, method: string, incoming: I
     const value = incoming[key];
     if (typeof value === "string") headers.set(key, value);
   }
-  return handleCalendarCatalog({ method, headers });
+  return handleCalendarCatalog({ method, headers }, "local");
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

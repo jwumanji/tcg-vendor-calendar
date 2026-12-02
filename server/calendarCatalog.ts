@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { canonical, readCatalog } from "./catalog/release.ts";
+import type { StoreName } from "./catalog/store.ts";
 
 const headers = {
   "Cache-Control": "private, no-store",
@@ -20,7 +21,7 @@ function authorised(request: Pick<Request, "headers">) {
   return timingSafeEqual(expected, hash(supplied));
 }
 
-export async function handleCalendarCatalog(request: Pick<Request, "method" | "headers">): Promise<Response> {
+export async function handleCalendarCatalog(request: Pick<Request, "method" | "headers">, store?: StoreName): Promise<Response> {
   if (!authorised(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401, headers: { ...headers, "WWW-Authenticate": "Bearer" } });
   }
@@ -28,7 +29,7 @@ export async function handleCalendarCatalog(request: Pick<Request, "method" | "h
     return Response.json({ error: "Method not allowed" }, { status: 405, headers: { ...headers, Allow: "GET" } });
   }
   try {
-    const release = await readCatalog();
+    const release = await readCatalog(store);
     if (release) {
       const ETag = '"' + release.digest + '"';
       const condition = request.headers.get("if-none-match");

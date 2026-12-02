@@ -85,24 +85,44 @@ Events without artwork get a generated cover immediately, including new scanner 
 
 Update the visible “Data last updated” note in `src/App.tsx` when refreshing. Run `npm test` and `npm run build` after changes. The app reads the JSON at build time; redeploy to publish new data. No live scraping occurs.
 
-## Local Dashboard catalogue
+## Dashboard catalogue
 
-The tracker publishes a complete, read-only v1 schedule at `GET /api/calendar/catalog`. It owns edition IDs, weekend IDs, inclusive civil dates, venues, verification and lifecycle status. Dashboard owns brand assignments and draft content. The publisher reads only the shared schedule fields listed in the [data guide](data/DATA_README.md#dashboard-catalogue-v1).
+The tracker publishes a complete, read-only v1 schedule at `GET /api/calendar/catalog`. It owns edition IDs, weekend IDs, inclusive civil dates, venues, verification and lifecycle status. Dashboard owns brand assignments and draft content. The [data guide](data/DATA_README.md#dashboard-catalogue-v1) describes the published fields and occurrence review process.
 
-Run the publisher from the repository root with Node 24 and the local `flock` utility. To try the fictional catalogue, use a separate private directory selected by `TCG_CATALOG_STATE_DIR`, then run
+### Publish and serve on local disk
+
+Use Node 24 from the repository root. Local private disk is the default. Set `TCG_CATALOG_STATE_DIR` to a private directory outside the project to try the fictional catalogue in isolation.
 
 ```sh
-npm run catalog:publish -- --file tests/fixtures/dashboard-catalogue.json --dry-run
-npm run catalog:publish -- --file tests/fixtures/dashboard-catalogue.json
+npm run catalog:publish -- --store local --file tests/fixtures/dashboard-catalogue.json --dry-run
+npm run catalog:publish -- --store local --file tests/fixtures/dashboard-catalogue.json
+npm run catalog:serve
 ```
 
-Omitting `--file` selects `data/events.json`. A dry run validates the input against the current ledger and prints the proposed revision, counts and digest without writing state. The preview digest is provisional when a release needs new IDs. A successful publication advances the revision by one. An empty input array explicitly publishes a complete empty catalogue.
+Omitting `--file` selects `data/events.json`. A dry run reads the selected store’s active ledger and prints the proposed revision, counts and digest without writing. A preview that allocates new identities has a provisional digest. A successful publication advances the revision by one. An empty input array explicitly publishes a complete empty catalogue.
 
-The default state directory is `~/.local/state/tcg-vendor-calendar/catalogue/`. Place configured state outside the project and its served directories. Before the next publication on an existing installation, stop the writer and move the entire previous state directory to the private location so identities and revisions continue. Use a private local filesystem with advisory locking, directory fsync and atomic rename. The writer syncs both immutable generation files before replacing `current.json`. Readers follow that single pointer. An interrupted preparation can leave an unreferenced generation. Retry the command after the writer exits. Keep the entire directory together in backups, including retired identities.
+The default state directory is `~/.local/state/tcg-vendor-calendar/catalogue/`. Use a private local filesystem that supports exclusive file creation, directory fsync and atomic rename. Finish any publication started with the previous publisher before upgrading. On Linux and macOS, Node manages the writer lock. A dead local PID can be recovered immediately. A live local PID retains its lock at any age. An incomplete lock or a lock from a different host can be recovered after 24 hours. Stale takeovers retain a small private lock directory so a delayed contender cannot move a successor’s lock.
 
-After publishing the fictional fixture, run `npm run catalog:serve` with the same private state directory and server read credential. The local server binds to IPv4 loopback on port 4174 and serves only `/api/calendar/catalog`. Use `-- --port 4175` to choose another port. Point the Dashboard worker’s `TCG_TRACKER_ORIGIN` at that loopback origin. A hosted reader would require durable private storage shared with the publisher.
+The writer syncs the immutable payload, ledger and any applied resolution record before replacing `current.json`. An interrupted preparation can leave an unreferenced generation. After the writer exits, retry against the active pointer. Back up the whole state directory, including retired identities. When relocating existing disk state, stop the writer and move the entire directory before the next publication.
 
-The reader accepts a Bearer credential in the Authorization header. Set `TCG_CATALOG_READ_TOKEN` on the server and keep it distinct from `CALENDAR_SYNC_TOKEN`. A valid GET returns the release and a quoted digest ETag. A matching `If-None-Match` returns 304. An unpublished catalogue or unreadable payload returns 503. Credentials that fail authentication receive 401 and authenticated non-GET requests receive 405. All responses are private and carry `Cache-Control: private, no-store`.
+`npm run catalog:serve` reads local disk using the same state directory and read credential. It binds to IPv4 loopback on port 4174 and serves only `/api/calendar/catalog`. Use `-- --port 4175` to select another port. Point the Dashboard worker’s `TCG_TRACKER_ORIGIN` at that loopback origin.
+
+### Publish to private Vercel Blob
+
+For a Blob-backed reader, select `blob` with `TCG_CATALOG_STORE` and supply the private store credential through `BLOB_READ_WRITE_TOKEN` on the server. Configure the publisher for the same private store. The publisher accepts `--store local` or `--store blob` as an override. The Blob publisher uses `TCG_CATALOG_STATE_DIR` for its machine-local lock. The hosted reader only needs Blob storage.
+
+```sh
+npm run catalog:publish -- --store blob --file tests/fixtures/dashboard-catalogue.json --dry-run
+npm run catalog:publish -- --store blob --file tests/fixtures/dashboard-catalogue.json
+```
+
+The publisher stores each generation under a content hash covering the payload, ledger and any applied review. It creates the first pointer exclusively and replaces an existing pointer only if its storage ETag still matches. On a conflict, read the winning release and repeat the dry run before retrying with any required resolutions. Local and Blob stores have independent histories. A fresh store starts at revision one. Moving an established source between stores requires preserving its revisions, occurrence identities and review history. Production rollout is a separate approved step.
+
+### Authenticate reads and rotate access
+
+Set `TCG_CATALOG_READ_TOKEN` on the catalogue server and configure the Dashboard worker to send the same credential in the Authorization header as a Bearer token. Keep it distinct from `CALENDAR_SYNC_TOKEN`. To rotate, replace the read credential on the server and worker together, reload their configuration, and verify that the replacement receives the release and the retired credential receives 401. Rotation preserves the published generation and its ETag.
+
+An authenticated GET returns the release and a quoted digest ETag. A matching `If-None-Match` returns 304. An unpublished catalogue or unreadable payload returns 503. Invalid credentials receive 401 and authenticated non-GET requests receive 405. All catalogue responses carry `Cache-Control: private, no-store` and `Vary: Authorization`.
 
 ## Deploying to planner.grailfoxtcg.com
 

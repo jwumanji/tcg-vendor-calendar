@@ -100,6 +100,8 @@ Omitting `--file` selects `data/events.json`. A dry run validates the input agai
 
 The default state directory is `~/.local/state/tcg-vendor-calendar/catalogue/`. Place configured state outside the project and its served directories. Before the next publication on an existing installation, stop the writer and move the entire previous state directory to the private location so identities and revisions continue. Use a private local filesystem with advisory locking, directory fsync and atomic rename. The writer syncs both immutable generation files before replacing `current.json`. Readers follow that single pointer. An interrupted preparation can leave an unreferenced generation. Retry the command after the writer exits. Keep the entire directory together in backups, including retired identities.
 
+After publishing the fictional fixture, run `npm run catalog:serve` with the same private state directory and server read credential. The local server binds to IPv4 loopback on port 4174 and serves only `/api/calendar/catalog`. Use `-- --port 4175` to choose another port. Point the Dashboard worker’s `TCG_TRACKER_ORIGIN` at that loopback origin. A hosted reader would require durable private storage shared with the publisher.
+
 The reader accepts a Bearer credential in the Authorization header. Set `TCG_CATALOG_READ_TOKEN` on the server and keep it distinct from `CALENDAR_SYNC_TOKEN`. A valid GET returns the release and a quoted digest ETag. A matching `If-None-Match` returns 304. An unpublished catalogue or unreadable payload returns 503. Credentials that fail authentication receive 401 and authenticated non-GET requests receive 405. All responses are private and carry `Cache-Control: private, no-store`.
 
 ## Deploying to planner.grailfoxtcg.com

@@ -9,7 +9,7 @@ const headers = {
   "Referrer-Policy": "no-referrer",
 };
 
-function authorised(request: Request) {
+function authorised(request: Pick<Request, "headers">) {
   const secret = process.env.TCG_CATALOG_READ_TOKEN;
   const supplied = request.headers.get("authorization")?.match(/^Bearer ([^\s,]+)$/i)?.[1];
   if (!secret || !supplied || supplied.length > 1024) return false;
@@ -20,7 +20,7 @@ function authorised(request: Request) {
   return timingSafeEqual(expected, hash(supplied));
 }
 
-export async function handleCalendarCatalog(request: Request): Promise<Response> {
+export async function handleCalendarCatalog(request: Pick<Request, "method" | "headers">): Promise<Response> {
   if (!authorised(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401, headers: { ...headers, "WWW-Authenticate": "Bearer" } });
   }

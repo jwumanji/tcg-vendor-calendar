@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { localCatalogResponse } from "./localCalendarCatalog.ts";
 import catalog from "../api/calendar/catalog.ts";
 import fixture from "../tests/fixtures/dashboard-catalogue.json";
 import { canonical, publishCatalog } from "./catalog/release.ts";
@@ -109,4 +110,18 @@ it("rejects bad counts, wrong source, unexpected fields, digest errors and trunc
   expect((await get()).status).toBe(503);
   await writeFile(pointerPath, "{");
   expect((await get()).status).toBe(503);
+});
+
+it("routes only the local catalogue and forwards authentication and conditional reads", async () => {
+  const release = await publishCatalog(fixture);
+  const headers = { authorization: "Bearer " + credential };
+  const route = "/api/calendar/catalog";
+  expect((await localCatalogResponse("/current.json", "GET", headers)).status).toBe(404);
+  expect((await localCatalogResponse(route, "GET", {})).status).toBe(401);
+  expect((await localCatalogResponse(route, "PUT", headers)).status).toBe(405);
+  const response = await localCatalogResponse(route, "GET", headers);
+  expect(await response.json()).toEqual(release);
+  const cached = await localCatalogResponse(route, "GET", { ...headers, "if-none-match": response.headers.get("etag")! });
+  expect(cached.status).toBe(304);
+  expect(cached.headers.get("vary")).toBe("Authorization");
 });

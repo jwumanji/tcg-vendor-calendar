@@ -16,6 +16,7 @@ beforeEach(async () => {
   vi.stubEnv("TCG_CATALOG_STATE_DIR", dir);
   vi.stubEnv("TCG_CATALOG_READ_TOKEN", credential);
   vi.stubEnv("CALENDAR_SYNC_TOKEN", syncCredential);
+  vi.stubEnv("BLOB_READ_WRITE_TOKEN", randomUUID());
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -31,7 +32,8 @@ function get(options: { method?: string; auth?: string | null; condition?: strin
 
 it("requires a distinct server-side Bearer credential for every read, including conditional reads", async () => {
   const published = await publishCatalog([]);
-  for (const auth of [null, "Bearer " + syncCredential, "Basic " + credential, "Bearer " + randomUUID()]) {
+  for (const auth of [null, "Bearer " + syncCredential, "Bearer " + process.env.BLOB_READ_WRITE_TOKEN,
+    "Basic " + credential, "Bearer " + randomUUID()]) {
     const res = await get({ auth, condition: '"' + published.digest + '"', query: "?token=" + credential });
     expect(res.status).toBe(401);
     expect(res.headers.get("WWW-Authenticate")).toBe("Bearer");
@@ -43,6 +45,12 @@ it("requires a distinct server-side Bearer credential for every read, including 
   expect((await get({ auth: "Bearer " + syncCredential })).status).toBe(401);
   vi.stubEnv("TCG_CATALOG_READ_TOKEN", undefined);
   expect((await get()).status).toBe(401);
+});
+
+it.each(["TCG_CATALOG_READ_TOKEN", "CALENDAR_SYNC_TOKEN"])("denies catalogue reads when %s reuses the Blob credential", async name => {
+  await publishCatalog([]);
+  vi.stubEnv("BLOB_READ_WRITE_TOKEN", process.env[name]);
+  expect((await get({ condition: "*" })).status).toBe(401);
 });
 
 it("rejects every authenticated non-GET, distinguishes unpublished from deliberately empty, and honors ETags", async () => {

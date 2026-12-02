@@ -14,11 +14,10 @@ function authorised(request: Pick<Request, "headers">) {
   const secret = process.env.TCG_CATALOG_READ_TOKEN;
   const supplied = request.headers.get("authorization")?.match(/^Bearer ([^\s,]+)$/i)?.[1];
   if (!secret || !supplied || supplied.length > 1024) return false;
+  const configured = [secret, process.env.CALENDAR_SYNC_TOKEN, process.env.BLOB_READ_WRITE_TOKEN].filter(Boolean);
+  if (new Set(configured).size !== configured.length) return false;
   const hash = (value: string) => createHash("sha256").update(value).digest();
-  const expected = hash(secret);
-  const sync = process.env.CALENDAR_SYNC_TOKEN;
-  if (sync && timingSafeEqual(expected, hash(sync))) return false;
-  return timingSafeEqual(expected, hash(supplied));
+  return timingSafeEqual(hash(secret), hash(supplied));
 }
 
 export async function handleCalendarCatalog(request: Pick<Request, "method" | "headers">, store?: StoreName): Promise<Response> {

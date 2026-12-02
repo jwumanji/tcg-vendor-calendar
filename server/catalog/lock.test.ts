@@ -1,13 +1,13 @@
 import { fork, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { acquirePublicationLock } from "./lock.ts";
-import { publishCatalog } from "./release.ts";
+import { publishCatalog, readCatalog } from "./release.ts";
 
 let dir: string, path: string;
 const longAgo = () => Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -39,17 +39,71 @@ it("takes an exclusive private lock, protects a live PID regardless of age, and 
   await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" });
 });
 
-it("waits out a fresh foreign or incomplete lock and takes over an expired foreign lock by rename", async () => {
+it("requires offline recovery for incomplete or foreign locks at every age", async () => {
   await mkdir(join(dir, ".publisher"));
   await writeFile(path, "");
-  expect(() => acquirePublicationLock(dir)).toThrow(/publication already running/);
-  const owner = { pid: process.pid, host: "fictional-folio-host", nonce: randomUUID(), timestamp: Date.now() };
-  await writeFile(path, JSON.stringify(owner));
-  expect(() => acquirePublicationLock(dir)).toThrow(/publication already running/);
-  await writeFile(path, JSON.stringify({ ...owner, timestamp: longAgo() }));
-  const release = acquirePublicationLock(dir);
-  try { expect(JSON.parse(await readFile(path, "utf8")).nonce).not.toBe(owner.nonce); }
-  finally { release(); }
+  await utimes(path, new Date(longAgo()), new Date(longAgo()));
+  expect(() => acquirePublicationLock(dir)).toThrow(/Offline recovery/);
+  for (const timestamp of [Date.now(), longAgo()]) {
+    const owner = JSON.stringify({ pid: process.pid, host: "fictional-folio-host", nonce: randomUUID(), timestamp });
+    await writeFile(path, owner);
+    expect(() => acquirePublicationLock(dir)).toThrow(/Offline recovery/);
+    expect(await readFile(path, "utf8")).toBe(owner);
+  }
+});
+
+it("lets a paused publisher finish after its recorded host stops matching", async () => {
+  const before = await publishCatalog([]);
+  const source = join(dir, "schedule.json");
+  await writeFile(source, JSON.stringify([{ id: "folio", name: "Folio Fair", date_status: "tba" }]));
+  const hook = `
+    import fs from "node:fs/promises";
+    import { syncBuiltinESMExports } from "node:module";
+    const rename = fs.rename;
+    fs.rename = async (from, to) => {
+      if (to.endsWith("/current.json")) {
+        process.send("prepared");
+        await new Promise(resolve => process.once("message", resolve));
+      }
+      return rename(from, to);
+    };
+    syncBuiltinESMExports();
+  `;
+  const child = fork(resolve("scripts/publish-calendar-catalog.ts"), ["--file", source], {
+    execArgv: ["--import", "data:text/javascript," + encodeURIComponent(hook)], silent: true,
+  });
+  const exited = once(child, "exit");
+  try {
+    expect((await Promise.race([once(child, "message"), exited]))[0]).toBe("prepared");
+    const owner = JSON.parse(await readFile(path, "utf8"));
+    await writeFile(path, JSON.stringify({ ...owner, host: "former-folio-host", timestamp: longAgo() }));
+    await expect(publishCatalog([])).rejects.toThrow(/Offline recovery/);
+    expect(await readCatalog()).toEqual(before);
+    child.send("resume");
+    expect((await exited)[0]).toBe(0);
+    expect(await readCatalog()).toMatchObject({ revision: 2, editions: [{ id: "folio" }] });
+  } finally {
+    child.kill("SIGKILL");
+    await exited;
+  }
+});
+
+it("rejects a symlinked lock directory without creating an external lock", async () => {
+  const other = await mkdtemp(join(tmpdir(), "folio-other-"));
+  try {
+    await symlink(other, join(dir, ".publisher"), "dir");
+    expect(() => acquirePublicationLock(dir)).toThrow(/lock directory/);
+    expect(await readdir(other)).toEqual([]);
+  } finally { await rm(other, { recursive: true, force: true }); }
+});
+
+it("rejects a dangling symlink and a directory at the lock entry", async () => {
+  await mkdir(join(dir, ".publisher"));
+  await symlink(join(dir, "absent"), path);
+  expect(() => acquirePublicationLock(dir)).toThrow(/regular catalogue writer lock/);
+  await rm(path);
+  await mkdir(path);
+  expect(() => acquirePublicationLock(dir)).toThrow(/regular catalogue writer lock/);
 });
 
 it("removes the lock when publication throws and allows the next publication", async () => {
@@ -73,6 +127,29 @@ function childPublisher(hook = "") {
   const execArgv = hook ? ["--import", "data:text/javascript," + encodeURIComponent(hook)] : [];
   return fork("--eval", [program, dir], { execArgv: [...execArgv, "--input-type=module"], silent: true });
 }
+
+it("bounds retries when the lock directory keeps disappearing during acquisition", async () => {
+  const hook = `
+    import fs from "node:fs";
+    import { syncBuiltinESMExports } from "node:module";
+    const open = fs.openSync;
+    let misses = 0;
+    fs.openSync = (file, ...args) => {
+      if (file !== ${JSON.stringify(path)}) return open(file, ...args);
+      if (++misses > 50) throw new Error("Exceeded the retry budget");
+      throw Object.assign(new Error("Directory moved"), { code: "ENOENT" });
+    };
+    syncBuiltinESMExports();
+  `;
+  const child = childPublisher(hook);
+  const exited = once(child, "exit");
+  try {
+    expect((await Promise.race([once(child, "message"), exited]))[0]).toMatch(/lock changed repeatedly/);
+  } finally {
+    child.kill("SIGKILL");
+    await exited;
+  }
+});
 
 it("leaves a live successor in place when two contenders both observed the same dead PID", async () => {
   const dead = spawnSync(process.execPath, ["-e", ""], { stdio: "ignore" });

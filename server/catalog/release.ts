@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, open, readFile, readdir, realpath, rename } from "node:fs/promises";
+import { homedir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validDate } from "../../src/dates.ts";
@@ -51,13 +52,17 @@ function list(value: unknown, label: string): unknown[] {
   check(Array.isArray(value), `Expected array at ${label}.`);
   return value;
 }
+// With the Unicode flag a valid surrogate pair is one astral code point.
+function wireText(value: unknown): value is string {
+  return typeof value === "string" && !/[\u0000\uD800-\uDFFF]/u.test(value);
+}
 function required(value: unknown, label: string) {
-  check(typeof value === "string" && value.trim(), `Expected nonblank ${label}.`);
+  check(wireText(value) && value.trim(), `Expected nonblank ${label}.`);
   return value;
 }
 function nullable(value: unknown, label: string) {
   if (value == null) return null;
-  check(typeof value === "string", `Invalid ${label}.`);
+  check(wireText(value), `Invalid ${label}.`);
   return value.trim() || null;
 }
 function choice<const T extends string>(value: unknown, allowed: readonly T[], label: string): T {
@@ -180,14 +185,17 @@ async function physicalPath(path: string): Promise<string> {
     return join(await physicalPath(dirname(path)), basename(path));
   }
 }
-async function stateDirectory() {
-  const configured = resolve(required(process.env.TCG_CATALOG_STATE_DIR ?? join(root, ".catalog-state"), "catalogue state directory"));
+export async function stateDirectory() {
+  const fallback = join(homedir(), ".local", "state", "tcg-vendor-calendar", "catalogue");
+  const configured = resolve(required(process.env.TCG_CATALOG_STATE_DIR ?? fallback, "catalogue state directory"));
   const dir = await physicalPath(configured);
-  for (const staticDir of ["public", "dist"]) {
-    const path = join(root, staticDir);
+  // Vite's fs.allow is pinned to the project. Static roots and the Vite client
+  // can also be symlinks to locations outside it.
+  for (const served of [root, join(root, "public"), join(root, "dist"), join(root, "node_modules/vite/dist/client")]) {
+    const path = resolve(served);
     const physical = await physicalPath(path);
     check(configured !== path && !configured.startsWith(path + sep) &&
-      dir !== physical && !dir.startsWith(physical + sep), "Catalogue state must be outside static assets.");
+      dir !== physical && !dir.startsWith(physical + sep), "Catalogue state must be outside served directories.");
   }
   return dir;
 }

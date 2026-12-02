@@ -1,0 +1,4 @@
+{
+  "valid": "Folio \ud83e\udeb6",
+  "invalid": ["Folio\u0000", "Folio\ud800", "Folio\udfff"]
+}

@@ -1,13 +1,15 @@
+import { isFileLoadingAllowed, resolveConfig } from "vite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fork, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { closeSync, openSync, readFileSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import textCases from "../../tests/fixtures/catalogue-text.json";
 import fixture from "../../tests/fixtures/dashboard-catalogue.json";
-import { canonical, publishCatalog, readCatalog } from "./release.ts";
+import { canonical, publishCatalog, readCatalog, stateDirectory } from "./release.ts";
 
 let temp: string, dir: string;
 const script = resolve("scripts/publish-calendar-catalog.ts");
@@ -136,11 +138,34 @@ it("runs the Node CLI and previews without creating or advancing private state",
   expect(await readCatalog()).toEqual(before);
 });
 
-it("rejects a state path inside static assets, including through a symlink", async () => {
+it("defaults to private per-user state outside the project", async () => {
+  vi.stubEnv("TCG_CATALOG_STATE_DIR", undefined);
+  const state = await stateDirectory();
+  expect(state).toBe(join(homedir(), ".local/state/tcg-vendor-calendar/catalogue"));
+  const config = await resolveConfig({ envFile: false }, "serve");
+  expect(isFileLoadingAllowed(config, join(state, "current.json"))).toBe(false);
+  expect(isFileLoadingAllowed(config, resolve(".catalog-state/current.json"))).toBe(false);
+});
+
+it("rejects served paths and aliases into the project before creating state", async () => {
   const alias = join(temp, "gallery");
-  await symlink(resolve("public"), alias);
-  vi.stubEnv("TCG_CATALOG_STATE_DIR", join(alias, "private"));
-  await expect(publishCatalog([])).rejects.toThrow(/outside static assets/);
+  await symlink(resolve("."), alias);
+  for (const path of [resolve("."), resolve(".catalog-state"), join(alias, "private"), join(alias, "public/private")]) {
+    vi.stubEnv("TCG_CATALOG_STATE_DIR", path);
+    await expect(publishCatalog([])).rejects.toThrow(/outside served directories/);
+  }
+});
+
+it("preserves the active release when a wire string cannot be stored as jsonb", async () => {
+  const before = await publishCatalog([{ ...one, name: textCases.valid }]);
+  for (const bad of textCases.invalid) {
+    for (const field of ["id", "name", "city", "venue", "country", "country_code"]) {
+      await expect(publishCatalog([{ ...one, [field]: bad }])).rejects.toThrow();
+    }
+    const occurrence = { start_date: one.start_date, end_date: one.end_date, venue: bad };
+    await expect(publishCatalog([{ ...one, occurrences: [occurrence] }])).rejects.toThrow();
+    expect(await readCatalog()).toEqual(before);
+  }
 });
 
 it.each(["first preparation", "replacement preparation", "after activation"])("recovers when the writer dies during %s", async phase => {

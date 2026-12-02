@@ -8,6 +8,13 @@ import { generateEventImageVariants } from "./scripts/event-image-variants";
 const base = `/${(process.env.VITE_BASE ?? "/").replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
 
 export default defineConfig({
+  server: {
+    fs: {
+      allow: [fileURLToPath(new URL("./", import.meta.url))],
+      // Retain Vite's defaults and protect private state left by older publishers.
+      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.catalog-state/**"],
+    },
+  },
   plugins: [
     react(),
     {

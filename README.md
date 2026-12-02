@@ -85,6 +85,23 @@ Events without artwork get a generated cover immediately, including new scanner 
 
 Update the visible “Data last updated” note in `src/App.tsx` when refreshing. Run `npm test` and `npm run build` after changes. The app reads the JSON at build time; redeploy to publish new data. No live scraping occurs.
 
+## Local Dashboard catalogue
+
+The tracker publishes a complete, read-only v1 schedule at `GET /api/calendar/catalog`. It owns edition IDs, weekend IDs, inclusive civil dates, venues, verification and lifecycle status. Dashboard owns brand assignments and draft content. The publisher reads only the shared schedule fields listed in the [data guide](data/DATA_README.md#dashboard-catalogue-v1).
+
+Run the publisher from the repository root with Node 24 and the local `flock` utility. To try the fictional catalogue, use a separate private directory selected by `TCG_CATALOG_STATE_DIR`, then run
+
+```sh
+npm run catalog:publish -- --file tests/fixtures/dashboard-catalogue.json --dry-run
+npm run catalog:publish -- --file tests/fixtures/dashboard-catalogue.json
+```
+
+Omitting `--file` selects `data/events.json`. A dry run validates the input against the current ledger and prints the proposed revision, counts and digest without writing state. The preview digest is provisional when a release needs new IDs. A successful publication advances the revision by one. An empty input array explicitly publishes a complete empty catalogue.
+
+The default state directory is `.catalog-state/`. Use a private local filesystem with advisory locking, directory fsync and atomic rename. The writer syncs both immutable generation files before replacing `current.json`. Readers follow that single pointer. An interrupted preparation can leave an unreferenced generation. Retry the command after the writer exits. Keep the entire directory together in backups, including retired identities.
+
+The reader accepts a Bearer credential in the Authorization header. Set `TCG_CATALOG_READ_TOKEN` on the server and keep it distinct from `CALENDAR_SYNC_TOKEN`. A valid GET returns the release and a quoted digest ETag. A matching `If-None-Match` returns 304. An unpublished catalogue or unreadable payload returns 503. Credentials that fail authentication receive 401 and authenticated non-GET requests receive 405. All responses are private and carry `Cache-Control: private, no-store`.
+
 ## Deploying to planner.grailfoxtcg.com
 
 The planner is served at the root of https://planner.grailfoxtcg.com from its own Vercel project, `vendor-planner` (scope `justin-9436s-projects`). The main grailfoxtcg.com store is on Shopify and is not touched. The planner is unlisted: a noindex meta tag plus an `X-Robots-Tag: noindex, nofollow, noarchive` header (from root `vercel.json`) discourage indexing. Anyone with the link can reach it; this is not access control.

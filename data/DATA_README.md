@@ -83,6 +83,29 @@ Unknown values are `null`; nothing is invented.
 
 Thumbnails can be shared, so one file may serve several events (for example CAPS and NEXUS).
 
+## Dashboard catalogue v1
+
+Publication reads the full shared schedule before UI filters or device edits. The tracker owns the schedule and resolves occurrence identity. Dashboard owns subscriptions, brand assignments and marketing drafts.
+
+| Wire object | Exact members |
+| --- | --- |
+| Release | `version`, `sourceKey`, `revision`, `complete`, `editionCount`, `occurrenceCount`, `digest`, `editions` |
+| Edition | `id`, `title`, `dateStatus`, `estimatedMonth`, `eventStatus`, `archived`, `verification`, `venue`, `city`, `country`, `countryCode`, `occurrences` |
+| Occurrence | `id`, `startsOn`, `endsOn`, `venue` |
+
+Edition IDs retain the planner's exact `id`. The title comes from `name`. Nullable text and status fields use JSON null for unknowns. An absent archive flag means false. A nonempty `occurrences` array supplies all weekends. Otherwise a confirmed top-level pair supplies one weekend. Every supplied pair, including a superseded top-level pair, must contain two valid, ordered dates. Both bounds are inclusive venue-local civil dates. Estimates and TBA editions have zero occurrences. Cancelled, postponed and archived editions retain any confirmed schedule.
+
+The occurrence venue contains only the weekend-specific override. A consumer displays the first nonblank occurrence or edition venue, followed by known city and country with repeated components removed. For example, Lantern Deck Fair's January 31–February 2 weekend selects Glass Hall. Its other weekend inherits North Gallery. Missing overrides stay null on the wire.
+
+The fixed source key is `tcg-vendor-calendar`. A complete v1 release uses `version: 1`, `complete: true` and a positive integer revision. Counts cover every edition and occurrence in the snapshot. Edition arrays and their occurrence arrays sort ascending by persistent ID using UTF-16 code-unit order. For the digest, remove the envelope's `digest` member, recursively sort object keys in the same order, and encode compact ECMAScript JSON as UTF-8 without a trailing newline. Compute SHA-256 and render lowercase hexadecimal. The published body uses the same encoding with the digest included.
+
+### Reviewing occurrence changes
+
+1. Run the local publisher with `--dry-run`. An exact historical date pair or an unambiguous `original_start_date` can identify a weekend. A new weekend receives a random ID. Date holds and withdrawals retain its history.
+2. When publication reports ambiguity, compare the edition, proposed dates and candidate IDs with the reviewed source schedule. Correct a mistaken date or supply a known original start in the source. If the schedule is accurate and those fields cannot express the decision, prepare a private JSON resolution file.
+3. Set `baseDigest` to the active release's digest from `current.json`. Set `matches` to an array of objects with `editionId`, `startsOn`, `endsOn` and `occurrenceId`. Use the reported persistent ID for a continuing weekend, or JSON null for a reviewed new weekend. Each entry applies to that exact edition and incoming pair. Unmatched historical IDs stay in the ledger.
+4. Repeat the dry run with `--resolutions <path>`, then publish with the same input and resolution file. Publication rejects a stale base digest. Later releases use the recorded decision. A failed review leaves the active release readable.
+
 ## Seeding outreach
 
 `outreach-contacts.json` snapshots the 48 researched events from

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "lantern-deck", "name": "Lantern Deck Fair", "date_status": "confirmed",
+    "start_date": "2032-01-17", "end_date": "2032-01-18",
+    "venue": "North Gallery", "city": "Wickmere", "country": "Lumen Isles", "country_code": "XZ",
+    "verification": "verified",
+    "occurrences": [
+      { "start_date": "2032-01-17", "end_date": "2032-01-18", "venue": "   " },
+      { "start_date": "2032-01-31", "end_date": "2032-02-02", "venue": "Glass Hall", "contact": "CANARY hall contact" }
+    ],
+    "visible_ranges": [{ "start_date": "2032-01-17", "end_date": "2032-01-18" }],
+    "outreach": { "notes": "CANARY pending reply" },
+    "trip_budget": { "custom": [{ "label": "CANARY ferry", "amount": 7 }] },
+    "scanner_export_id": "CANARY alias"
+  },
+  {
+    "id": "cinder-quay", "name": "Cinder Quay Card Meet", "date_status": "confirmed",
+    "start_date": "2032-03-06", "end_date": "2032-03-06", "venue": "Copper Loft",
+    "contact": "CANARY desk", "verification": "unverified"
+  },
+  {
+    "id": "quill-arcade", "name": "Quill Arcade Exchange", "date_status": "confirmed",
+    "event_status": "cancelled", "start_date": "2032-04-10", "end_date": "2032-04-11", "venue": null
+  },
+  {
+    "id": "birch-sleeve", "name": "Birch Sleeve Assembly", "date_status": "estimated",
+    "event_status": "postponed", "estimated_month": "2032-08", "start_date": null, "end_date": null
+  },
+  { "id": "inkwell", "name": "Inkwell Card Market", "date_status": "estimated", "estimated_month": "2032-09" },
+  { "id": "reed-court", "name": "Reed Court Swap", "date_status": "tba", "city": null, "country": null },
+  {
+    "id": "amber-steps", "name": "Amber Steps Weekend", "date_status": "confirmed",
+    "scanner_archived": true, "verification": "scanner", "start_date": "2031-10-25", "end_date": "2031-10-26"
+  }
+]

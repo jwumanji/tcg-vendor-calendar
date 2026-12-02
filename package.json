@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
+    "catalog:publish": "node scripts/publish-calendar-catalog.ts",
     "scan": "node scanner/run.ts",
     "scan:dry": "node scanner/run.ts --dry-run"
   },

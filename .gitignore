@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/.catalog-state/
 /public/logos/*-thumb.webp
 /public/logos/*-480.webp
 *.local

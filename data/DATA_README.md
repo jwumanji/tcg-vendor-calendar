@@ -101,7 +101,7 @@ The fixed source key is `tcg-vendor-calendar`. A complete v1 release uses `versi
 
 ### Private catalogue state
 
-Local disk is the default store. `TCG_CATALOG_STATE_DIR` selects its private directory outside the project. For private Vercel Blob, select `blob` through `TCG_CATALOG_STORE` and configure `BLOB_READ_WRITE_TOKEN` on the publisher and catalogue server. To publish a fictional release there, use `npm run catalog:publish -- --store blob --file tests/fixtures/dashboard-catalogue.json`. Add `--dry-run` to preview it. Production rollout is a separate approved step.
+Local disk is the default store. `TCG_CATALOG_STATE_DIR` selects its private directory outside the project. For private Vercel Blob, select `blob` through `TCG_CATALOG_STORE` and configure `TCG_CATALOG_BLOB_TOKEN` for a dedicated private catalogue store on the publisher and catalogue server. To publish a fictional release there, use `npm run catalog:publish -- --store blob --file tests/fixtures/dashboard-catalogue.json`. Add `--dry-run` to preview it. Production rollout is a separate approved step.
 
 Both stores activate a complete generation through `current.json`. Its revision and digest identify the public payload. The private ledger retains current and retired identities. A reviewed release also retains the validated `baseDigest` and `matches` in a private resolution record. Preserve the pointer and immutable generations together when backing up catalogue state. The API returns only the validated public payload.
 

@@ -101,7 +101,9 @@ npm run catalog:serve
 
 Omitting `--file` selects `data/events.json`. A dry run reads the selected store’s active ledger and prints the proposed revision, counts and digest without writing. A preview that allocates new identities has a provisional digest. A successful publication advances the revision by one. An empty input array explicitly publishes a complete empty catalogue.
 
-The default state directory is `~/.local/state/tcg-vendor-calendar/catalogue/`. Use a private local filesystem that supports exclusive file creation, directory fsync and atomic rename. Finish any publication started with the previous publisher before upgrading. On Linux and macOS, Node manages the writer lock. The publisher reclaims a lock only when its recorded host matches and the OS confirms the PID has exited. For an incomplete lock or an unrecognized host, stop all publishers and confirm that the original writer cannot resume before moving the lock directory aside. Stale takeovers retain a small private lock directory so a delayed contender cannot move a successor’s lock.
+The default state directory is `~/.local/state/tcg-vendor-calendar/catalogue/`. Use machine-local storage that supports hard links, directory fsync and atomic rename. The publishing account must own both the state directory and its `.publisher` subdirectory. Group and other users must have no write access. The publisher syncs a complete owner record before linking it exclusively at `.publisher/writer.lock`. A busy message identifies the owner's PID.
+
+Finish existing publications before upgrading. On Linux the publisher compares the host, boot ID, PID namespace and process start time before reclaiming a stale lock. On macOS it uses the boot session and process start time. If the owner record is incomplete, from an unrecognized namespace, or predates these checks, stop all publishers and confirm that the original writer cannot resume before moving `.publisher` aside. Stale takeovers retain a small private directory to protect successor locks. During first Blob activation, ordinary termination signals wait for the seal and pointer writes to finish before the process releases its lock and exits.
 
 The writer syncs the immutable payload, ledger and any applied resolution record before replacing `current.json`. An interrupted preparation can leave an unreferenced generation. After the writer exits, retry against the active pointer. Back up the whole state directory, including retired identities. When relocating existing disk state, stop the writer and move the entire directory before the next publication.
 
@@ -109,7 +111,7 @@ The writer syncs the immutable payload, ledger and any applied resolution record
 
 ### Publish to private Vercel Blob
 
-For a Blob-backed reader, select `blob` with `TCG_CATALOG_STORE` and supply the private store credential through `BLOB_READ_WRITE_TOKEN` on the server. Configure the publisher for the same private store. The publisher accepts `--store local` or `--store blob` as an override. The Blob publisher uses `TCG_CATALOG_STATE_DIR` for its machine-local lock. The hosted reader only needs Blob storage.
+The catalogue publisher and reader use a dedicated private Blob store through `TCG_CATALOG_BLOB_TOKEN`. Keep the sync snapshot in its own store with `BLOB_READ_WRITE_TOKEN` and scope each store credential to the processes that need it. The hosted reader requires Blob selection through `TCG_CATALOG_STORE`. The publisher accepts `--store local` or `--store blob` as an override and uses `TCG_CATALOG_STATE_DIR` for its machine-local lock.
 
 ```sh
 npm run catalog:publish -- --store blob --file tests/fixtures/dashboard-catalogue.json --dry-run
@@ -118,11 +120,21 @@ npm run catalog:publish -- --store blob --file tests/fixtures/dashboard-catalogu
 
 The publisher stores each generation under a content hash covering the payload, ledger and any applied review. A private initialization record allows retries during the first upload. The publisher seals that record with a conditional write immediately before creating the first pointer exclusively. Each subsequent publication requires the active pointer’s storage ETag. If an acknowledgement is lost, the publisher checks the exact candidate pointer at origin.
 
-If the pointer is missing after initialization was sealed, or an older store has generations and no pointer, publication stops. Stop all publishers and restore the last known active pointer and its matching generation from backup. If the first activation was interrupted, verify the source’s publication history before recovering it offline. On a conflict, read the winning release and repeat the dry run before retrying with any required resolutions. Local and Blob stores have independent histories. A fresh store starts at revision one. Moving an established source between stores requires preserving its revisions, occurrence identities and review history. Production rollout is a separate approved step.
+If first activation loses its pointer write, the publisher checks the outcome and retries once. If it still fails, stop all publishers and confirm that this source has never advanced past revision one. With the same catalogue store credential, run:
+
+```sh
+npm run catalog:publish -- --store blob --recover-first-activation
+```
+
+The command reads `calendar-catalog/v1/initialization.json`, validates the named generation's allowlisted payload, ledger and content hash, and checks the generation history for later revisions. It creates `calendar-catalog/v1/current.json` exclusively and prints the activated revision and digest. Keep the initialization record and generations intact. For a missing seal, damaged history or a later revision, restore the last known active pointer and its matching generation from backup.
+
+For the optional SDK contract test, provide a **disposable private scratch store** through `TCG_CATALOG_SCRATCH_BLOB_TOKEN` and explicitly enable `TCG_CATALOG_BLOB_INTEGRATION` for that run. Run `npm test -- server/catalog/blobStore.integration.test.ts` before rollout in an environment authorized to reach it. The test creates a uniquely named fixture, checks immediate reads, exclusive creation and conditional replacement, then removes its object.
+
+On a conflict, read the winning release and repeat the dry run before retrying with any required resolutions. Local and Blob stores have independent histories. A fresh store starts at revision one. Moving an established source between stores requires preserving its revisions, occurrence identities and review history. Production rollout is a separate approved step.
 
 ### Authenticate reads and rotate access
 
-Set `TCG_CATALOG_READ_TOKEN` on the catalogue server and configure the Dashboard worker to send the same credential in the Authorization header as a Bearer token. Use three independent credentials for `TCG_CATALOG_READ_TOKEN`, `CALENDAR_SYNC_TOKEN`, and `BLOB_READ_WRITE_TOKEN`. Supply only the catalogue read credential to the Dashboard worker. To rotate, replace the read credential on the server and worker together, reload their configuration, and verify that the replacement receives the release and the retired credential receives 401. Rotation preserves the published generation and its ETag.
+Set `TCG_CATALOG_READ_TOKEN` on the catalogue server and configure the Dashboard worker to send the same credential in the Authorization header as a Bearer token. Use independent credentials for `TCG_CATALOG_READ_TOKEN`, `TCG_CATALOG_BLOB_TOKEN`, `CALENDAR_SYNC_TOKEN`, and `BLOB_READ_WRITE_TOKEN`. Supply only the catalogue read credential to the Dashboard worker. To rotate, replace the read credential on the server and worker together, reload their configuration, and verify that the replacement receives the release and the retired credential receives 401. Rotation preserves the published generation and its ETag.
 
 An authenticated GET returns the release and a quoted digest ETag. A matching `If-None-Match` returns 304. An unpublished catalogue or unreadable payload returns 503. Invalid credentials receive 401 and authenticated non-GET requests receive 405. All catalogue responses carry `Cache-Control: private, no-store` and `Vary: Authorization`.
 

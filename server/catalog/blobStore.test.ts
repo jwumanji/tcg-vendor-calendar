@@ -8,8 +8,8 @@ import { BlobPreconditionFailedError, get, list, put } from "@vercel/blob";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import catalog from "../../api/calendar/catalog.ts";
 import { localCatalogResponse } from "../localCalendarCatalog.ts";
-import { canonical, publishCatalog, readCatalog } from "./release.ts";
-import { sha256 } from "./store.ts";
+import { canonical, publishCatalog, readCatalog, recoverFirstActivation } from "./release.ts";
+import { sha256 } from "./generation.ts";
 
 vi.mock("@vercel/blob", async (load) => ({
   ...await load<typeof import("@vercel/blob")>(), get: vi.fn(), list: vi.fn(), put: vi.fn(),
@@ -32,7 +32,8 @@ beforeEach(async () => {
   providerCredential = randomUUID();
   vi.stubEnv("TCG_CATALOG_STATE_DIR", join(temp, "first-writer"));
   vi.stubEnv("TCG_CATALOG_STORE", "blob");
-  vi.stubEnv("BLOB_READ_WRITE_TOKEN", providerCredential);
+  vi.stubEnv("TCG_CATALOG_BLOB_TOKEN", providerCredential);
+  vi.stubEnv("BLOB_READ_WRITE_TOKEN", randomUUID());
   vi.stubEnv("TCG_CATALOG_READ_TOKEN", credential);
   vi.stubEnv("CALENDAR_SYNC_TOKEN", randomUUID());
   beforeWrite = undefined;
@@ -40,16 +41,17 @@ beforeEach(async () => {
   objects.clear();
   const metadata = { contentDisposition: "", contentType: "application/json", url: privateUrl, downloadUrl: privateUrl };
   vi.mocked(list).mockReset().mockImplementation(async options => {
-    expect(options).toEqual({ prefix: "calendar-catalog/v1/", limit: 1, token: providerCredential });
+    expect(options?.token).toBe(providerCredential);
+    expect(options?.prefix).toBe(options?.limit ? "calendar-catalog/v1/" : generations);
     const keys = [...objects.keys()].filter(path => path.startsWith(options!.prefix!));
-    const blobs = keys.slice(0, 1).map(pathname => ({
+    const blobs = keys.slice(0, options?.limit ?? keys.length).map(pathname => ({
       ...metadata, pathname, etag: objects.get(pathname)!.etag, size: objects.get(pathname)!.text.length,
       uploadedAt: new Date("2034-02-01"),
     }));
-    return { blobs, hasMore: keys.length > 1, folders: [] };
+    return { blobs, hasMore: keys.length > blobs.length, folders: [] };
   });
   vi.mocked(get).mockReset().mockImplementation(async (path, options) => {
-    expect(options).toMatchObject({ access: "private", token: providerCredential, useCache: false });
+    expect(options).toMatchObject({ access: "private", token: providerCredential, useCache: path.startsWith(generations) });
     const entry = objects.get(path);
     if (!entry) return null;
     return {
@@ -90,8 +92,8 @@ it("requires explicit Blob selection and its credential, and keeps the local ser
   await expect(publishCatalog([])).rejects.toThrow(/local or blob/);
   expect((await request()).status).toBe(503);
   vi.stubEnv("TCG_CATALOG_STORE", "blob");
-  vi.stubEnv("BLOB_READ_WRITE_TOKEN", undefined);
-  await expect(publishCatalog([])).rejects.toThrow(/BLOB_READ_WRITE_TOKEN/);
+  vi.stubEnv("TCG_CATALOG_BLOB_TOKEN", undefined);
+  await expect(publishCatalog([])).rejects.toThrow(/TCG_CATALOG_BLOB_TOKEN/);
   expect((await request()).status).toBe(503);
   const res = await localCatalogResponse("/api/calendar/catalog", "GET", { authorization: "Bearer " + credential });
   expect(await res.json()).toEqual(local);
@@ -104,7 +106,7 @@ it("honors the CLI store override and persists reviewed identities on local disk
   const source = join(temp, "schedule.json");
   const resolutions = join(temp, "decisions.json");
   const log = join(temp, "cli.log");
-  vi.stubEnv("BLOB_READ_WRITE_TOKEN", undefined);
+  vi.stubEnv("TCG_CATALOG_BLOB_TOKEN", undefined);
   function cli(...args: string[]) {
     const fd = openSync(log, "w");
     try {
@@ -115,8 +117,9 @@ it("honors the CLI store override and persists reviewed identities on local disk
     } finally { closeSync(fd); }
   }
   await writeFile(source, JSON.stringify([scene]));
-  expect(cli("--dry-run").output).toContain("BLOB_READ_WRITE_TOKEN");
+  expect(cli("--dry-run").output).toContain("TCG_CATALOG_BLOB_TOKEN");
   expect(cli("--store", "unknown").status).toBe(1);
+  expect(cli("--store", "blob", "--recover-first-activation").output).toContain("no publication inputs");
   expect(cli("--store", "local").status).toBe(0);
   const release = (await readCatalog("local"))!;
   const range = { ...scene, start_date: "2034-09-09", end_date: "2034-09-10" };
@@ -173,7 +176,7 @@ it("authenticates before storage, previews without writes, and serves only the v
     const headers = JSON.stringify(Object.fromEntries(res.headers));
     for (const privateValue of [privateUrl, credential, providerCredential]) expect(headers).not.toContain(privateValue);
   }
-  expect(vi.mocked(get).mock.calls.map(([path]) => path)).toEqual([current, base + "catalog.json", current, base + "catalog.json"]);
+  expect(vi.mocked(get).mock.calls.map(([path]) => path)).toEqual([current, base + "catalog.json", current]);
 });
 
 it("uses the published ledger and retains only validated resolution fields in the private generation", async () => {
@@ -242,6 +245,47 @@ it("can retry interrupted first-generation uploads while the store is still prep
   expect(await readCatalog()).toEqual(first);
   objects.delete(current);
   await expect(publishCatalog([scene])).rejects.toThrow(/Missing catalogue activation pointer/);
+  expect(objects.has(current)).toBe(false);
+});
+
+it("retries a transient first pointer failure and rereads the pointer when a seal races a read", async () => {
+  let attempts = 0;
+  beforeWrite = async path => {
+    if (path === current && ++attempts === 1) throw new Error(privateUrl);
+  };
+  const first = await publishCatalog([scene]);
+  expect(attempts).toBe(2);
+  vi.mocked(get).mockResolvedValueOnce(null); // First read of current preceded activation.
+  expect(await readCatalog()).toEqual(first);
+});
+
+it("recovers the validated sealed generation exclusively after both pointer attempts fail", async () => {
+  await expect(recoverFirstActivation()).rejects.toThrow(/sealed generation/);
+  beforeWrite = async path => { if (path === current) throw new Error(privateUrl); };
+  await expect(publishCatalog([scene])).rejects.toThrow(/storage unavailable/);
+  expect(vi.mocked(put).mock.calls.filter(([path]) => path === current)).toHaveLength(2);
+  beforeWrite = undefined;
+  const seal = objects.get(initialization)!;
+  const sealedBytes = seal.text;
+  const { generation, publisher } = JSON.parse(sealedBytes);
+  seal.text = canonical({ state: "preparing", generation, publisher });
+  await expect(recoverFirstActivation()).rejects.toThrow(/sealed generation/);
+  expect(objects.has(current)).toBe(false);
+  seal.text = sealedBytes;
+  const ledger = objects.get(generations + generation + "/ledger.json")!;
+  const original = ledger.text;
+  ledger.text = "{}";
+  await expect(recoverFirstActivation()).rejects.toThrow(/validate/);
+  expect(objects.has(current)).toBe(false);
+  ledger.text = original;
+  const pointer = await recoverFirstActivation();
+  expect(pointer).toMatchObject({ revision: 1, generation });
+  expect(put).toHaveBeenLastCalledWith(current, canonical(pointer), expect.objectContaining({ allowOverwrite: false }));
+  expect(await readCatalog()).toMatchObject({ digest: pointer.digest, editions: [{ id: scene.id }] });
+  await expect(recoverFirstActivation()).rejects.toThrow(/already has/);
+  await publishCatalog([]);
+  objects.delete(current);
+  await expect(recoverFirstActivation()).rejects.toThrow(/Later or unknown/);
   expect(objects.has(current)).toBe(false);
 });
 

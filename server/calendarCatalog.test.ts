@@ -53,6 +53,22 @@ it.each(["TCG_CATALOG_READ_TOKEN", "CALENDAR_SYNC_TOKEN"])("denies catalogue rea
   expect((await get({ condition: "*" })).status).toBe(401);
 });
 
+it("logs fixed configuration reasons without reflecting credentials or consulting storage", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("TCG_CATALOG_STORE", undefined);
+    expect((await get()).status).toBe(503);
+    vi.stubEnv("TCG_CATALOG_STORE", "blob");
+    vi.stubEnv("TCG_CATALOG_BLOB_TOKEN", undefined);
+    expect((await get()).status).toBe(503);
+    vi.stubEnv("TCG_CATALOG_BLOB_TOKEN", process.env.BLOB_READ_WRITE_TOKEN);
+    expect((await get()).status).toBe(401);
+    expect(log.mock.calls).toEqual([["CATALOG_HOSTED_STORE_REQUIRED"], ["CATALOG_BLOB_CREDENTIAL_MISSING"],
+      ["CATALOG_CREDENTIAL_COLLISION"]]);
+  } finally { log.mockRestore(); }
+});
+
 it("rejects every authenticated non-GET, distinguishes unpublished from deliberately empty, and honors ETags", async () => {
   const before = await get({ condition: "*" });
   expect(before.status).toBe(503);

@@ -2,12 +2,11 @@ import { validDate } from "../../src/dates.ts";
 import type { Event } from "../../src/model.ts";
 import { byId, reconcileEdition, type EditionHistory, type Occurrence, type ReviewedMatch, type ScheduleRange } from "./identity.ts";
 import { acquirePublicationLock } from "./lock.ts";
-import {
-  canonical, catalogStore, ensureStateDirectory, sha256, stateDirectory, type Artifacts, type CatalogStore,
-  type Pointer, type StoreName,
-} from "./store.ts";
+import { blobGenerationKey, canonical, sha256, type Artifacts, type CatalogStore, type Pointer } from "./generation.ts";
+import { catalogBlobStore, catalogStore, ensureStateDirectory, stateDirectory, type StoreName } from "./store.ts";
 
-export { canonical, stateDirectory } from "./store.ts";
+export { canonical } from "./generation.ts";
+export { stateDirectory } from "./store.ts";
 
 const sourceKey = "tcg-vendor-calendar";
 const date = (value: unknown): value is string => validDate(value) && !value.startsWith("0000");
@@ -169,10 +168,23 @@ async function payload(store: CatalogStore, pointer: Pointer) {
   return parsePayload(await store.readArtifact(pointer, "catalog.json"), pointer.revision, pointer.digest);
 }
 
+let cached: { store: CatalogStore; generation: string; release: CatalogRelease } | undefined;
+
 export async function readCatalog(name?: StoreName) {
   const store = await catalogStore(name);
   const active = await store.readPointer();
-  return active && payload(store, active.pointer);
+  if (!active) return null;
+  if (store.localDirectory) return payload(store, active.pointer);
+  if (cached?.store === store && cached.generation === active.pointer.generation) return cached.release;
+  const release = await payload(store, active.pointer);
+  for (const edition of release.editions) {
+    edition.occurrences.forEach(Object.freeze);
+    Object.freeze(edition.occurrences);
+    Object.freeze(edition);
+  }
+  Object.freeze(release.editions);
+  cached = { store, generation: active.pointer.generation, release: Object.freeze(release) };
+  return cached.release;
 }
 
 function parseHistory(text: string, release: CatalogRelease): EditionHistory[] {
@@ -273,9 +285,25 @@ export async function publishCatalog(source: unknown, options: { store?: StoreNa
   }
 
   if (options.dryRun) return publish();
-  const dir = store.localDirectory ?? await stateDirectory();
+  return withWriterLock(publish, store.localDirectory);
+}
+
+async function withWriterLock<T>(work: () => Promise<T>, localDirectory?: string) {
+  const dir = localDirectory ?? await stateDirectory();
   await ensureStateDirectory(dir);
   const releaseLock = acquirePublicationLock(dir);
-  try { return await publish(); }
+  try { return await work(); }
   finally { releaseLock(); }
+}
+
+export async function recoverFirstActivation() {
+  const store = catalogBlobStore();
+  return withWriterLock(() => store.recoverFirstActivation((generation, catalog, ledger) => {
+    const { digest } = JSON.parse(catalog);
+    const release = parsePayload(catalog, 1, digest);
+    parseHistory(ledger, release);
+    const pointer = { revision: release.revision, digest: release.digest, ledgerDigest: sha256(ledger), generation };
+    check(blobGenerationKey(pointer) === generation, "First generation does not match the initialization record.");
+    return pointer;
+  }));
 }

@@ -1,16 +1,16 @@
 {
-  "scanned_at": "2026-11-30T02:32:24.960Z",
-  "today": "2026-11-30",
-  "through": "2028-05-30",
+  "scanned_at": "2026-12-14T03:57:45.004Z",
+  "today": "2026-12-14",
+  "through": "2028-06-14",
   "sources": [
     {
       "source": "sg-card-show",
       "fetched": 1,
-      "relevant": 1,
+      "relevant": 0,
       "new": 0,
-      "already_known": 1,
+      "already_known": 0,
       "dropped_as_junk": 0,
-      "outside_window": 0,
+      "outside_window": 1,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -34,11 +34,11 @@
     {
       "source": "sgcc",
       "fetched": 1,
-      "relevant": 1,
+      "relevant": 0,
       "new": 0,
-      "already_known": 1,
+      "already_known": 0,
       "dropped_as_junk": 0,
-      "outside_window": 0,
+      "outside_window": 1,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -48,11 +48,11 @@
     {
       "source": "bandai",
       "fetched": 10,
-      "relevant": 3,
+      "relevant": 1,
       "new": 0,
-      "already_known": 3,
+      "already_known": 1,
       "dropped_as_junk": 3,
-      "outside_window": 4,
+      "outside_window": 6,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -61,11 +61,11 @@
     },
     {
       "source": "magic",
-      "fetched": 1,
+      "fetched": 0,
       "relevant": 0,
       "new": 0,
       "already_known": 0,
-      "dropped_as_junk": 1,
+      "dropped_as_junk": 0,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -117,11 +117,11 @@
     },
     {
       "source": "sg-expo",
-      "fetched": 11,
-      "relevant": 1,
+      "fetched": 5,
+      "relevant": 0,
       "new": 0,
-      "already_known": 1,
-      "dropped_as_junk": 10,
+      "already_known": 0,
+      "dropped_as_junk": 5,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -131,12 +131,12 @@
     },
     {
       "source": "suntec",
-      "fetched": 49,
+      "fetched": 40,
       "relevant": 2,
       "new": 0,
       "already_known": 2,
-      "dropped_as_junk": 46,
-      "outside_window": 1,
+      "dropped_as_junk": 38,
+      "outside_window": 0,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -145,11 +145,11 @@
     },
     {
       "source": "hkcec",
-      "fetched": 43,
-      "relevant": 2,
+      "fetched": 39,
+      "relevant": 1,
       "new": 0,
-      "already_known": 2,
-      "dropped_as_junk": 41,
+      "already_known": 1,
+      "dropped_as_junk": 38,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -158,24 +158,390 @@
       "ambiguous_listings": 0
     }
   ],
-  "new_count": 1,
+  "new_count": 62,
   "notices_applied": 0,
   "notices_unmatched": 0,
   "ambiguous_listings": 0,
   "removed": 0,
   "new_events": [
     {
-      "name": "Anime Festival Asia Thailand 2027 (AFATH27)",
+      "name": "Jakarta Hobbies Week 7.0",
+      "date": "2027-01-08",
+      "city": "Jakarta",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Beyond Festival 2027 by Hobby Horizon",
+      "date": "2027-01-16",
+      "city": "Ho Chi Minh City",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Gulf Cardshow Dubai 2027",
+      "date": "2027-01-23",
+      "city": "Dubai",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Surabaya Cards & Collectibles Verse Expo 2027 (TCG Verse)",
+      "date": "2027-01-23",
+      "city": "Surabaya",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Jakarta Cards & Collectibles Verse Expo 2027 (TCGVERSE Vol. 3)",
+      "date": "2027-01-30",
+      "city": "Jakarta",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Adelaide Pokémon Card Show (APCS) 2027",
+      "date": "2027-01-16",
+      "city": "Adelaide",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Pokémon Sydney Regional Championships 2027",
+      "date": "2027-01-16",
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "10 Slabs Live #003",
+      "date": "2027-01-16",
+      "city": "Gold Coast",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CARDCON Sydney 2027",
+      "date": "2027-01-23",
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Hustlemania 2027 presented by Cardcore",
+      "date": "2027-01-23",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "One Piece Card Game Championship 2026 Melbourne Finals (Oceania)",
+      "date": "2027-01-23",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "The Hobby Hangout XL Brisbane 2027",
+      "date": "2027-01-31",
+      "city": "Brisbane",
+      "source": "Scanner export"
+    },
+    {
+      "name": "MTG Regional Championship Australia/New Zealand (Melbourne)",
+      "date": "2027-02-05",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectCon Geelong 2027",
+      "date": "2027-02-06",
+      "city": "Geelong",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Yu-Gi-Oh! Championship Series (YCS) Sydney 2027",
+      "date": "2027-02-06",
+      "city": "Sydney (Rosehill)",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectCon Cranbourne 2027",
+      "date": "2027-02-13",
+      "city": "Cranbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectFest Perth 2027",
+      "date": "2027-02-13",
+      "city": "Perth",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectCon Coffs Harbour 2027",
+      "date": "2027-02-20",
+      "city": "Coffs Harbour",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TCXPO Oran Park (21 Feb 2027)",
+      "date": "2027-02-21",
+      "city": "Oran Park",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Disney Lorcana Challenge Melbourne 2027 (Season of Villainy)",
+      "date": "2027-03-05",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectFest Brisbane 2027",
+      "date": "2027-03-06",
+      "city": "Brisbane",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Oz Comic-Con Adelaide 2027",
+      "date": "2027-03-13",
+      "city": "Adelaide",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectCon Central Coast 2027",
+      "date": "2027-03-14",
+      "city": "Niagara Park (Central Coast)",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TCG Legends Expo Melbourne 2027",
+      "date": "2027-03-20",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Collector Con Penrith (21 Mar 2027)",
+      "date": "2027-03-21",
+      "city": "Penrith",
+      "source": "Scanner export"
+    },
+    {
+      "name": "The Game Expo (TGX) 2027",
+      "date": "2027-04-03",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectFest Sydney 2027",
+      "date": "2027-04-10",
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CARDCON Gold Coast 2027",
+      "date": "2027-04-17",
+      "city": "Gold Coast",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectCon Bendigo 2027",
+      "date": "2027-04-24",
+      "city": "Bendigo",
+      "source": "Scanner export"
+    },
+    {
+      "name": "The Hobby Hangout XL Melbourne 2027",
+      "date": "2027-04-24",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Oz Comic-Con Perth 2027",
+      "date": "2027-05-01",
+      "city": "Perth",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TreasureCon Melbourne 2027",
+      "date": "2027-05-01",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Collector Con Newcastle (2 May 2027)",
+      "date": "2027-05-02",
+      "city": "Newcastle",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TreasureCon Adelaide 2027",
+      "date": "2027-05-08",
+      "city": "Adelaide",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectFest Melbourne 2027",
+      "date": "2027-05-22",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TreasureCon Perth 2027",
+      "date": "2027-05-22",
+      "city": "Perth",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectCon Toowoomba 2027",
       "date": "2027-05-29",
-      "city": "Bangkok",
+      "city": "Toowoomba",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Pokémon Melbourne Regional Championships 2027",
+      "date": "2027-05-29",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Oz Comic-Con Melbourne 2027",
+      "date": "2027-06-12",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "AVCon 2027 (Adelaide Anime & Gaming Festival)",
+      "date": "2027-07-03",
+      "city": "Adelaide",
+      "source": "Scanner export"
+    },
+    {
+      "name": "SMASH! Sydney Manga & Anime Show 2027",
+      "date": "2027-07",
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CARDCON Canberra 2027",
+      "date": "2027-07",
+      "city": "Canberra",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TreasureCon Sydney 2027",
+      "date": "2027-07-17",
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TreasureCon Brisbane 2027",
+      "date": "2027-07-24",
+      "city": "Brisbane",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Oz Comic-Con Canberra 2027",
+      "date": "2027-08-14",
+      "city": "Canberra",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CARDCON Melbourne 2027",
+      "date": "2027-08-21",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Card Fest 2027",
+      "date": "2027-09-04",
+      "city": "Scoresby (Melbourne)",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Magic Spotlight Series Sydney 2027 (Team Limited)",
+      "date": "2027-09-04",
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Oz Comic-Con Brisbane 2027",
+      "date": "2027-09-25",
+      "city": "Brisbane",
+      "source": "Scanner export"
+    },
+    {
+      "name": "PAX Aus 2027",
+      "date": "2027-10-08",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Oz National Trading Card Show 2027",
+      "date": "2027-10-16",
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CollectCon Traralgon 2027",
+      "date": "2027-10-23",
+      "city": "Traralgon",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CardEx Card Show",
+      "date": "2027-01-09",
+      "city": "Singapore",
+      "source": "Scanner export"
+    },
+    {
+      "name": "TCG Fiesta",
+      "date": "2027-02-13",
+      "city": "Singapore",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Borneo TCG International Card Fest 2027 (Kuching)",
+      "date": null,
+      "city": "Kuching",
+      "source": "Scanner export"
+    },
+    {
+      "name": "The Expo Aus 2027 (Brisbane)",
+      "date": null,
+      "city": "Brisbane",
+      "source": "Scanner export"
+    },
+    {
+      "name": "CARDCON Local (Glebe, Penrith) and CARDCON Soirée",
+      "date": null,
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Collector Con and TCXPO: other 2027 dates",
+      "date": null,
+      "city": "Sydney / Newcastle / Wollongong",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Smaller Australian card-show series",
+      "date": null,
+      "city": null,
+      "source": "Scanner export"
+    },
+    {
+      "name": "Oz Comic-Con Melbourne Xmas Edition 2027",
+      "date": null,
+      "city": "Melbourne",
+      "source": "Scanner export"
+    },
+    {
+      "name": "The Hobby Hangout XL Sydney 2027",
+      "date": null,
+      "city": "Sydney",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Other Australian official play",
+      "date": null,
+      "city": null,
       "source": "Scanner export"
     }
   ],
   "warnings": [],
   "import": {
-    "new_count": 1,
-    "fields_filled": 0,
-    "conflict_count": 125,
+    "new_count": 62,
+    "fields_filled": 141,
+    "conflict_count": 203,
     "conflicts": [
       {
         "event_id": "urban",
@@ -372,6 +738,126 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "name",
+        "curated": "Hong Kong Trading Card Show (spring)",
+        "incoming": "Hong Kong Trading Card Show (spring) 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "start_date",
+        "curated": null,
+        "incoming": "2027-04-24",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "end_date",
+        "curated": null,
+        "incoming": "2027-04-25",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "date_status",
+        "curated": "estimated",
+        "incoming": "confirmed",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "date_note",
+        "curated": "Est. Mar 2027 (2026: 14–15 Mar)",
+        "incoming": "24–25 Apr 2027 (VIP 12:00–13:00, general admission 13:00–20:00)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "estimated_month",
+        "curated": "2027-03",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "venue",
+        "curated": "AsiaWorld-Expo, Chek Lap Kok, Hong Kong (2026 venue)",
+        "incoming": "AsiaWorld-Expo, Airport Expo Boulevard, Chek Lap Kok, Hong Kong (hall not yet published)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "previous_editions",
+        "curated": "At least the Mar 2026 and Sep 2026 editions are documented (2+ prior before a 2027 spring show). First year not independently confirmed this pass.",
+        "incoming": "Founded 2025 (one-day show at Southorn Stadium, Wan Chai; 2,500+ attendees per the organizer), then Mar 2026 and Sep 2026 at AsiaWorld-Expo. Apr 2027 is the 4th edition (3 prior).",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "previous_editions_count",
+        "curated": 2,
+        "incoming": 3,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "vendor_application",
+        "curated": "WhatsApp +852 6908 4844 (Mark)",
+        "incoming": "WhatsApp +852 6908 4844 (Mark) or mark@hktradingcardshow.hk",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "booth_detail",
+        "curated": "2026 rate card as above; treat as last-edition pricing, not a confirmed 2027 rate.",
+        "incoming": "2026 rate card as above. Treat it as last-edition pricing, not a confirmed 2027 rate; ask Mark for the 2027 rate card.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "contact",
+        "curated": "WhatsApp +852 6908 4844 (Mark)",
+        "incoming": "WhatsApp +852 6908 4844 (Mark); mark@hktradingcardshow.hk (FAQ page)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "vendor_score",
+        "curated": 69,
+        "incoming": 72,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "description",
+        "curated": "HKTCS is Hong Kong's main multi-country dealer show at AsiaWorld-Expo. A 2027 spring edition is expected from the 2026 March pattern, but dates are not posted.",
+        "incoming": "HKTCS is Hong Kong's main multi-country dealer show at AsiaWorld-Expo. The organizer home page now reads 'AsiaWorld Expo 24-25 April 2027, VIP 12-1pm, General 1pm-8pm' (checked 14 Dec 2026, Asia/Saigon). AsiaWorld-Expo's own events calendar has no 2027 listing yet, so the hall is unknown. Was an estimate (Mar 2027) until this scan.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "hktcs-spring",
+        "export_id": "hktcs-spring",
+        "field": "fit",
+        "curated": "Strong regional dealer show with published 2026 prices; 2027 dates not announced.",
+        "incoming": "Strong regional dealer show. The organizer now lists 24–25 Apr 2027 (moved from the March slot). 2027 rates are not published, so the 2026 rate card is shown for reference.",
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "bcs-jkt",
         "export_id": "bcs-jkt",
         "field": "games",
@@ -414,8 +900,20 @@
         "event_id": "tte-2027",
         "export_id": "tte-2027",
         "field": "date_note",
-        "curated": "Est. Apr 2027 (2026: 2–5 Apr)",
-        "incoming": "Est. Apr 2027 (2026: 2–5 Apr); a Chinese trade-fair listing (zhandaren.com) shows 1–4 Apr 2027, not yet confirmed by the organizer",
+        "curated": "Est. Apr 2027 (2026: 2–5 Apr). A Chinese trade-fair listing (zhandaren.com) shows 1–4 Apr 2027. Organizer confirmation is pending.",
+        "incoming": "Est. Apr 2027 (2026: 2–5 Apr). Two directory listings now give 1–4 Apr 2027 at centralwOrld (zhandaren.com, and ThailandExhibition.com, posted 16 Nov 2026, '15th anniversary'); the organizer site still shows 2025 content, so not confirmed",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "source_urls",
+        "curated": [
+          "https://en.jufair.com/exhibition/thailand-toy-expo/"
+        ],
+        "incoming": [
+          "https://www.thailandexhibition.com/thai-trade-show-details/thailand-toy-expo-2027-th/34663"
+        ],
         "reason": "curated value kept"
       },
       {
@@ -456,6 +954,19 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "afa-th",
+        "export_id": "afa-th",
+        "field": "source_urls",
+        "curated": [
+          "https://animefestival.asia/afath27/",
+          "https://animefestival.asia/"
+        ],
+        "incoming": [
+          "https://animefestival.asia/"
+        ],
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "sgcard-mid",
         "export_id": "sgcard-mid",
         "field": "expected_size",
@@ -480,59 +991,19 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "hobby-horizon",
+        "export_id": "hobby-horizon",
+        "field": "description",
+        "curated": "Ho Chi Minh City ACG expo with TCG tournaments. Best Vietnam vendor option if it returns, but 2027 is unannounced.",
+        "incoming": "Ho Chi Minh City ACG expo with TCG tournaments. Best Vietnam vendor option if it returns, but the summer 2027 date is unannounced. The same organizer runs Beyond Festival 2027 on 16–17 Jan 2027 at Sky Expo (separate timeline row, added 14 Dec 2026).",
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "ycs-wcs",
         "export_id": "ycs-wcs",
         "field": "date_note",
         "curated": "Dates not announced, placed at Aug (WCS 2026 was 28–30 Aug; Konami has not given a 2027 month)",
         "incoming": "Dates TBA, placed at Aug (WCS 2026 was 28–30 Aug; Konami has not given a 2027 month)",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "fndm-2027",
-        "export_id": "fndm-2027",
-        "field": "start_date",
-        "curated": null,
-        "incoming": "2027-09-25",
-        "reason": "incompatible with curated schedule"
-      },
-      {
-        "event_id": "fndm-2027",
-        "export_id": "fndm-2027",
-        "field": "end_date",
-        "curated": null,
-        "incoming": "2027-09-26",
-        "reason": "incompatible with curated schedule"
-      },
-      {
-        "event_id": "fndm-2027",
-        "export_id": "fndm-2027",
-        "field": "date_status",
-        "curated": "estimated",
-        "incoming": "confirmed",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "fndm-2027",
-        "export_id": "fndm-2027",
-        "field": "date_note",
-        "curated": "2027 dates not announced; est. Oct or early Nov from the last two editions (4–5 Oct 2025; 31 Oct–1 Nov 2026) — estimate only, not a booking date. Official site confirms a 2027 return.",
-        "incoming": null,
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "fndm-2027",
-        "export_id": "fndm-2027",
-        "field": "estimated_month",
-        "curated": "2027-10",
-        "incoming": null,
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "fndm-2027",
-        "export_id": "fndm-2027",
-        "field": "venue",
-        "curated": "The Concourse Convention Center, 1st Floor, Dubai Outlet Mall, Madinat Hind 1, Dubai, UAE (venue stated on the official 2027 pages; dates not yet announced)",
-        "incoming": "The Concourse Convention Center, 1st Floor, Dubai Outlet Mall, Madinat Hind 1, Dubai, UAE (venue of both prior editions and stated on the official 2027 pages; confirm hall when tickets open)",
         "reason": "curated value kept"
       },
       {
@@ -546,17 +1017,17 @@
       {
         "event_id": "fndm-2027",
         "export_id": "fndm-2027",
-        "field": "description",
-        "curated": "MEFCC's fan-first Dubai sister event. Official site says 'Join us in 2027' and 'tickets coming soon' but has not named the weekend. Powered by the same Informa team as MEFCC.",
-        "incoming": "MEFCC's fan-first Dubai sister event. The official site now shows 25–26 September 2027 (checked 23 Nov 2026). Powered by the same Informa team as MEFCC.",
+        "field": "fit",
+        "curated": "Best dedicated Dubai pop-culture vendor floor confirmed for 25–26 Sep 2027. Smaller and more community-focused than MEFCC, with an explicit TCG Zone. Same sales team as MEFCC, so a combined enquiry is practical.",
+        "incoming": "3rd FNDM, now dated 25–26 Sep 2027 on the official site. Smaller and more community-focused than MEFCC, with an explicit TCG Zone. Same Informa sales team as MEFCC, so a combined enquiry is practical.",
         "reason": "curated value kept"
       },
       {
-        "event_id": "fndm-2027",
-        "export_id": "fndm-2027",
-        "field": "fit",
-        "curated": "Best dedicated Dubai pop-culture vendor floor already confirmed for 2027, even though the weekend is TBA. Smaller and more community-focused than MEFCC, with an explicit TCG Zone. Same sales team as MEFCC, so a combined enquiry is practical.",
-        "incoming": "3rd FNDM, now dated 25–26 Sep 2027 on the official site. Smaller and more community-focused than MEFCC, with an explicit TCG Zone. Same Informa sales team as MEFCC, so a combined enquiry is practical.",
+        "event_id": "hktcs-autumn",
+        "export_id": "hktcs-autumn",
+        "field": "description",
+        "curated": "Expected second HKTCS window of 2027, following the 2026 autumn AsiaWorld-Expo show. Dates not announced.",
+        "incoming": "Expected second HKTCS window of 2027, following the 2026 autumn AsiaWorld-Expo show. Dates not announced. The 2027 spring show is confirmed for 24–25 Apr (checked 14 Dec 2026), a month later than in 2026, so the autumn date may also shift.",
         "reason": "curated value kept"
       },
       {
@@ -603,129 +1074,9 @@
       {
         "event_id": "cardshow-dxb",
         "export_id": "cardshow-dxb",
-        "field": "name",
-        "curated": "CardShow Exhibition / Dubai International Card Show — next edition",
-        "incoming": "CardShow Dubai / Dubai International Card Show 2027",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
-        "field": "start_date",
-        "curated": null,
-        "incoming": "2027-10-22",
-        "reason": "incompatible with curated schedule"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
-        "field": "end_date",
-        "curated": null,
-        "incoming": "2027-10-23",
-        "reason": "incompatible with curated schedule"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
-        "field": "date_status",
-        "curated": "estimated",
-        "incoming": "confirmed",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
-        "field": "date_note",
-        "curated": "Est. Oct 2027 from the last two autumn editions (24–25 Oct 2025 at Dusit Thani; 23–24 Oct 2026 at Dubai Studio City) — estimate only",
-        "incoming": "22–23 Oct 2027, 12pm–8pm",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
-        "field": "estimated_month",
-        "curated": "2027-10",
-        "incoming": null,
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
-        "field": "venue",
-        "curated": "TBA for the next edition. 2026: Sound Stage 3, Dubai Studio City, Dubai, UAE. 2025: Dusit Thani Ballroom.",
-        "incoming": "Not yet published for 2027. 2026: Sound Stage 3, Dubai Studio City, Dubai, UAE. 2025: Dusit Thani Ballroom.",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
         "field": "vendor_score",
         "curated": 40,
         "incoming": 43,
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "cardshow-dxb",
-        "export_id": "cardshow-dxb",
-        "field": "description",
-        "curated": "Dedicated Dubai card expo. Official site still showed a countdown and 12pm–8pm hours when fetched, but no 2027 date was stated. Free parking and all-ages entry in 2026 listings.",
-        "incoming": "Dedicated Dubai card expo. The official site's countdown now reads 'CardShow Dubai October 22–23 2027, 12pm–8pm' (checked 23 Nov 2026); venue not stated yet. Free parking and all-ages entry in 2026 listings.",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "start_date",
-        "curated": null,
-        "incoming": "2027-11-26",
-        "reason": "incompatible with curated schedule"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "end_date",
-        "curated": null,
-        "incoming": "2027-11-28",
-        "reason": "incompatible with curated schedule"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "date_status",
-        "curated": "estimated",
-        "incoming": "confirmed",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "date_note",
-        "curated": "Est. late Nov 2027 (2026: 27–29 Nov)",
-        "incoming": null,
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "estimated_month",
-        "curated": "2027-11",
-        "incoming": null,
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "venue",
-        "curated": "Suntec Singapore Convention Centre, Hall 401-406, 1 Raffles Boulevard, Singapore 039593 (2026)",
-        "incoming": "Suntec Singapore Convention & Exhibition Centre, 1 Raffles Boulevard, Singapore 039593 (halls not yet published; 2026 used Halls 401–406)",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "vendor_application",
-        "curated": "afapartner@sozo.sg",
-        "incoming": "Register exhibitor interest on animefestival.asia (Exhibitors, Sponsors and Partnerships form, open since the 2026 show); afapartner@sozo.sg",
         "reason": "curated value kept"
       },
       {
@@ -734,14 +1085,6 @@
         "field": "vendor_score",
         "curated": 55,
         "incoming": 58,
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "afa-sg",
-        "export_id": "afa-sg",
-        "field": "description",
-        "curated": "Southeast Asia's flagship anime festival. 2027 dates not announced; late November follows 2026.",
-        "incoming": "Southeast Asia's flagship anime festival. Organizer save-the-date (animefestival.asia, checked 30 Nov 2026): AFASG27 on 26–28 Nov 2027 at Suntec Singapore. Exhibitor interest registration is open; rates not published.",
         "reason": "curated value kept"
       },
       {
@@ -821,7 +1164,7 @@
         "export_id": "sandbox-cts",
         "field": "date_note",
         "curated": "Recurring through 2027; volume dates not announced. Series is ongoing and ran roughly monthly in late 2026. Next already-dated show is Vol 7: 28–29 Nov 2026 (before this window).",
-        "incoming": "Recurring through 2027; volume dates TBA. Series is ongoing and ran roughly monthly in late 2026. Next already-dated show is Vol 7: 28–29 Nov 2026 (before this window).",
+        "incoming": "Recurring through 2027; volume dates TBA. Series ran roughly monthly in late 2026; TCG Calendar (UAE) lists Card Trade Show Vol. 8 at B1 Mall on 19–20 Dec 2026 (before this window). No 2027 volume listed when checked 14 Dec 2026.",
         "reason": "curated value kept"
       },
       {
@@ -855,6 +1198,602 @@
         "curated": null,
         "incoming": "https://playvault.ae/pages/tcg-event-calendar-2026-gcc",
         "reason": "website is already listed as a reference and the official site is unconfirmed"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "id",
+        "curated": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "incoming": "supa-gc",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "name",
+        "curated": "Supanova Comic Con & Gaming – Gold Coast",
+        "incoming": "Supanova Gold Coast 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "date_note",
+        "curated": "April 10-11, 2027",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "region_group",
+        "curated": "Other",
+        "incoming": "Australia",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "venue",
+        "curated": "Gold Coast Convention & Exhibition Centre",
+        "incoming": "Gold Coast Convention & Exhibition Centre (GCCEC), Broadbeach QLD",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "organizer",
+        "curated": "Supanova",
+        "incoming": "Supanova (Supanova Comic Con & Gaming)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "vendor_booths",
+        "curated": "Yes, exhibitor portal.",
+        "incoming": "Yes: shell scheme, space-only, or Supa-Market compact retail",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "vendor_application",
+        "curated": "https://exhibitors.supanova.com.au/",
+        "incoming": "Exhibitor portal https://www.supanova.com.au/exhibitors/; exhibitor@supanova.com.au (partners@supanova.com.au for sponsors)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "description",
+        "curated": "Supanova Comic Con & Gaming lists Supanova Comic Con & Gaming – Gold Coast at Gold Coast Convention & Exhibition Centre.",
+        "incoming": "Supanova Gold Coast 2027: 10–11 Apr 2027. Early bird closed 23 Nov 2026 (12am AEST); standard rate until 29 Jan 2027, 11pm. Alley zones are for original-product creators only; the Supa-Market is the compact retail format. Sales kit checked 7 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-gold-coast-202704",
+        "export_id": "supa-gc",
+        "field": "source_urls",
+        "curated": [
+          "https://www.supanova.com.au/"
+        ],
+        "incoming": [
+          "https://exhibitors.supanova.com.au/wp-content/uploads/Exhibitor-info-deck2027.pdf"
+        ],
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "id",
+        "curated": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "incoming": "supa-mel",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "name",
+        "curated": "Supanova Comic Con & Gaming – Melbourne",
+        "incoming": "Supanova Melbourne 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "date_note",
+        "curated": "April 16-18, 2027",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "region_group",
+        "curated": "Other",
+        "incoming": "Australia",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "venue",
+        "curated": "Melbourne Showgrounds",
+        "incoming": "Melbourne Showgrounds, Ascot Vale VIC",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "organizer",
+        "curated": "Supanova",
+        "incoming": "Supanova (Supanova Comic Con & Gaming)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "vendor_booths",
+        "curated": "Yes, exhibitor portal.",
+        "incoming": "Yes: shell scheme, space-only, or Supa-Market compact retail",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "vendor_application",
+        "curated": "https://exhibitors.supanova.com.au/",
+        "incoming": "Exhibitor portal https://www.supanova.com.au/exhibitors/; exhibitor@supanova.com.au (partners@supanova.com.au for sponsors)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "description",
+        "curated": "Supanova Comic Con & Gaming lists Supanova Comic Con & Gaming – Melbourne at Melbourne Showgrounds.",
+        "incoming": "Supanova Melbourne 2027: 16–18 Apr 2027. Early bird closed 23 Nov 2026 (12am AEST); standard rate until 29 Jan 2027, 11pm. Melbourne grows to three days in 2027 (Fri–Sun). Alley zones are for original-product creators only; the Supa-Market is the compact retail format. Sales kit checked 7 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-melbourne-202704",
+        "export_id": "supa-mel",
+        "field": "source_urls",
+        "curated": [
+          "https://www.supanova.com.au/"
+        ],
+        "incoming": [
+          "https://exhibitors.supanova.com.au/wp-content/uploads/Exhibitor-info-deck2027.pdf"
+        ],
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "id",
+        "curated": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "incoming": "supa-syd",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "name",
+        "curated": "Supanova Comic Con & Gaming – Sydney",
+        "incoming": "Supanova Sydney 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "date_note",
+        "curated": "June 18-20, 2027",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "region_group",
+        "curated": "Other",
+        "incoming": "Australia",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "venue",
+        "curated": "Sydney Showground Olympic Park",
+        "incoming": "Sydney Showground, Sydney Olympic Park NSW",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "organizer",
+        "curated": "Supanova",
+        "incoming": "Supanova (Supanova Comic Con & Gaming)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "vendor_booths",
+        "curated": "Yes, exhibitor portal.",
+        "incoming": "Yes: shell scheme, space-only, or Supa-Market compact retail",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "vendor_application",
+        "curated": "https://exhibitors.supanova.com.au/",
+        "incoming": "Exhibitor portal https://www.supanova.com.au/exhibitors/; exhibitor@supanova.com.au (partners@supanova.com.au for sponsors)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "description",
+        "curated": "Supanova Comic Con & Gaming lists Supanova Comic Con & Gaming – Sydney at Sydney Showground Olympic Park.",
+        "incoming": "Supanova Sydney 2027: 18–20 Jun 2027. Early bird until Mon 8 Feb 2027; standard rate until Mon 19 Apr 2027. Alley zones are for original-product creators only; the Supa-Market is the compact retail format. Sales kit checked 7 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-sydney-202706",
+        "export_id": "supa-syd",
+        "field": "source_urls",
+        "curated": [
+          "https://www.supanova.com.au/"
+        ],
+        "incoming": [
+          "https://exhibitors.supanova.com.au/wp-content/uploads/Exhibitor-info-deck2027.pdf"
+        ],
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "id",
+        "curated": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "incoming": "supa-perth",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "name",
+        "curated": "Supanova Comic Con & Gaming – Perth",
+        "incoming": "Supanova Perth 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "date_note",
+        "curated": "June 25-27, 2027",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "region_group",
+        "curated": "Other",
+        "incoming": "Australia",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "venue",
+        "curated": "Perth Convention & Exhibition Centre",
+        "incoming": "Perth Convention & Exhibition Centre (PCEC), Perth WA",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "organizer",
+        "curated": "Supanova",
+        "incoming": "Supanova (Supanova Comic Con & Gaming)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "vendor_booths",
+        "curated": "Yes, exhibitor portal.",
+        "incoming": "Yes: shell scheme, space-only, or Supa-Market compact retail",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "vendor_application",
+        "curated": "https://exhibitors.supanova.com.au/",
+        "incoming": "Exhibitor portal https://www.supanova.com.au/exhibitors/; exhibitor@supanova.com.au (partners@supanova.com.au for sponsors)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "description",
+        "curated": "Supanova Comic Con & Gaming lists Supanova Comic Con & Gaming – Perth at Perth Convention & Exhibition Centre.",
+        "incoming": "Supanova Perth 2027: 25–27 Jun 2027. Early bird until Mon 8 Feb 2027; standard rate until Mon 19 Apr 2027. Alley zones are for original-product creators only; the Supa-Market is the compact retail format. Sales kit checked 7 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-perth-202706",
+        "export_id": "supa-perth",
+        "field": "source_urls",
+        "curated": [
+          "https://www.supanova.com.au/"
+        ],
+        "incoming": [
+          "https://exhibitors.supanova.com.au/wp-content/uploads/Exhibitor-info-deck2027.pdf"
+        ],
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "id",
+        "curated": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "incoming": "oz-syd",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "name",
+        "curated": "Oz Comic-Con Sydney",
+        "incoming": "Oz Comic-Con Sydney 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "date_note",
+        "curated": "SEPTEMBER 18 & 19 2027",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "region_group",
+        "curated": "Other",
+        "incoming": "Australia",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "venue",
+        "curated": "SYDNEY SHOWGROUND",
+        "incoming": "Sydney Showground, Sydney Olympic Park NSW",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "size_tier_estimated",
+        "curated": false,
+        "incoming": true,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "vendor_booths",
+        "curated": "Yes, exhibitor expressions of interest.",
+        "incoming": "Enquire: expression-of-interest form (exhibitor booth)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "vendor_application",
+        "curated": "https://ozcomiccon.com/expressions-of-interest/",
+        "incoming": "Expressions-of-interest form https://ozcomiccon.com/expressions-of-interest/ (Exhibitor Booth, Sponsorship, Brand Activation, Artist Alley)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "website",
+        "curated": "https://ozcomiccon.com/sydney/",
+        "incoming": "https://ozcomiccon.com/",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "description",
+        "curated": "Oz Comic-Con lists Oz Comic-Con Sydney at SYDNEY SHOWGROUND.",
+        "incoming": "Oz Comic-Con Sydney 2027: 18–19 Sep 2027. Sydney stop, two days. Dates and venue from ozcomiccon.com (checked 7 Dec 2026).",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-oz-comic-con-oz-comic-con-sydney-202709",
+        "export_id": "oz-syd",
+        "field": "source_urls",
+        "curated": [
+          "https://ozcomiccon.com/sydney/"
+        ],
+        "incoming": [
+          "https://ozcomiccon.com/"
+        ],
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "id",
+        "curated": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "incoming": "supa-adl",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "name",
+        "curated": "Supanova Comic Con & Gaming – Adelaide",
+        "incoming": "Supanova Adelaide 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "date_note",
+        "curated": "October 29-31, 2027",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "region_group",
+        "curated": "Other",
+        "incoming": "Australia",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "venue",
+        "curated": "Adelaide Showground",
+        "incoming": "Adelaide Showground, Wayville SA",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "organizer",
+        "curated": "Supanova",
+        "incoming": "Supanova (Supanova Comic Con & Gaming)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "vendor_booths",
+        "curated": "Yes, exhibitor portal.",
+        "incoming": "Yes: shell scheme, space-only, or Supa-Market compact retail",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "vendor_application",
+        "curated": "https://exhibitors.supanova.com.au/",
+        "incoming": "Exhibitor portal https://www.supanova.com.au/exhibitors/; exhibitor@supanova.com.au (partners@supanova.com.au for sponsors)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "description",
+        "curated": "Supanova Comic Con & Gaming lists Supanova Comic Con & Gaming – Adelaide at Adelaide Showground.",
+        "incoming": "Supanova Adelaide 2027: 29–31 Oct 2027. Early bird until Fri 9 Jul 2027; standard rate until Wed 29 Sep 2027. Alley zones are for original-product creators only; the Supa-Market is the compact retail format. Sales kit checked 7 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-adelaide-202710",
+        "export_id": "supa-adl",
+        "field": "source_urls",
+        "curated": [
+          "https://www.supanova.com.au/"
+        ],
+        "incoming": [
+          "https://exhibitors.supanova.com.au/wp-content/uploads/Exhibitor-info-deck2027.pdf"
+        ],
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "id",
+        "curated": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "incoming": "supa-bris",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "name",
+        "curated": "Supanova Comic Con & Gaming – Brisbane",
+        "incoming": "Supanova Brisbane 2027",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "date_note",
+        "curated": "November 5-7, 2027",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "region_group",
+        "curated": "Other",
+        "incoming": "Australia",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "venue",
+        "curated": "Brisbane Convention & Exhibition Centre",
+        "incoming": "Brisbane Convention & Exhibition Centre (BCEC), South Brisbane QLD",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "organizer",
+        "curated": "Supanova",
+        "incoming": "Supanova (Supanova Comic Con & Gaming)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "vendor_booths",
+        "curated": "Yes, exhibitor portal.",
+        "incoming": "Yes: shell scheme, space-only, or Supa-Market compact retail",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "vendor_application",
+        "curated": "https://exhibitors.supanova.com.au/",
+        "incoming": "Exhibitor portal https://www.supanova.com.au/exhibitors/; exhibitor@supanova.com.au (partners@supanova.com.au for sponsors)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "description",
+        "curated": "Supanova Comic Con & Gaming lists Supanova Comic Con & Gaming – Brisbane at Brisbane Convention & Exhibition Centre.",
+        "incoming": "Supanova Brisbane 2027: 5–7 Nov 2027. Early bird until Fri 9 Jul 2027; standard rate until Wed 29 Sep 2027. Alley zones are for original-product creators only; the Supa-Market is the compact retail format. Sales kit checked 7 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "scan-supanova-supanova-comic-con-gaming-brisbane-202711",
+        "export_id": "supa-bris",
+        "field": "source_urls",
+        "curated": [
+          "https://www.supanova.com.au/"
+        ],
+        "incoming": [
+          "https://exhibitors.supanova.com.au/wp-content/uploads/Exhibitor-info-deck2027.pdf"
+        ],
+        "reason": "curated value kept"
       },
       {
         "event_id": "r-awardx",
@@ -1061,7 +2000,7 @@
         "export_id": "r-caps",
         "field": "date_note",
         "curated": "2027 dates: 12–14 Feb (Junction 8); 27–28 Feb and 8–9 May (City Square Mall); 20–21 Mar (venue TBC).",
-        "incoming": "2027 dates: 12–14 Feb (Junction 8; online booth booking opened 22 Nov 2026); 27–28 Feb and 8–9 May (City Square Mall); 20–21 Mar (venue TBC, ctrlaltplayshow.com, checked 29 Nov 2026). start_date/end_date = first 2027 occurrence; all listed in occurrences.",
+        "incoming": "2027 dates: 12–14 Feb (Junction 8; booking fully booked, waitlist); 27–28 Feb (City Square Mall; still on Cardian and ZaynTCG, but no longer on the CAPS shows page on 14 Dec 2026); 20–21 Mar (venue TBC); 8–9 May (City Square Mall); 4–6 Jun (Junction 8, TBC; added to ctrlaltplayshow.com by 14 Dec 2026). start_date/end_date = first 2027 occurrence; all listed in occurrences.",
         "reason": "curated value kept"
       },
       {
@@ -1106,6 +2045,10 @@
           {
             "start_date": "2027-05-08",
             "end_date": "2027-05-09"
+          },
+          {
+            "start_date": "2027-06-04",
+            "end_date": "2027-06-06"
           }
         ],
         "reason": "curated value kept"
@@ -1119,11 +2062,28 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "r-caps",
+        "export_id": "r-caps",
+        "field": "source_urls",
+        "curated": [
+          "https://cardian.sg/market/calendar",
+          "https://www.instagram.com/p/DgCiok5khJZ/",
+          "https://ctrlaltplayshow.com/"
+        ],
+        "incoming": [
+          "https://cardian.sg/market/calendar",
+          "https://www.instagram.com/p/DgCiok5khJZ/",
+          "https://ctrlaltplayshow.com/",
+          "https://ctrlaltplayshow.com/shows"
+        ],
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "r-offcenter",
         "export_id": "r-offcenter",
         "field": "date_note",
         "curated": "2027 dates: 8–9 Jan, 9–10 Apr (Fri–Sat); November date not announced.",
-        "incoming": "2027 dates: 8–9 Jan, 9–10 Apr (Fri–Sat); Nov date TBA. start_date/end_date = first 2027 occurrence; all listed in occurrences.",
+        "incoming": "2027 dates: 8–9 Jan, 9–10 Apr (Fri–Sat); 1–2 May (EXPO Hall 5B) and 27–28 Nov (*SCAPE). Since about 10 Dec 2026 Cardian, ZaynTCG and MoonTCG (via tcgcards.sg) list these Aperia, EXPO and *SCAPE dates as 'BlackOut Tradeshow'; Onz.sg still says OFF-CENTER for Jan and Apr. Possibly a rename, not confirmed by the organizer. start_date/end_date = first 2027 occurrence; all listed in occurrences.",
         "reason": "curated value kept"
       },
       {
@@ -1150,6 +2110,14 @@
           {
             "start_date": "2027-04-09",
             "end_date": "2027-04-10"
+          },
+          {
+            "start_date": "2027-05-01",
+            "end_date": "2027-05-02"
+          },
+          {
+            "start_date": "2027-11-27",
+            "end_date": "2027-11-28"
           }
         ],
         "reason": "curated value kept"
@@ -1159,7 +2127,15 @@
         "export_id": "r-offcenter",
         "field": "venue",
         "curated": "Aperia Mall, 12 Kallang Avenue, Singapore 339511 (Jan and Apr); *SCAPE Ground Theatre, 2 Orchard Link (November, date not announced)",
-        "incoming": "Aperia Mall, 12 Kallang Avenue, Singapore 339511 (Jan and Apr); *SCAPE Ground Theatre, 2 Orchard Link (Nov, date TBA)",
+        "incoming": "Aperia Mall, 12 Kallang Avenue, Singapore 339511 (Jan and Apr); Singapore EXPO Hall 5B, 1 Expo Drive (May); *SCAPE Ground Theatre, 2 Orchard Link (Nov)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "r-offcenter",
+        "export_id": "r-offcenter",
+        "field": "vendor_cost",
+        "curated": "Jan + Apr bundle: S$330 standard table, S$600 L-shaped table (both events combined; organizer Instagram, 12 Nov 2026)",
+        "incoming": "Jan + Apr bundle: S$330 standard table, S$600 L-shaped table (both events combined; organizer Instagram, 12 Nov 2026). For 8–9 Jan, afterkard's vendor page for a 'Sports Cards & Collectibles Tradeshow' at the Aperia Mall L1 atrium offers S$180 per 1.8×0.7 m booth (was S$220), 'last call for vendors' (checked 14 Dec 2026); whether it is the same show is not stated.",
         "reason": "curated value kept"
       },
       {
@@ -1168,6 +2144,24 @@
         "field": "fit",
         "curated": "Weekend community tradeshow; useful extra SG weekend, not a destination show.",
         "incoming": "Weekend community tradeshow; useful extra SG weekend, not a destination show (not scored on the Page).",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "r-offcenter",
+        "export_id": "r-offcenter",
+        "field": "source_urls",
+        "curated": [
+          "https://cardian.sg/market/calendar",
+          "https://www.instagram.com/p/DfltCdiNOLm/",
+          "https://www.instagram.com/p/DfoqZkitLaZ/"
+        ],
+        "incoming": [
+          "https://cardian.sg/market/calendar",
+          "https://www.instagram.com/p/DfltCdiNOLm/",
+          "https://www.instagram.com/p/DfoqZkitLaZ/",
+          "https://www.zayntcg.com/trade-shows",
+          "https://afterkard.com/tradeshow/aperia-mall-vendor"
+        ],
         "reason": "curated value kept"
       },
       {
@@ -1207,7 +2201,7 @@
         "export_id": "watch-card-fest",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov, 30 Nov or 14 Dec 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1215,7 +2209,7 @@
         "export_id": "watch-collect-trading-card-show",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov, 30 Nov or 14 Dec 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1223,7 +2217,7 @@
         "export_id": "watch-pokefest",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov, 30 Nov or 14 Dec 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1231,7 +2225,7 @@
         "export_id": "watch-card-festa-asia",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov 2026 sweep (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov, 30 Nov or 14 Dec 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1239,7 +2233,7 @@
         "export_id": "watch-tcgbid-bidding-card-show",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov, 30 Nov or 14 Dec 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
         "reason": "curated value kept"
       },
       {
@@ -1247,28 +2241,87 @@
         "export_id": "watch-firm-tcg-trading-card-day",
         "field": "date_note",
         "curated": "2027 dates not found in the 13 Nov or 23 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
-        "incoming": "2027 dates not found in the 13 Nov, 23 Nov or 30 Nov 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "incoming": "2027 dates not found in the 13 Nov, 23 Nov, 30 Nov or 14 Dec 2026 sweeps (show was active in 2026). Watch organizer IG and BAW VAULT's HK calendar.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-card-mania",
+        "export_id": "watch-card-mania",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-hexcon-card-world",
+        "export_id": "watch-hexcon-card-world",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-kokoro-card-fest",
+        "export_id": "watch-kokoro-card-fest",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-the-arcadia-trade-show",
+        "export_id": "watch-the-arcadia-trade-show",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
         "reason": "curated value kept"
       },
       {
         "event_id": "watch-penang-tcg-tradeshow",
         "export_id": "watch-penang-tcg-tradeshow",
         "field": "date_note",
-        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Latest edition 4–6 Dec 2026 at First Avenue, George Town (organizer site northcollecter.com, vendor sign-up on site; checked 30 Nov 2026).",
         "incoming": "No 2027 dates. Latest edition 4–6 Dec 2026 at First Avenue, George Town (organizer site northcollecter.com, vendor sign-up on site; checked 30 Nov 2026). Kept on the watchlist rather than given an invented month.",
         "reason": "curated value kept"
       },
       {
-        "event_id": "watch-penang-tcg-tradeshow",
-        "export_id": "watch-penang-tcg-tradeshow",
-        "field": "source_urls",
-        "curated": [
-          "https://bawvault.com/card-shows/malaysia/"
-        ],
-        "incoming": [
-          "https://www.northcollecter.com/",
-          "https://bawvault.com/card-shows/malaysia/"
-        ],
+        "event_id": "watch-kl-card-show-live-triangle",
+        "export_id": "watch-kl-card-show-live-triangle",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-seacc-south-east-asia-collectors-convention",
+        "export_id": "watch-seacc-south-east-asia-collectors-convention",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-geek-con-asia",
+        "export_id": "watch-geek-con-asia",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-nijigen-expo",
+        "export_id": "watch-nijigen-expo",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-japan-expo-malaysia",
+        "export_id": "watch-japan-expo-malaysia",
+        "field": "date_note",
+        "curated": "No 2027 dates. 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
+        "incoming": "No 2027 dates (re-checked 14 Dec 2026). 2026 editions ran in the Apr–Dec window. Kept on the watchlist rather than given an invented month.",
         "reason": "curated value kept"
       },
       {
@@ -1276,7 +2329,7 @@
         "export_id": "watch-card-kampung",
         "field": "date_note",
         "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1284,7 +2337,7 @@
         "export_id": "watch-card-fest-asia-singapore",
         "field": "date_note",
         "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1292,7 +2345,7 @@
         "export_id": "watch-artetcg-tradeshow",
         "field": "date_note",
         "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1300,7 +2353,7 @@
         "export_id": "watch-sg-collectibles-card-show-sccs",
         "field": "date_note",
         "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1308,15 +2361,7 @@
         "export_id": "watch-asia-cards-collectibles-expo-acce",
         "field": "date_note",
         "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "watch-cardex-card-show",
-        "export_id": "watch-cardex-card-show",
-        "field": "date_note",
-        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1324,7 +2369,7 @@
         "export_id": "watch-covecon",
         "field": "date_note",
         "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1332,7 +2377,7 @@
         "export_id": "watch-nan-yang-card-show",
         "field": "date_note",
         "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov or 30 Nov 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
+        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
         "reason": "curated value kept"
       },
       {
@@ -1368,6 +2413,14 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "afa-th",
+        "export_id": "afa-th",
+        "field": "logo",
+        "curated": "logos/afath27.webp",
+        "incoming": "logos/afa.webp",
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "acghk28",
         "export_id": "acghk28",
         "field": "logo_kind",
@@ -1384,8 +2437,8 @@
         "reason": "curated value kept"
       }
     ],
-    "logos_added": 0,
-    "logos_rejected": 84,
+    "logos_added": 25,
+    "logos_rejected": 88,
     "logo_rejections": [
       {
         "event_id": "mtg-sea-r2",
@@ -1607,7 +2660,7 @@
         "event_id": "afa-th",
         "export_id": "afa-th",
         "logo": "logos/afa.webp",
-        "reason": "existing logo file kept"
+        "reason": "existing curated logo kept (logos/afath27.webp)"
       },
       {
         "event_id": "crb-wcs-2027",
@@ -1859,6 +2912,30 @@
         "event_id": "geekend",
         "export_id": "geekend",
         "logo": "logos/geekend.webp",
+        "reason": "existing logo file kept"
+      },
+      {
+        "event_id": "mtg-anz-rc",
+        "export_id": "mtg-anz-rc",
+        "logo": "logos/mtg.webp",
+        "reason": "existing logo file kept"
+      },
+      {
+        "event_id": "ycs-syd",
+        "export_id": "ycs-syd",
+        "logo": "logos/ygo_hk.webp",
+        "reason": "existing logo file kept"
+      },
+      {
+        "event_id": "lorcana-mel",
+        "export_id": "lorcana-mel",
+        "logo": "logos/lorcana.webp",
+        "reason": "existing logo file kept"
+      },
+      {
+        "event_id": "mtg-spotlight-syd",
+        "export_id": "mtg-spotlight-syd",
+        "logo": "logos/mtg.webp",
         "reason": "existing logo file kept"
       },
       {

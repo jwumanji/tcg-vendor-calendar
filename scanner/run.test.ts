@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { planLogos } from "./logos.ts";
 import { localDay } from "./dates.ts";
 import type { Event } from "../src/model.ts";
 import { mergeOutreach } from "../src/data.ts";
@@ -225,6 +226,31 @@ it("rejects tiny and placeholder art and only installs valid logos when curated 
       expect.objectContaining({ event_id: "new-blank", reason: "blank or single-colour image" }),
       expect.objectContaining({ event_id: "local-collision", reason: expect.stringContaining("existing logo file kept but unusable") }),
     ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+it("inherits a retained local logo's kind only when curated events agree", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "scanner-logo-kind-"));
+  try {
+    mkdirSync(join(dir, "logos"));
+    const path = "logos/mtg.webp";
+    const local = readFileSync(join("public", path));
+    const different = await sharp(local).resize(512, 512, { fit: "fill" }).webp().toBuffer();
+    writeFileSync(join(dir, path), different);
+    const original = (JSON.parse(readFileSync("data/events.json", "utf8")) as Event[])[0];
+    const incoming = { ...original, id: "new", logo: path, logo_kind: "poster" };
+    for (const [kinds, expected] of [
+      [["logo", null, "logo"], "logo"],
+      [[], null],
+      [["logo", "poster", "logo"], null],
+    ] as const) {
+      const existing = kinds.map((logo_kind, i) => ({ ...incoming, id: String(i), logo_kind }));
+      const event = { ...incoming };
+      await planLogos(join(dir, "events.json"), [{ event, incoming }], existing);
+      expect(event).toMatchObject({ logo: path, logo_kind: expected });
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

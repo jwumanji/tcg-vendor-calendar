@@ -188,7 +188,7 @@ async function main() {
     results.flatMap((r) => r.notices),
   );
   const scannerImport = merged.scannerImport;
-  const logos = path && scannerImport ? await planLogos(path, scannerImport.rows) : undefined;
+  const logos = path && scannerImport ? await planLogos(path, scannerImport.rows, existing) : undefined;
   validate(merged.events);
   const rows = results.map(({ stats }) => ({
     ...stats,

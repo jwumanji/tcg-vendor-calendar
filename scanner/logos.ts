@@ -1,6 +1,7 @@
 import { constants } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import type { Event } from "../src/model.ts";
 import sharp from "sharp";
 import { emptyField, type ImportConflict, type ImportRow } from "./merge.ts";
 
@@ -48,7 +49,13 @@ async function inspect(path: string, logo: string) {
   return bytes;
 }
 
-export async function planLogos(exportPath: string, rows: ImportRow[]) {
+export async function planLogos(exportPath: string, rows: ImportRow[], existing: Event[]) {
+  const curatedKinds = new Map<string, string | null>();
+  for (const { logo, logo_kind } of existing) {
+    if (!logo || !logo_kind || emptyField(logo_kind)) continue;
+    const known = curatedKinds.get(logo);
+    curatedKinds.set(logo, known === undefined || known === logo_kind ? logo_kind : null);
+  }
   const from = dirname(resolve(exportPath));
   const staged = new Map<string, Buffer>();
   const inspected = new Map<string, Promise<{ bytes: Buffer } | { reason: string }>>();
@@ -112,8 +119,9 @@ export async function planLogos(exportPath: string, rows: ImportRow[]) {
       event.logo = logo;
       if (previous && emptyField(curatedLogo)) fieldsFilled++;
     }
-    if (useImportedBytes && emptyField(event.logo_kind) && !emptyField(kind)) {
-      event.logo_kind = kind;
+    const acceptedKind = useImportedBytes ? kind : curatedKinds.get(logo);
+    if (emptyField(event.logo_kind) && acceptedKind && !emptyField(acceptedKind)) {
+      event.logo_kind = acceptedKind;
       if (previous) fieldsFilled++;
     } else conflict("logo_kind");
   }

@@ -1,7 +1,7 @@
 {
-  "scanned_at": "2026-12-14T03:57:45.004Z",
-  "today": "2026-12-14",
-  "through": "2028-06-14",
+  "scanned_at": "2026-12-21T03:49:38.147Z",
+  "today": "2026-12-21",
+  "through": "2028-06-21",
   "sources": [
     {
       "source": "sg-card-show",
@@ -48,11 +48,11 @@
     {
       "source": "bandai",
       "fetched": 10,
-      "relevant": 1,
+      "relevant": 0,
       "new": 0,
-      "already_known": 1,
+      "already_known": 0,
       "dropped_as_junk": 3,
-      "outside_window": 6,
+      "outside_window": 7,
       "status": "OK",
       "reason": "",
       "notices_applied": 0,
@@ -117,11 +117,11 @@
     },
     {
       "source": "sg-expo",
-      "fetched": 5,
+      "fetched": 6,
       "relevant": 0,
       "new": 0,
       "already_known": 0,
-      "dropped_as_junk": 5,
+      "dropped_as_junk": 6,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -131,11 +131,11 @@
     },
     {
       "source": "suntec",
-      "fetched": 40,
+      "fetched": 34,
       "relevant": 2,
       "new": 0,
       "already_known": 2,
-      "dropped_as_junk": 38,
+      "dropped_as_junk": 32,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -145,11 +145,11 @@
     },
     {
       "source": "hkcec",
-      "fetched": 39,
+      "fetched": 40,
       "relevant": 1,
       "new": 0,
       "already_known": 1,
-      "dropped_as_junk": 38,
+      "dropped_as_junk": 39,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -158,380 +158,20 @@
       "ambiguous_listings": 0
     }
   ],
-  "new_count": 62,
+  "new_count": 2,
   "notices_applied": 0,
   "notices_unmatched": 0,
   "ambiguous_listings": 0,
   "removed": 0,
   "new_events": [
     {
-      "name": "Jakarta Hobbies Week 7.0",
-      "date": "2027-01-08",
-      "city": "Jakarta",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Beyond Festival 2027 by Hobby Horizon",
+      "name": "SG Collectibles & Card Show (SCCS)",
       "date": "2027-01-16",
-      "city": "Ho Chi Minh City",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Gulf Cardshow Dubai 2027",
-      "date": "2027-01-23",
-      "city": "Dubai",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Surabaya Cards & Collectibles Verse Expo 2027 (TCG Verse)",
-      "date": "2027-01-23",
-      "city": "Surabaya",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Jakarta Cards & Collectibles Verse Expo 2027 (TCGVERSE Vol. 3)",
-      "date": "2027-01-30",
-      "city": "Jakarta",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Adelaide Pokémon Card Show (APCS) 2027",
-      "date": "2027-01-16",
-      "city": "Adelaide",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Pokémon Sydney Regional Championships 2027",
-      "date": "2027-01-16",
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "10 Slabs Live #003",
-      "date": "2027-01-16",
-      "city": "Gold Coast",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CARDCON Sydney 2027",
-      "date": "2027-01-23",
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Hustlemania 2027 presented by Cardcore",
-      "date": "2027-01-23",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "One Piece Card Game Championship 2026 Melbourne Finals (Oceania)",
-      "date": "2027-01-23",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "The Hobby Hangout XL Brisbane 2027",
-      "date": "2027-01-31",
-      "city": "Brisbane",
-      "source": "Scanner export"
-    },
-    {
-      "name": "MTG Regional Championship Australia/New Zealand (Melbourne)",
-      "date": "2027-02-05",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectCon Geelong 2027",
-      "date": "2027-02-06",
-      "city": "Geelong",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Yu-Gi-Oh! Championship Series (YCS) Sydney 2027",
-      "date": "2027-02-06",
-      "city": "Sydney (Rosehill)",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectCon Cranbourne 2027",
-      "date": "2027-02-13",
-      "city": "Cranbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectFest Perth 2027",
-      "date": "2027-02-13",
-      "city": "Perth",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectCon Coffs Harbour 2027",
-      "date": "2027-02-20",
-      "city": "Coffs Harbour",
-      "source": "Scanner export"
-    },
-    {
-      "name": "TCXPO Oran Park (21 Feb 2027)",
-      "date": "2027-02-21",
-      "city": "Oran Park",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Disney Lorcana Challenge Melbourne 2027 (Season of Villainy)",
-      "date": "2027-03-05",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectFest Brisbane 2027",
-      "date": "2027-03-06",
-      "city": "Brisbane",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Oz Comic-Con Adelaide 2027",
-      "date": "2027-03-13",
-      "city": "Adelaide",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectCon Central Coast 2027",
-      "date": "2027-03-14",
-      "city": "Niagara Park (Central Coast)",
-      "source": "Scanner export"
-    },
-    {
-      "name": "TCG Legends Expo Melbourne 2027",
-      "date": "2027-03-20",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Collector Con Penrith (21 Mar 2027)",
-      "date": "2027-03-21",
-      "city": "Penrith",
-      "source": "Scanner export"
-    },
-    {
-      "name": "The Game Expo (TGX) 2027",
-      "date": "2027-04-03",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectFest Sydney 2027",
-      "date": "2027-04-10",
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CARDCON Gold Coast 2027",
-      "date": "2027-04-17",
-      "city": "Gold Coast",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectCon Bendigo 2027",
-      "date": "2027-04-24",
-      "city": "Bendigo",
-      "source": "Scanner export"
-    },
-    {
-      "name": "The Hobby Hangout XL Melbourne 2027",
-      "date": "2027-04-24",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Oz Comic-Con Perth 2027",
-      "date": "2027-05-01",
-      "city": "Perth",
-      "source": "Scanner export"
-    },
-    {
-      "name": "TreasureCon Melbourne 2027",
-      "date": "2027-05-01",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Collector Con Newcastle (2 May 2027)",
-      "date": "2027-05-02",
-      "city": "Newcastle",
-      "source": "Scanner export"
-    },
-    {
-      "name": "TreasureCon Adelaide 2027",
-      "date": "2027-05-08",
-      "city": "Adelaide",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectFest Melbourne 2027",
-      "date": "2027-05-22",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "TreasureCon Perth 2027",
-      "date": "2027-05-22",
-      "city": "Perth",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectCon Toowoomba 2027",
-      "date": "2027-05-29",
-      "city": "Toowoomba",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Pokémon Melbourne Regional Championships 2027",
-      "date": "2027-05-29",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Oz Comic-Con Melbourne 2027",
-      "date": "2027-06-12",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "AVCon 2027 (Adelaide Anime & Gaming Festival)",
-      "date": "2027-07-03",
-      "city": "Adelaide",
-      "source": "Scanner export"
-    },
-    {
-      "name": "SMASH! Sydney Manga & Anime Show 2027",
-      "date": "2027-07",
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CARDCON Canberra 2027",
-      "date": "2027-07",
-      "city": "Canberra",
-      "source": "Scanner export"
-    },
-    {
-      "name": "TreasureCon Sydney 2027",
-      "date": "2027-07-17",
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "TreasureCon Brisbane 2027",
-      "date": "2027-07-24",
-      "city": "Brisbane",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Oz Comic-Con Canberra 2027",
-      "date": "2027-08-14",
-      "city": "Canberra",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CARDCON Melbourne 2027",
-      "date": "2027-08-21",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Card Fest 2027",
-      "date": "2027-09-04",
-      "city": "Scoresby (Melbourne)",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Magic Spotlight Series Sydney 2027 (Team Limited)",
-      "date": "2027-09-04",
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Oz Comic-Con Brisbane 2027",
-      "date": "2027-09-25",
-      "city": "Brisbane",
-      "source": "Scanner export"
-    },
-    {
-      "name": "PAX Aus 2027",
-      "date": "2027-10-08",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Oz National Trading Card Show 2027",
-      "date": "2027-10-16",
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CollectCon Traralgon 2027",
-      "date": "2027-10-23",
-      "city": "Traralgon",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CardEx Card Show",
-      "date": "2027-01-09",
       "city": "Singapore",
       "source": "Scanner export"
     },
     {
-      "name": "TCG Fiesta",
-      "date": "2027-02-13",
-      "city": "Singapore",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Borneo TCG International Card Fest 2027 (Kuching)",
-      "date": null,
-      "city": "Kuching",
-      "source": "Scanner export"
-    },
-    {
-      "name": "The Expo Aus 2027 (Brisbane)",
-      "date": null,
-      "city": "Brisbane",
-      "source": "Scanner export"
-    },
-    {
-      "name": "CARDCON Local (Glebe, Penrith) and CARDCON Soirée",
-      "date": null,
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Collector Con and TCXPO: other 2027 dates",
-      "date": null,
-      "city": "Sydney / Newcastle / Wollongong",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Smaller Australian card-show series",
-      "date": null,
-      "city": null,
-      "source": "Scanner export"
-    },
-    {
-      "name": "Oz Comic-Con Melbourne Xmas Edition 2027",
-      "date": null,
-      "city": "Melbourne",
-      "source": "Scanner export"
-    },
-    {
-      "name": "The Hobby Hangout XL Sydney 2027",
-      "date": null,
-      "city": "Sydney",
-      "source": "Scanner export"
-    },
-    {
-      "name": "Other Australian official play",
+      "name": "Sandbox Swapmeet international and community events 2027 (Kuwait, Bahrain, Qatar/Saudi Arabia, Lock In, Sticker Con)",
       "date": null,
       "city": null,
       "source": "Scanner export"
@@ -539,9 +179,9 @@
   ],
   "warnings": [],
   "import": {
-    "new_count": 62,
-    "fields_filled": 141,
-    "conflict_count": 203,
+    "new_count": 2,
+    "fields_filled": 1,
+    "conflict_count": 242,
     "conflicts": [
       {
         "event_id": "urban",
@@ -682,6 +322,74 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "start_date",
+        "curated": null,
+        "incoming": "2027-01-30",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "end_date",
+        "curated": null,
+        "incoming": "2027-01-31",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "date_status",
+        "curated": "tba",
+        "incoming": "confirmed",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "date_note",
+        "curated": "Recurring through 2027; volume dates not announced. Series is ongoing and ran roughly monthly in late 2026. Next already-dated show is Vol 7: 28–29 Nov 2026 (before this window).",
+        "incoming": "Card Trade Show Volume 9: 30–31 Jan 2027, 10:00–22:00 (official 2027 calendar). Later 2027 volumes not yet listed.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "venue",
+        "curated": "Recent volumes at The B1 Mall, Al Barsha, Dubai, UAE (Vol 6 and Vol 7). Confirm per volume.",
+        "incoming": "The B1 Mall, Al Barsha, Dubai, UAE (Volume 9; recent volumes were also at B1 Mall)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "vendor_score",
+        "curated": 41,
+        "incoming": 44,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "description",
+        "curated": "Sandbox's smaller, frequent Dubai card-only shows, distinct from the numbered main Swapmeet volumes. Free public entry, 10am–10pm at recent B1 Mall editions.",
+        "incoming": "Sandbox's smaller, frequent Dubai card-only shows, distinct from the numbered main Swapmeet volumes and from Sandbox Collectors Con. Free public entry, 10am–10pm. The official 2027 calendar (checked 21 Dec 2026) lists Card Trade Show Volume 9 for 30–31 Jan 2027 at The B1 Mall, Barsha; Volume 8 ran 19–20 Dec 2026. The same calendar lists Sandbox Lock In community events (23–24 Jan, 20–21 Feb), Sticker Con Volume 6 (6–7 Feb) and Sandbox Swapmeet International stops in Kuwait (22–23 Jan), Kuwait/Bahrain (5–6 Feb) and Qatar/Saudi Arabia (19–20 Feb).",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "field": "source_urls",
+        "curated": [
+          "https://booking.sandboxswapmeet.me/"
+        ],
+        "incoming": [
+          "https://sandboxswapmeet.me/calendar/"
+        ],
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "bcs-sg",
         "export_id": "bcs-sg",
         "field": "games",
@@ -735,6 +443,115 @@
         "field": "vendor_deadline",
         "curated": "Table reservations open 1 Dec 2026 at 12:00 Bangkok / Saigon time. Tables are offered by zone.",
         "incoming": "Not published (zone-based, book early)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "name",
+        "curated": "Singapore International Cardshow (SGIC) — next edition",
+        "incoming": "Singapore International Cardshow (SGIC) — March 2027 edition",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "start_date",
+        "curated": null,
+        "incoming": "2027-03-12",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "end_date",
+        "curated": null,
+        "incoming": "2027-03-14",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "date_status",
+        "curated": "estimated",
+        "incoming": "confirmed",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "date_note",
+        "curated": "Est. Sep 2027 (inaugural 2026: trade night 18 Sep, show 19–20 Sep) — estimate only",
+        "incoming": "12–14 Mar 2027 (12 Mar trade night for vendors and VIP; show 13–14 Mar) — 'March Edition'",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "estimated_month",
+        "curated": "2027-09",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "venue",
+        "curated": "Sands Expo & Convention Centre (Marina Bay Sands) Hall C, 10 Bayfront Avenue, Singapore 018956 (2026)",
+        "incoming": "Marina Bay Sands Exhibition & Convention Centre, 1st Floor, Hall A, 10 Bayfront Avenue, Singapore 018956 (the 2026 debut was in Hall C)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "vendor_application",
+        "curated": "Organizer channels (Eventbrite organizer page 'SG International Card Show')",
+        "incoming": "Organizer Instagram @sginternationalcs (VIP experience and booth booking details 'to be announced soon', per the 11 Nov 2026 post); Eventbrite organizer page 'SG International Card Show'",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "vendor_deadline",
+        "curated": "Not published for 2027",
+        "incoming": "Not published (booth booking details to be announced)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "vendor_score",
+        "curated": 50,
+        "incoming": 54,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "description",
+        "curated": "SGIC debuted in September 2026 at MBS Hall C with VIP trade night, VIP early-entry hours and sponsors such as Carousell and Vault250. No 2027 date has been announced (search on 23 Nov 2026).",
+        "incoming": "SGIC debuted in September 2026 at MBS Hall C with VIP trade night, VIP early-entry hours and sponsors such as Carousell and Vault250. The organizer announced on Instagram (11 Nov 2026) that SGIC returns for a 'March Edition' on 12–14 Mar 2027 at Marina Bay Sands, Hall A: trade night for vendors and VIP on 12 Mar, show on 13–14 Mar. Found 21 Dec 2026 via public search snippets and a signed-out read of the public post.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "fit",
+        "curated": "New large-hall SG show with an international dealer floor. Only one edition so far, so the September slot is an estimate. Ask for 2027 dates and a rate card.",
+        "incoming": "New large-hall SG show with an international dealer floor. Now confirmed for 12–14 Mar 2027 at MBS (organizer announcement, 11 Nov 2026). Watch for booth booking details and a rate card.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sgic-2027",
+        "export_id": "sgic-2027",
+        "field": "source_urls",
+        "curated": [
+          "https://www.eventbrite.com/e/singapore-international-cardshow-2026-tickets-1993128841017"
+        ],
+        "incoming": [
+          "https://www.instagram.com/reel/DfoCqKmtFBn/",
+          "https://www.eventbrite.com/e/singapore-international-cardshow-2026-tickets-1993128841017"
+        ],
         "reason": "curated value kept"
       },
       {
@@ -873,6 +690,75 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "start_date",
+        "curated": null,
+        "incoming": "2027-04-01",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "end_date",
+        "curated": null,
+        "incoming": "2027-04-04",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "date_status",
+        "curated": "estimated",
+        "incoming": "confirmed",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "date_note",
+        "curated": "Est. Apr 2027 (2026: 2–5 Apr). A Chinese trade-fair listing (zhandaren.com) shows 1–4 Apr 2027. Organizer confirmation is pending.",
+        "incoming": "1–4 Apr 2027 (15th anniversary edition)",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "estimated_month",
+        "curated": "2027-04",
+        "incoming": null,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "vendor_score",
+        "curated": 58,
+        "incoming": 61,
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "description",
+        "curated": "Bangkok's large art-toy and figures expo at centralwOrld. 2027 dates are not out; April follows the 2026 pattern.",
+        "incoming": "Bangkok's large art-toy and figures expo at centralwOrld. The organizer announced 'TTE2027 is coming!! 1–4 April 2027, CentralWorld' on 14 Nov 2026 (Instagram @thailandtoyexpo and Facebook), for its 15th anniversary. Earlier scans had treated the matching directory listings as unconfirmed; the organizer post was found on 21 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "field": "source_urls",
+        "curated": [
+          "https://en.jufair.com/exhibition/thailand-toy-expo/"
+        ],
+        "incoming": [
+          "https://www.instagram.com/p/DftZ5xqBPpF/",
+          "https://www.thailandexhibition.com/thai-trade-show-details/thailand-toy-expo-2027-th/34663"
+        ],
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "mefcc-2027",
         "export_id": "mefcc-2027",
         "field": "booth_detail",
@@ -894,26 +780,6 @@
         "field": "booth_detail",
         "curated": "General ACG merch booths are open to TCG vendors.",
         "incoming": "Merch booths; rates not published.",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "tte-2027",
-        "export_id": "tte-2027",
-        "field": "date_note",
-        "curated": "Est. Apr 2027 (2026: 2–5 Apr). A Chinese trade-fair listing (zhandaren.com) shows 1–4 Apr 2027. Organizer confirmation is pending.",
-        "incoming": "Est. Apr 2027 (2026: 2–5 Apr). Two directory listings now give 1–4 Apr 2027 at centralwOrld (zhandaren.com, and ThailandExhibition.com, posted 16 Nov 2026, '15th anniversary'); the organizer site still shows 2025 content, so not confirmed",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "tte-2027",
-        "export_id": "tte-2027",
-        "field": "source_urls",
-        "curated": [
-          "https://en.jufair.com/exhibition/thailand-toy-expo/"
-        ],
-        "incoming": [
-          "https://www.thailandexhibition.com/thai-trade-show-details/thailand-toy-expo-2027-th/34663"
-        ],
         "reason": "curated value kept"
       },
       {
@@ -951,6 +817,75 @@
         "field": "previous_editions",
         "curated": "Annual Master Ball League. Series confirmed; 2027 dates not announced.",
         "incoming": "Annual Master Ball League. Series confirmed; 2027 dates TBA.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "name",
+        "curated": "Sandbox Swapmeet — next main volume (Volume 9)",
+        "incoming": "Sandbox Collectors Con (SCC) 2027 — next main Sandbox convention (was 'Volume 9')",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "date_status",
+        "curated": "tba",
+        "incoming": "estimated",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "date_note",
+        "curated": "TBA — do not assume a month. Official Dubai events page (checked 13 Nov 2026, Asia/Bangkok): Volume 9 is coming soon. It could still land in late 2026 or slip into 2027. Recent main-volume cadence was roughly every 4–6 months (Vol 6: 26–28 Sep 2025; Vol 7: 31 Jan–1 Feb 2026; Vol 8: 28–31 May 2026).",
+        "incoming": "May 2027 per the official site (Sandbox Collectors Con, SCC 2027). A Sandbox Swapmeet Instagram save-the-date (10 Nov 2026) says 14–17 May 2027; the exact days are not on the website.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "estimated_month",
+        "curated": null,
+        "incoming": "2027-05",
+        "reason": "incompatible with curated schedule"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "city",
+        "curated": "Dubai (Abu Dhabi also listed as Coming Soon on the organizer events page)",
+        "incoming": "Dubai",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "venue",
+        "curated": "TBA for the next main volume. Volume 8 was at Sheikh Saeed Halls 2-3, Dubai World Trade Centre, Sheikh Zayed Road, Dubai, UAE.",
+        "incoming": "Sheikh Al Saeed Halls 1-3, Dubai World Trade Centre, Sheikh Zayed Road, Dubai, UAE",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "description",
+        "curated": "Dubai's strongest homegrown alternative to a formal comic-con, with a serious TCG floor. Volume 9 is the one to watch, but the date is still unannounced as of 13 Nov 2026.",
+        "incoming": "Dubai's strongest homegrown alternative to a formal comic-con, with a serious TCG floor (SCC lists a TCG Arena and a Collectibles Pavilion). The organizer's site now promotes 'Sandbox Collectors Con' (SCC 2027) for May 2027 at DWTC Sheikh Al Saeed Halls 1-3, and a Sandbox Swapmeet Instagram save-the-date of 10 Nov 2026 gives 14–17 May 2027. The site does not say whether SCC is the event previously called Volume 9. Exhibitor booking showed 'BOOKING UNAVAILABLE' on 21 Dec 2026. Checked 21 Dec 2026.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "field": "source_urls",
+        "curated": [
+          "https://sandboxswapmeet.me/"
+        ],
+        "incoming": [
+          "https://sandboxswapmeet.me/sandbox-collector-con/",
+          "https://www.instagram.com/sandboxswapmeet/p/DfkLTwjqvV1/"
+        ],
         "reason": "curated value kept"
       },
       {
@@ -1157,14 +1092,6 @@
         "field": "date_note",
         "curated": "Dec 2027, exact dates not announced (2026: 19–20 Dec)",
         "incoming": "Dec 2027, exact dates TBA (2026: 19–20 Dec)",
-        "reason": "curated value kept"
-      },
-      {
-        "event_id": "sandbox-cts",
-        "export_id": "sandbox-cts",
-        "field": "date_note",
-        "curated": "Recurring through 2027; volume dates not announced. Series is ongoing and ran roughly monthly in late 2026. Next already-dated show is Vol 7: 28–29 Nov 2026 (before this window).",
-        "incoming": "Recurring through 2027; volume dates TBA. Series ran roughly monthly in late 2026; TCG Calendar (UAE) lists Card Trade Show Vol. 8 at B1 Mall on 19–20 Dec 2026 (before this window). No 2027 volume listed when checked 14 Dec 2026.",
         "reason": "curated value kept"
       },
       {
@@ -2349,14 +2276,6 @@
         "reason": "curated value kept"
       },
       {
-        "event_id": "watch-sg-collectibles-card-show-sccs",
-        "export_id": "watch-sg-collectibles-card-show-sccs",
-        "field": "date_note",
-        "curated": "No 2027 dates found in the 23 Nov 2026 sweep (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "incoming": "No 2027 dates found in the 23 Nov, 30 Nov or 14 Dec 2026 sweeps (Singapore weekend show active in late 2026). Watch organizer IG, Cardian and BAW VAULT.",
-        "reason": "curated value kept"
-      },
-      {
         "event_id": "watch-asia-cards-collectibles-expo-acce",
         "export_id": "watch-asia-cards-collectibles-expo-acce",
         "field": "date_note",
@@ -2381,11 +2300,51 @@
         "reason": "curated value kept"
       },
       {
+        "event_id": "watch-borneo-tcg-international-card-fest-2027-kuching",
+        "export_id": "watch-borneo-tcg-international-card-fest-2027-kuching",
+        "field": "date_note",
+        "curated": "Listed for 1–3 Jan 2027 at Aeroville Mall, Jln Stutong Baru, Kuching, Sarawak (tcgcards.sg 'International Card Trade Show' list, checked 14 Dec 2026). Only that listing was found; no organizer page (Borneo TCG is a Kuching shop with an Instagram account, which was not opened). Admission TBC. Kept on the watchlist until the organizer confirms.",
+        "incoming": "Listed for 1–3 Jan 2027 at Aeroville Mall, Jln Stutong Baru, Kuching, Sarawak (tcgcards.sg 'International Card Trade Show' list, checked 14 Dec 2026). Only that listing was found; no organizer page (Borneo TCG is a Kuching shop with an Instagram account, which was not opened). Admission TBC. Kept on the watchlist until the organizer confirms. 21 Dec 2026: public search snippets of social posts repeat 1–3 Jan 2027 at Aeroville Mall and say vendor registration is open, but no organizer page was found.",
+        "reason": "curated value kept"
+      },
+      {
         "event_id": "watch-mtg-sea-championship-weekend-round-3",
         "export_id": "watch-mtg-sea-championship-weekend-round-3",
         "field": "date_note",
         "curated": "Not announced; the last Round 3 was 22–24 May 2026 in Kuala Lumpur. The venue in Southeast Asia has yet to be announced.",
         "incoming": "Not announced; the last Round 3 was 22–24 May 2026 in Kuala Lumpur. Region: SEA, location TBA.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-the-expo-aus-2027-brisbane",
+        "export_id": "watch-the-expo-aus-2027-brisbane",
+        "field": "date_note",
+        "curated": "Sat 17 – Sun 18 Jul 2027, Brisbane Showgrounds, organized by Lombo Has It. CardPop lists 150+ tables and 70+ vendors confirmed, says 80% of tables are booked, and quotes A$200 per table (A$75 power; the price comes from a search snippet of the page's FAQ, unverified). The organizer's own site would not load and no logo was found, so it is not on the timeline. Re-checked 14 Dec 2026: theexpoaus.com.au timed out again; CardPop, CardWatch, Chase Culture and Pullday still list 17 Jul 2027 (some with venue TBA).",
+        "incoming": "Sat 17 – Sun 18 Jul 2027, Brisbane Showgrounds, organized by Lombo Has It. CardPop lists 150+ tables and 70+ vendors confirmed, says 80% of tables are booked, and quotes A$200 per table (A$75 power; the price is shown in the listing's vendor FAQ, read 21 Dec 2026). The organizer's own site would not load and no logo was found, so it is not on the timeline. Re-checked 14 Dec 2026: theexpoaus.com.au timed out again. Re-checked 21 Dec 2026: theexpoaus.com.au failed to connect again; CardPop, CardWatch, Chase Culture and Pullday still list 17 Jul 2027 (some with venue TBA).",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-cardcon-local-glebe-penrith-and-cardcon-soir-e",
+        "export_id": "watch-cardcon-local-glebe-penrith-and-cardcon-soir-e",
+        "field": "date_note",
+        "curated": "Smaller CARDCON shows: Glebe 8 May and 20 Nov (Wentworth Park), Penrith 27 Jun (Western Sydney Convention Centre), Soirée Sydney 9 Oct (The Cutaway). Same booking portal, prices not published. The Canberra show is on the timeline as a July estimate. Re-verified on cardcon.com.au/events 14 Dec 2026 (unchanged). Kept off the scored timeline as small local shows.",
+        "incoming": "Smaller CARDCON shows: Glebe 8 May and 20 Nov (Wentworth Park), Penrith 27 Jun (Western Sydney Convention Centre), Soirée Sydney 9 Oct (The Cutaway). Same booking portal, prices not published. The Canberra show is on the timeline as a July estimate. Re-verified on cardcon.com.au/events 14 Dec 2026 (unchanged) and again 21 Dec 2026 (unchanged). Kept off the scored timeline as small local shows.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-collector-con-and-tcxpo-other-2027-dates",
+        "export_id": "watch-collector-con-and-tcxpo-other-2027-dates",
+        "field": "date_note",
+        "curated": "Collector Con: Wollongong 4 Apr and 14 Nov, Penrith 30 May, 25 Jul and 26 Sep, Newcastle 22 Aug, Campbelltown 24 Oct; Dolltopia (dolls) Penrith 16 May. TCXPO: West Ryde 7 Mar and 9 Oct, Newcastle 1 May and 21 Aug, Oran Park 8 Aug and 5 Dec. Collector Con stalls are A$125; both series run waitlists. Only the first Penrith, Newcastle and Oran Park dates are on the timeline. Re-verified on collectorcon.com.au 14 Dec 2026 (unchanged): Collector Con 400+ tables at Penrith, 250+ Campbelltown, 200+ Newcastle and Wollongong; TCXPO 200+ tables.",
+        "incoming": "Collector Con: Wollongong 4 Apr and 14 Nov, Penrith 30 May, 25 Jul and 26 Sep, Newcastle 22 Aug, Campbelltown 24 Oct; Dolltopia (dolls) Penrith 16 May. TCXPO: West Ryde 7 Mar and 9 Oct, Newcastle 1 May and 21 Aug, Oran Park 8 Aug and 5 Dec. Collector Con stalls are A$125; both series run waitlists. Only the first Penrith, Newcastle and Oran Park dates are on the timeline. Re-verified on collectorcon.com.au 14 Dec 2026 (unchanged) and again 21 Dec 2026 (unchanged): Collector Con 400+ tables at Penrith, 250+ Campbelltown, 200+ Newcastle and Wollongong; TCXPO 200+ tables.",
+        "reason": "curated value kept"
+      },
+      {
+        "event_id": "watch-smaller-australian-card-show-series",
+        "export_id": "watch-smaller-australian-card-show-series",
+        "field": "date_note",
+        "curated": "Checked on organizer pages 14 Dec 2026: Collectors Paradise (collectorsparadise.au vendor page, applications open; collectorsinparadise@gmail.com): Gold Coast 13 Feb (PCYC Nerang), Adelaide 7 Mar (Lefevre Community Centre), Canberra 27 Mar (Thoroughbred Park, Lyneham), Perth 25 Apr (Centenary Pavilion, Claremont Showgrounds), Autumn Edition 8 May (Epping Memorial Hall), Master Quest 25 Sep (Oakleigh Recreation Centre). SA Card Show (sacardshow.com.au): 2 May and 7 Nov, Wayville Pavilion, Adelaide Showgrounds. Hunters Card Show (monthly, Sleeman Sports Complex Velodrome, Chandler QLD): 9 Jan, 7 Feb, 14 Mar, 11 Apr (organizer Eventbrite and Chase Culture/MoonTCG listings). Big Boyz (bigboyzgroup.com, 200+ tables, A$5 entry): no 2027 dates on the site. Still listing-only: VAULT #2 (14 Mar, The Timber Yard, Port Melbourne; CardPop), Newy Card Show (21 Feb and 24 Oct, Newcastle Racecourse; Urban Empire blog, 11 Dec 2026), The Card Exchange, The Card Lounge, Melbourne Card Fair, Collexpo Bendigo (27 Feb). Local weekend shows, kept off the scored timeline like the Singapore recurring shows.",
+        "incoming": "Checked on organizer pages 14 Dec 2026: Collectors Paradise (collectorsparadise.au vendor page, applications open; collectorsinparadise@gmail.com): Gold Coast 13 Feb (PCYC Nerang), Adelaide 7 Mar (Lefevre Community Centre), Canberra 27 Mar (Thoroughbred Park, Lyneham), Perth 24 Apr (Centenary Pavilion, Claremont Showgrounds; the vendor page showed 24 April 2027 on 21 Dec 2026, previously recorded as 25 Apr), Autumn Edition 8 May (Epping Memorial Hall), Master Quest 25 Sep (Oakleigh Recreation Centre). SA Card Show (sacardshow.com.au): 2 May and 7 Nov, Wayville Pavilion, Adelaide Showgrounds. Hunters Card Show (monthly, Sleeman Sports Complex Velodrome, Chandler QLD): 9 Jan, 7 Feb, 14 Mar, 11 Apr (organizer Eventbrite and Chase Culture/MoonTCG listings); cardshows.gg series page (21 Dec 2026) lists 9 Jan, 7 Feb, a second February date (13 Feb) and 13 Mar, 10 Apr, 8 May, 12 Jun, while event titles say 14 Mar, 11 Apr, 9 May and 13 Jun, so some dates conflict. Big Boyz (bigboyzgroup.com, 200+ tables, A$5 entry): the card-shows page (bigboyzgroup.com/card-shows, checked 21 Dec 2026) lists 2027 Big Boyz Card Shows from 24 Jan (Hudson Hotel, Seven Hills) through 21 Nov, about twice a month across Sydney, Wollongong, Dubbo, Port Macquarie, St Marys and Goulburn, plus monthly Bella Summit TCG Shows at Bella Vista Hotel (7 Feb to 5 Dec 2027). VAULT #2 (14 Mar, The Timber Yard, Port Melbourne; 70+ vendors per its Megatix listing); Newy Card Show (21 Feb and 24 Oct, Newcastle Racecourse; organizer site newycardshow.com.au, checked 21 Dec 2026). Still listing-only: The Card Exchange, The Card Lounge, Melbourne Card Fair, Collexpo Bendigo (27 Feb). Local weekend shows, kept off the scored timeline like the Singapore recurring shows.",
         "reason": "curated value kept"
       },
       {
@@ -2397,16 +2356,16 @@
         "reason": "curated value kept"
       },
       {
-        "event_id": "lorcana-hk",
-        "export_id": "lorcana-hk",
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
         "field": "logo_kind",
         "curated": "logo",
         "incoming": "poster_or_photo",
         "reason": "curated value kept"
       },
       {
-        "event_id": "tte-2027",
-        "export_id": "tte-2027",
+        "event_id": "lorcana-hk",
+        "export_id": "lorcana-hk",
         "field": "logo_kind",
         "curated": "logo",
         "incoming": "poster_or_photo",
@@ -2435,9 +2394,17 @@
         "curated": "logo",
         "incoming": "poster_or_photo",
         "reason": "curated value kept"
+      },
+      {
+        "event_id": "lorcana-mel",
+        "export_id": "lorcana-mel",
+        "field": "logo_kind",
+        "curated": "logo",
+        "incoming": "poster_or_photo",
+        "reason": "curated value kept"
       }
     ],
-    "logos_added": 25,
+    "logos_added": 0,
     "logos_rejected": 88,
     "logo_rejections": [
       {
@@ -2486,6 +2453,12 @@
         "event_id": "connectcon2",
         "export_id": "connectcon2",
         "logo": "logos/connectcon.webp",
+        "reason": "existing logo file kept"
+      },
+      {
+        "event_id": "sandbox-cts",
+        "export_id": "sandbox-cts",
+        "logo": "logos/sandboxphoto.webp",
         "reason": "existing logo file kept"
       },
       {
@@ -2573,6 +2546,12 @@
         "reason": "existing logo file kept"
       },
       {
+        "event_id": "tte-2027",
+        "export_id": "tte-2027",
+        "logo": "logos/tte.webp",
+        "reason": "existing logo file kept"
+      },
+      {
         "event_id": "mefcc-2027",
         "export_id": "mefcc-2027",
         "logo": "logos/mefcc.webp",
@@ -2594,12 +2573,6 @@
         "event_id": "zubculture",
         "export_id": "zubculture",
         "logo": "logos/zub.webp",
-        "reason": "existing logo file kept"
-      },
-      {
-        "event_id": "tte-2027",
-        "export_id": "tte-2027",
-        "logo": "logos/tte.webp",
         "reason": "existing logo file kept"
       },
       {
@@ -2630,6 +2603,12 @@
         "event_id": "mbl-my",
         "export_id": "mbl-my",
         "logo": "logos/mbl.webp",
+        "reason": "existing logo file kept"
+      },
+      {
+        "event_id": "sandbox-vol9",
+        "export_id": "sandbox-vol9",
+        "logo": "logos/sandbox.webp",
         "reason": "existing logo file kept"
       },
       {
@@ -2867,12 +2846,6 @@
         "reason": "existing logo file kept"
       },
       {
-        "event_id": "sandbox-cts",
-        "export_id": "sandbox-cts",
-        "logo": "logos/sandboxphoto.webp",
-        "reason": "existing logo file kept"
-      },
-      {
         "event_id": "comicave-tcm",
         "export_id": "comicave-tcm",
         "logo": "logos/comicave.webp",
@@ -2882,12 +2855,6 @@
         "event_id": "speedy",
         "export_id": "speedy",
         "logo": "logos/speedy.webp",
-        "reason": "existing logo file kept"
-      },
-      {
-        "event_id": "sandbox-vol9",
-        "export_id": "sandbox-vol9",
-        "logo": "logos/sandbox.webp",
         "reason": "existing logo file kept"
       },
       {

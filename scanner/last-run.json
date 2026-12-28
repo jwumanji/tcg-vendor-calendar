@@ -1,7 +1,7 @@
 {
-  "scanned_at": "2026-12-21T03:49:38.147Z",
-  "today": "2026-12-21",
-  "through": "2028-06-21",
+  "scanned_at": "2026-12-28T03:49:31.942Z",
+  "today": "2026-12-28",
+  "through": "2028-06-28",
   "sources": [
     {
       "source": "sg-card-show",
@@ -117,11 +117,11 @@
     },
     {
       "source": "sg-expo",
-      "fetched": 6,
+      "fetched": 9,
       "relevant": 0,
       "new": 0,
       "already_known": 0,
-      "dropped_as_junk": 6,
+      "dropped_as_junk": 9,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -131,11 +131,11 @@
     },
     {
       "source": "suntec",
-      "fetched": 34,
+      "fetched": 32,
       "relevant": 2,
       "new": 0,
       "already_known": 2,
-      "dropped_as_junk": 32,
+      "dropped_as_junk": 30,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -145,11 +145,11 @@
     },
     {
       "source": "hkcec",
-      "fetched": 40,
+      "fetched": 36,
       "relevant": 1,
       "new": 0,
       "already_known": 1,
-      "dropped_as_junk": 39,
+      "dropped_as_junk": 35,
       "outside_window": 0,
       "status": "OK",
       "reason": "",
@@ -158,20 +158,38 @@
       "ambiguous_listings": 0
     }
   ],
-  "new_count": 2,
+  "new_count": 5,
   "notices_applied": 0,
   "notices_unmatched": 0,
   "ambiguous_listings": 0,
-  "removed": 0,
+  "removed": 1,
   "new_events": [
     {
-      "name": "SG Collectibles & Card Show (SCCS)",
-      "date": "2027-01-16",
-      "city": "Singapore",
+      "name": "TSCC New Year 2027 (Thailand Specialty Collectibles Convention)",
+      "date": "2027-01-30",
+      "city": "Bangkok",
       "source": "Scanner export"
     },
     {
-      "name": "Sandbox Swapmeet international and community events 2027 (Kuwait, Bahrain, Qatar/Saudi Arabia, Lock In, Sticker Con)",
+      "name": "Collectible Con Bangkok 2027",
+      "date": "2027-04-24",
+      "city": "Bangkok",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Gold Coast Card Convention 2027 (Australian Card Conventions)",
+      "date": "2027-02-06",
+      "city": "Gold Coast",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Collectible Con Jakarta 2027",
+      "date": null,
+      "city": "Jakarta",
+      "source": "Scanner export"
+    },
+    {
+      "name": "Other Australian card shows found 27 Dec 2026 (lava.cards, BankTCG Australia)",
       "date": null,
       "city": null,
       "source": "Scanner export"
@@ -179,9 +197,9 @@
   ],
   "warnings": [],
   "import": {
-    "new_count": 2,
-    "fields_filled": 1,
-    "conflict_count": 242,
+    "new_count": 5,
+    "fields_filled": 0,
+    "conflict_count": 243,
     "conflicts": [
       {
         "event_id": "urban",
@@ -985,6 +1003,14 @@
         "curated": null,
         "incoming": "https://playvault.ae/pages/tcg-event-calendar-2026-gcc",
         "reason": "website is already listed as a reference and the official site is unconfirmed"
+      },
+      {
+        "event_id": "bkk-cardcon",
+        "export_id": "bkk-cardcon",
+        "field": "description",
+        "curated": "Distributor-backed Bangkok card con. 2027 dates not announced; October follows 2026.",
+        "incoming": "Distributor-backed Bangkok card con. 2027 dates not announced; October follows 2026. 27 Dec 2026: BankTCG Thailand lists a Bangkok Card Con on 6–7 Feb 2027 at BCC Hall, Central Ladprao, but the organizer site still shows only Bangkok Card Con 2026 (3–4 Oct 2026), so the row stays an October estimate.",
+        "reason": "curated value kept"
       },
       {
         "event_id": "cardslah",
@@ -2304,7 +2330,7 @@
         "export_id": "watch-borneo-tcg-international-card-fest-2027-kuching",
         "field": "date_note",
         "curated": "Listed for 1–3 Jan 2027 at Aeroville Mall, Jln Stutong Baru, Kuching, Sarawak (tcgcards.sg 'International Card Trade Show' list, checked 14 Dec 2026). Only that listing was found; no organizer page (Borneo TCG is a Kuching shop with an Instagram account, which was not opened). Admission TBC. Kept on the watchlist until the organizer confirms.",
-        "incoming": "Listed for 1–3 Jan 2027 at Aeroville Mall, Jln Stutong Baru, Kuching, Sarawak (tcgcards.sg 'International Card Trade Show' list, checked 14 Dec 2026). Only that listing was found; no organizer page (Borneo TCG is a Kuching shop with an Instagram account, which was not opened). Admission TBC. Kept on the watchlist until the organizer confirms. 21 Dec 2026: public search snippets of social posts repeat 1–3 Jan 2027 at Aeroville Mall and say vendor registration is open, but no organizer page was found.",
+        "incoming": "Listed for 1–3 Jan 2027 at Aeroville Mall, Jln Stutong Baru, Kuching, Sarawak (tcgcards.sg 'International Card Trade Show' list, checked 14 Dec 2026). Only that listing was found; no organizer page (Borneo TCG is a Kuching shop with an Instagram account, which was not opened). Admission TBC. Kept here until the organizer confirms. 21 Dec 2026: public search snippets of social posts repeat 1–3 Jan 2027 at Aeroville Mall and say vendor registration is open, but no organizer page was found. 27 Dec 2026: still listed for 1–3 Jan 2027 at Aeroville Mall on tcgcards.sg; no organizer page found.",
         "reason": "curated value kept"
       },
       {
@@ -2404,7 +2430,7 @@
         "reason": "curated value kept"
       }
     ],
-    "logos_added": 0,
+    "logos_added": 3,
     "logos_rejected": 88,
     "logo_rejections": [
       {
